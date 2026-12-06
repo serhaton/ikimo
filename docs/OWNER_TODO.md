@@ -31,7 +31,7 @@ Denetim komutları: `docs/.well-known/README.md`. Bu yapılmadan davet bağlant�
 Şema, yetki kuralları ve dört fonksiyon gönderildi. Kalanlar panelden:
 
 1. **Yapıldı.** Apple sağlayıcısı açık, istemci kimliği `com.serhatonal.ikimo`.
-2. **Auth → Providers → Google:** aç; Google Cloud'da oluşturacağın **web** istemci kimliğini ve gizli anahtarını gir; "Authorized Client IDs" alanına iOS ve Android istemci kimliklerini de ekle. iOS'ta giriş "nonce" hatası verirse "Skip nonce checks" seçeneğini aç.
+2. **Auth → Providers → Google:** madde 4.1 (gizli anahtarı senin girmen gerekiyor).
 3. **Yapıldı.** E-posta sağlayıcısı kapalı. (İkisi de CLI ile, yalnızca bu ayarları içeren ayrı bir yapılandırmayla gönderildi. Depodaki `supabase/config.jsonc` ile `supabase config push` çalıştırma: yerel geliştirme varsayılanlarını uzak projeye yazar.)
 4. Bildirim anahtarları (anahtarlar depoya girmez):
    ```bash
@@ -45,10 +45,18 @@ Denetim komutları: `docs/.well-known/README.md`. Bu yapılmadan davet bağlant�
 
 ## 4. Google ile giriş
 
-1. Google Cloud Console → yeni proje → OAuth onay ekranı → üç istemci kimliği: **Web**, **iOS** (paket `com.serhatonal.ikimo`), **Android** (paket `com.serhatonal.ikimo` + imza SHA-1).
-2. `.env` dosyasına (depoya girmez): `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID=…` ve `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID=…`.
-3. `app.json` → `@react-native-google-signin/google-signin` → `iosUrlScheme` değerindeki `IKIMO-IOS-CLIENT-ID-PLACEHOLDER` kısmını iOS istemci kimliğinin ters çevrilmiş hâliyle değiştir (`com.googleusercontent.apps.<kimlik>`).
-4. Bu yapılmadan Google düğmesi görünmez; iOS'ta Apple girişi yine çalışır.
+Yapılanlar: Google Cloud projesi **Ikimo** (`ikimo-516915`, `serhaton@gmail.com`), OAuth onay ekranı (External, test modunda) ve iki istemci:
+
+- Web: `16585250012-nv8uhfj92l71ol3l9bnkh67est5l7g05.apps.googleusercontent.com`
+- iOS: `16585250012-bqft7mokkak6ehfn5lrc1ubagt9mob8t.apps.googleusercontent.com`
+
+İkisi `.env` dosyasına, iOS'unki `app.json` → `iosUrlScheme` alanına yazıldı. Kalanlar:
+
+1. **Gizli anahtar (sende):** Google Cloud → Google Auth Platform → Clients → "Ikimo Web (Supabase)" → Client secret değerini kopyala; Supabase → Auth → Providers → Google'ı aç, Client ID olarak Web kimliğini, Client Secret olarak bu değeri gir. "Authorized Client IDs" alanına iOS kimliğini (sonra Android'inkini) ekle. iOS'ta giriş "nonce" hatası verirse "Skip nonce checks" seçeneğini aç.
+2. **Yayına alma:** onay ekranı test modunda; yalnızca Audience → Test users listesindeki hesaplar giriş yapabilir. Denemek için kendi hesabını oraya ekle; mağazaya çıkmadan önce Audience → "Publish app".
+3. **Android istemcisi:** paket `com.serhatonal.ikimo` + imza SHA-1 (ilk Android derlemesinden / Play App Signing'den sonra).
+4. EAS derlemelerinde iki kimliği ortam değişkeni olarak ver (madde 8); `.env` depoya girmediği için bulut derlemesi onu görmez.
+5. `iosUrlScheme` değiştiği için yerel iOS derlemesini yeniden üret (`npx expo prebuild -p ios --clean` ya da yeni `eas build`).
 
 ## 5. Apple Developer ve App Store Connect
 
