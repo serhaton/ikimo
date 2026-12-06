@@ -113,7 +113,7 @@ Abonelik koşulları ve iki bağlantı (kullanım koşulları, gizlilik) açıkl
 **English (U.S.)**
 
 <!-- meta:en.description -->
-(2818/4000)
+(2816/4000)
 
 ```
 Ikimo turns a goal or a to-do list into a punch card. Every finished task is a punch or a stamp. Fill the card and the reward opens.
@@ -154,7 +154,7 @@ GOOD TO KNOW
 • The app shows ads: one small banner at the bottom of your card list and optional rewarded videos you choose to watch. Never full-screen ads, never on a card. Any purchase (a pack or Plus) removes the banner permanently.
 
 IKIMO PLUS
-Ikimo Plus is an optional auto-renewable subscription, monthly or yearly: unlimited cards, unlimited shared cards, weekly cards and groups larger than two. Payment is charged to your store account at confirmation. The subscription renews automatically unless it is cancelled at least 24 hours before the end of the current period. You can manage or cancel it in your store account settings.
+Ikimo Plus is an optional auto-renewable subscription, monthly or yearly: unlimited cards, unlimited shared and weekly cards, and groups larger than two. Payment is charged to your store account at confirmation. The subscription renews automatically unless it is cancelled at least 24 hours before the end of the current period. You can manage or cancel it in your store account settings.
 
 Terms of use: https://serhaton.com/ikimo/en/terms.html
 Privacy policy: https://serhaton.com/ikimo/en/privacy.html
@@ -164,7 +164,7 @@ Privacy policy: https://serhaton.com/ikimo/en/privacy.html
 **Türkçe**
 
 <!-- meta:tr.description -->
-(2827/4000)
+(2819/4000)
 
 ```
 Ikimo, bir hedefi ya da yapılacaklar listesini delgi kartına çevirir. Biten her iş kartta bir delik ya da damga olur. Kart dolunca ödül açılır.
@@ -205,7 +205,7 @@ BİLMEN GEREKENLER
 • Uygulama reklam gösterir: kart listenin en altında küçük bir banner ve izlemeyi senin seçtiğin ödüllü videolar. Tam ekran reklam yok, kartın üstünde reklam yok. Herhangi bir satın alma (bir paket ya da Plus) banner'ı kalıcı olarak kaldırır.
 
 IKIMO PLUS
-Ikimo Plus isteğe bağlı, kendiliğinden yenilenen bir aboneliktir (aylık ya da yıllık): sınırsız kart, sınırsız ortak kart, haftalık kartlar ve ikiden büyük gruplar. Ödeme, onayladığında mağaza hesabından alınır. Abonelik, dönem bitmeden en az 24 saat önce iptal edilmezse kendiliğinden yenilenir. Mağaza hesabının ayarlarından yönetebilir ya da iptal edebilirsin.
+Ikimo Plus isteğe bağlı, kendiliğinden yenilenen bir aboneliktir (aylık ya da yıllık): sınırsız kart, sınırsız ortak ve haftalık kart, ikiden büyük gruplar. Ödeme, onayladığında mağaza hesabından alınır. Abonelik, dönem bitmeden en az 24 saat önce iptal edilmezse kendiliğinden yenilenir. Mağaza hesabının ayarlarından yönetebilir ya da iptal edebilirsin.
 
 Kullanım koşulları: https://serhaton.com/ikimo/tr/terms.html
 Gizlilik politikası: https://serhaton.com/ikimo/tr/privacy.html
@@ -740,14 +740,14 @@ Sınırsız kart. Reklamları kalıcı kaldırır.
 **Ürün inceleme notu / Review Notes**
 
 <!-- meta:product.plus.monthly.reviewNote -->
-(768/4000)
+(766/4000)
 
 ```
 Auto-renewable subscription. Product ID: plus.monthly
 
 Where to find it: launch the app, Packs tab > "Ikimo Plus" (also Settings > "Ikimo Plus"). No account or sign-in is needed to buy.
 
-What it unlocks: Ikimo Plus for one month: unlimited cards, unlimited shared cards, weekly cards and groups larger than two.
+What it unlocks: Ikimo Plus for one month: unlimited cards, unlimited shared and weekly cards, and groups larger than two.
 
 Ads: any purchase removes the banner at the bottom of the "My cards" list permanently. Optional rewarded videos stay available; they are always started by the user and never shown automatically.
 
@@ -800,14 +800,14 @@ Sınırsız kart. Reklamları kalıcı kaldırır.
 **Ürün inceleme notu / Review Notes**
 
 <!-- meta:product.plus.yearly.reviewNote -->
-(766/4000)
+(764/4000)
 
 ```
 Auto-renewable subscription. Product ID: plus.yearly
 
 Where to find it: launch the app, Packs tab > "Ikimo Plus" (also Settings > "Ikimo Plus"). No account or sign-in is needed to buy.
 
-What it unlocks: Ikimo Plus for one year: unlimited cards, unlimited shared cards, weekly cards and groups larger than two.
+What it unlocks: Ikimo Plus for one year: unlimited cards, unlimited shared and weekly cards, and groups larger than two.
 
 Ads: any purchase removes the banner at the bottom of the "My cards" list permanently. Optional rewarded videos stay available; they are always started by the user and never shown automatically.
 

@@ -1,0 +1,94 @@
+# Kararlar
+
+Yapım sırasında soru sorulmadan verilen kararlar. Her satır: ne karar verildi, neden, değiştirmek için nereye bakılır.
+
+## Ürün ve sınırlar
+
+| Karar | Neden | Değiştirmek için |
+|---|---|---|
+| Ücretsiz sürüm: 3 tek kişilik kart, her türden 1 ortak kart, kartta en çok 2 kişi. Plus hepsini açar, kartta 8 kişiye kadar | Ücretsiz kullanım tam bir ürün olsun; para, kalabalık ve çok kartlı kullanımdan gelsin | `src/core/limits.ts` (`FREE_LIMITS`), `src/core/types.ts` (`MAX_MEMBERS`); sunucudaki karşılığı `supabase/migrations/…_schema.sql` içindeki `max_members` kısıtı |
+| "Haftalık kartlar" Plus'ta **sınırsız**; ücretsiz sürümde de bir ortak haftalık kart açılabilir ("her türden 1 ortak kart" kuralı) | İlk sorudaki "ev arkadaşlarımla" yanıtı haftalık kart hazırlıyor; ilk kart ödeme duvarına çıkmamalı. Mağaza metni buna göre "sınırsız ortak ve haftalık kart" diyor | `canCreateCard` (`src/core/limits.ts`), `scripts/appstore/metadata.py` |
+| Katılınan kartlar sınıra sayılmaz; davet edilen kişi hiçbir ödeme duvarı görmez ve ilk oturumunda reklam görmez | Davet eden kişinin deneyimini davet edilenin cüzdanı bozmasın | `countsTowardLimit` (`src/core/limits.ts`), `invitedFirstSession` (`src/store/settings.ts`), `src/game/adPolicy.ts` |
+| Hazır kartlar (şablonlar) herkese açık; paket yalnızca görünümü ve damgayı açar. Paketi olmayan kullanıcı aynı listeyi klasik görünümle alır | "Ramazan kartı" gibi içerik para duvarı arkasında kalmasın; satılan şey görünüm | `draftFromTemplate` (`src/data/templates.ts`), `withShownTheme` (`src/screens/actions.ts`) |
+| Tema denemesi (ödüllü reklam) tek kartta 48 saat; süre bitince kart klasik görünüme döner, içeriği kalır | Deneme bir şey silmemeli | `AD_RULES.themeTrialHours`, `withShownTheme` |
+| Plus tema paketlerini içermez | Abonelik ile tek seferlik ürünler birbirini yemesin; Plus ekranında açıkça yazıyor | `src/data/products.ts` (`entitlementsFrom`), `plus.packsNote` metni |
+| Kupon kartı = onaylı kural; kartın sahibi onaylayandır | Kuponu veren onaylar, alan "kullandım" der | `rulesFor` (`src/screens/NewCardScreen.tsx`), `classic.coupon` şablonu |
+| Gizli iş, yazarı kendi yarısını basınca karşı tarafa görünür | "Sürpriz" yapılınca açılmalı; kural sunucuda da uygulanıyor (`secret_revealed`) | `visibleTitle` (`src/core/completion.ts`), `…_functions.sql` |
+| "Sıra sende" önerisi en az damgası olana gider; eşitlikte en uzun süredir bir şey yapmayana | Yarış değil, denge | `whoseTurn` (`src/core/balance.ts`) |
+| Haftalık kartta sıra her hafta bir kişi kayar; hafta Pazartesi başlar (cihaz saatiyle) | Aynı iş hep aynı kişide kalmasın | `src/core/weekly.ts` |
+| Tek cihaz kipinde çocuk "yaptım" der; onay ve geri alma iki basamaklı toplama sorusunun arkasında. Kart cihazda durur, hesap açılmaz | Çocuğa hesap açtırmamak; mağaza kurallarındaki ebeveyn kapısı | `parentGate` (`src/screens/actions.ts`), `parentGateQuestion` (`src/core/invite.ts`) |
+| Demo eş: karşı tarafın yerine yanıt veren sahte bir eş; kart açıkça "DEMO" etiketli ve yalnızca cihazda | Karşı taraf yokken de ürün görülebilsin (inceleme ekibi dahil) | `src/services/data/partnerBot.ts`, `createDemoCard` (`src/store/cards.ts`) |
+| Giriş ekranında, bekleyen ortak kart varsa "Demo eşle dene" seçeneği var | Giriş yapmak istemeyen de ortak kartı deneyebilsin | `src/screens/SignInScreen.tsx` |
+| İlk girişte ad ve renk bir kez sorulur (sağlayıcıdan gelen ad hazır yazılı) | Ortak kartta karşı tarafa görünen tek şey bunlar | `IDENTITY_KEY` (`src/screens/SignInScreen.tsx`) |
+| Arşivlenen kart listeden kalkar; "Arşiv (n)" satırından ayarlarına ulaşılır | Silmeden kaldırmak için | `src/screens/HomeScreen.tsx` |
+| Hesap silme, kullanıcının sahibi olduğu ortak kartları diğer üyeler için de siler; onay için "SİL" yazılır | Sahipsiz kart kalmasın; geri alınamaz iş yanlışlıkla yapılmasın | `supabase/functions/delete-account`, `settings.delete.*` metinleri |
+
+## Veri ve arka uç
+
+| Karar | Neden | Değiştirmek için |
+|---|---|---|
+| Karma depolama: girişsiz kartlar, demo ve tek cihaz kartları cihazda (MMKV); hesaptaki kartlar Supabase'de, cihazda önbellek ve giden kutusuyla | Giriş istemeden çalışmak ve çevrimdışı delmek | `src/services/data/*`, `src/store/cards.ts` |
+| İlk girişte yalnızca tek kişilik kartlar hesaba taşınır; taşıma aynı kimlikle yazar, yarıda kesilirse kopya üretmez | Demo ve tek cihaz kartlarının sunucuda anlamı yok | `src/core/migration.ts` |
+| "Dolu" bilgisi hiçbir yere yazılmaz; her damga bir satırdır, durum satırlardan türetilir. Anahtar (kart, sıra, kullanıcı, dönem) | Aynı istek iki kez gelse de tek damga; çakışma çözmek gerekmez | `src/core/completion.ts`, `punches` tablosu |
+| Supabase projesi: `ikimo` (kimlik `uegammcxoqngfvvtyhos`, Frankfurt). `pati-uzat` projesine dokunulmadı | İstenen | `.env.local` (`SUPABASE_PROJECT_REF`), `supabase link` |
+| Yetki sınaması hizmet anahtarı olmadan: doğrudan veritabanı bağlantısı, tek işlem içinde rol ve kimlik taklidi, sonunda geri alma (ROLLBACK) | Hizmet anahtarı hiçbir dosyaya yazılmasın; uzak veritabanında iz kalmasın | `supabase/tests/rls.mjs` |
+| Veritabanı ile sunucu fonksiyonları arasındaki ortak sır veritabanının içinde üretilir (`private.config`); depoda yoktur | Depoda sır bulunmasın | `…_notify_realtime_cron.sql` |
+| Sunucu fonksiyonları `verify_jwt = false` ile dağıtılır; kimlik fonksiyonun içinde doğrulanır | Veritabanı tetikleyicisi JWT taşımaz; `prayer-times` girişsiz de çağrılır | `supabase/config.jsonc`, `supabase/functions/_shared/admin.ts` |
+| Bildirimler Edge Function'dan doğrudan APNs ve FCM'e gider; anahtarlar yoksa gönderim sessizce atlanır | Üçüncü bir bildirim servisi ve onun kimliği gerekmesin | `supabase/functions/_shared/push.ts` |
+| Sessiz saatlerde (23:00–08:00, alıcının saat dilimi) bildirim sessiz gelir; "sıra sende" günde en çok bir; hatırlatma yerel saatle 18:00, "7 gün sonra açılıyor" 10:00 | Rahatsız etmemek | `supabase/functions/notify`, `remind`, `private.notification_log` |
+| Satın almaların sunucuda makbuz doğrulaması yok; haklar mağazadan okunur ve bilgi amaçlı `entitlements` tablosuna yansıtılır | Tek kişilik proje için sunucu makbuz altyapısı ağır. **Risk:** değiştirilmiş bir istemci grup sınırını aşabilir | `src/services/store/*`; doğrulama eklenecekse yeni bir Edge Function |
+| Oturum, anahtarı SecureStore'da duran şifreli MMKV'de saklanır | Jeton düz metin durmasın; SecureStore'un boyut sınırına takılmasın | `src/services/supabase.ts` |
+| Apple ile giriş yalnızca iOS'ta; Android'de Google | Android'de Apple girişi web akışı ister | `src/services/auth/SupabaseAuth.ts` |
+| Yerel Supabase örneği kurulmadı (Docker çalışmıyordu); göçler doğrudan uzak projeye gönderildi | Makinede Docker kapalıydı | `supabase start` |
+
+## Reklam ve satın alma
+
+| Karar | Neden | Değiştirmek için |
+|---|---|---|
+| Tam ekran geçiş reklamı yok. Tek banner yalnızca "Kartlarım"ın altında; ilk 3 oturumda ve 2 karttan azken çıkmaz. Ödüllü video her zaman kullanıcının seçimi | Ürünün tonu; kurallar tek dosyada ve inceleme notuyla aynı | `src/game/adPolicy.ts` (dört sayı `scripts/appstore/metadata.py --check` ile nota karşı denetlenir) |
+| Herhangi bir satın alma banner'ı kalıcı olarak kaldırır; isteğe bağlı ödüllü videolar kalır | İstenen kural; ödüllü video bir "reklam" değil, bir seçenek | `hasPurchasedAnything` (`src/core/limits.ts`), `everPurchased` |
+| Gerçek reklam birimleri boş; `app.json` içinde Google'ın örnek uygulama kimlikleri, kodda kütüphanenin `TestIds` değerleri | Başka bir uygulamanın kimliği kalmasın; yayın öncesi sahibi doldurur | `src/services/ads.config.ts`, `app.json` |
+| Reklam SDK'sı açılışta başlamaz: önce uygulamanın açıklaması, sonra rıza formu (UMP) → izleme izni (ATT) → SDK | Ders A-14, D-9 | `src/services/ads.ts` |
+| Ödüllü reklam düğmesi SDK başlamadan önce görünür (ilk dokunuşta açıklama); SDK başladıktan sonra yalnızca reklam hazırsa | Tepkisiz düğme kalmasın (A-6) | `useRewardedOfferable` |
+| iOS ürün kimlikleri `com.serhatonal.ikimo.` önekli, Android'de öneksiz | App Store'da ürün kimliği hesap genelinde tekil; Play'de uygulama içinde | `STORE_PREFIX` (`src/data/products.ts`) |
+| Geliştirme fiyatları: paket $1.99, hepsi $5.99, Plus aylık $2.99, yıllık $19.99 | Yalnızca taklit mağazada görünür; gerçek fiyat mağazadan gelir | `src/data/products.ts` |
+| Fiyatı gelmeyen ürünün düğmesi kapalıdır ve nedeni yazar | E-4: ürün yüklenemezse uygulama takılmasın | `store.unavailable` |
+
+## İftar sayacı
+
+| Karar | Neden | Değiştirmek için |
+|---|---|---|
+| Sayaç varsayılan olarak kapalı; kullanıcı açınca konum istenir ya da yer listeden seçilir | Konum izni ancak kullanıcı istediğinde | `src/screens/IftarSettingsScreen.tsx` |
+| Hesap `adhan` ile cihazda; dakika yukarı yuvarlanır | Erken göstermektense geç göstermek | `src/core/iftar.ts` |
+| Enlem 62°'nin üstündeyse ya da gün 3 saatten kısa / 20 saatten uzunsa sayaç gizlenir | Yanlış saat göstermektense hiç göstermemek | `RELIABILITY` (`src/core/iftar.ts`) |
+| Türkiye'de resmî vakit (`prayer-times` fonksiyonu, Diyanet) hesaptan 15 dakikadan fazla saparsa resmî veri atılır **ve sayaç gizlenir** | İki kaynak çelişiyorsa hangisinin yanlış olduğu bilinemez | `src/services/iftar.ts` (`refreshOfficial`) |
+| İlçe koordinatı cihazda adından bulunur; bulunamazsa ya da il merkezinden çok uzaksa ilçe ayarlanmaz | Yanlış ilçe = yanlış vakit | `chooseDistrict` |
+| Sayaç ülke bazında uzaktan kapatılabilir (`seasons.iftar_disabled_countries`) | Hatalı bir vakit fark edilirse sürüm beklemeden kapatmak için | `supabase/seed.sql`, `seasons` tablosu |
+| Ramazan 2027 ilk günü 8 Şubat 2027, 30 gün (gömülü yedek); `seasons` tablosundan güncellenir | Hilale göre bir gün oynayabilir | `RAMADAN_2027` (`src/core/seasons.ts`) |
+| Ramazan seçeneği ve paketi yalnızca Türkçe dilde ya da listelenen bölgelerde görünür; "Bütün paketleri göster" hepsini açar | İlgisiz bölgede dinî içerik öne çıkmasın | `packMatchesLocale` |
+
+## Görünüm ve teknik
+
+| Karar | Neden | Değiştirmek için |
+|---|---|---|
+| Koyu zemin, kart kendi rengiyle; paket ekranı paketin renklerine bürünür. Koyu kartlarda (yılbaşı, Ramazan) kart üstü yazı açık renk | Kontrast | `src/theme/colors.ts` |
+| Yazı tipleri Bricolage Grotesque ve DM Mono (derlemeye gömülü) | Açılışta yükleme beklenmesin | `app.json` (`expo-font`), `src/theme/tokens.ts` |
+| Bütün sorular uygulamanın kendi penceresiyle sorulur (tek `PromptHost`) | Sistem pencereleriyle çakışmayı denetleyebilmek (puanlama isteği) | `src/store/prompt.ts` |
+| Widget'lar iki platformda `expo-widgets` ile; düzenler `.ios.tsx` / `.android.tsx` olarak ayrı | iOS SwiftUI, Android Jetpack Compose bileşenleri kullanıyor | `src/widgets/*`, `app.json` |
+| Arka plan kipi yok: uygulama kapalıyken gelen bildirim widget'ı yenilemez; widget kendi zaman çizelgesiyle ve uygulama açılınca güncellenir | Ders A-1: kullanılmayan arka plan kipi ret sebebi | `src/services/widgets.ts` |
+| Widget: zemin kartın rengi; en çok 12 kart ve 30 damga yazılır; gizli işin başlığı yazılmaz; kilit ekranı widget'ı sabitlenen kartı gösterir | Küçük alan; sürpriz bozulmasın | `src/widgets/summary.ts`, `strings.ts` |
+| Widget alt satırı önceliği: kart doldu → onay bekleyen → karşı tarafın son 24 saatteki damgası → "Sıra sende" → kalan delik | Karşı tarafın yeni hareketi daha güncel bilgi | `lineFor` (`src/widgets/summary.ts`) |
+| Android widget'ında damgalar Unicode karakter; dokununca kart açılmaz | Kütüphane Android'de bağlantı açmayı sunmuyor | `src/widgets/IkimoCard.android.tsx` |
+| Mağaza derlemesinde geliştirme istemcisinin "yerel ağ" izin metni Info.plist'ten çıkarılır | Yalnızca kullanılan izin metinleri kalsın (A-2) | `plugins/withStorePermissions.js` |
+| Paylaşım görseli 1080×1920; kilitli ödüller ve gizli işler görselde yer almaz | Hikâye boyutu; sürpriz bozulmasın | `src/screens/ShareScreen.tsx` |
+| Geliştirici ekranı (`/dev`, `/shot`) yalnızca geliştirme derlemesinde; yayın derlemesinde ana ekrana döner | A-11 | `DEV_TOOLS` (`src/config.ts`) |
+| `Ikimo-build-prompt.md` depoya alınmadı | Yapım talimatı ürünün parçası değil | `.gitignore` |
+
+## Site ve mağaza belgeleri
+
+| Karar | Neden | Değiştirmek için |
+|---|---|---|
+| Site `docs/` altında, GitHub Pages ile `https://serhaton.com/ikimo/`; sayfalar `scripts/make-site.py` ile üretilir | Tek kaynak, iki dil | `scripts/make-site.py` |
+| Davet sayfası `docs/k/index.html`: uygulama yüklüyse açar, değilse mağazaya yönlendirir; mağaza bağlantıları yayına kadar kapalı | Bağlantı yayından önce ölü mağaza sayfasına gitmesin | `APP_STORE_URL`, `LIVE` (`scripts/make-site.py`) |
+| Mağaza metinleri depoda ve uzunlukları betikle denetlenir; inceleme notundaki İngilizce arayüz yazıları uygulamadakiyle birebir | A-16, A-18, I-11 | `scripts/appstore/metadata.py`, `docs/store/*` |
+| Sezonluk anahtar kelime takvimi: 8 Oca, 8 Şub, 22 Şub, 6 Mar, 22 Mar 2027 | Yılbaşı → 14 Şubat → Ramazan → Paskalya sırası | `docs/store/seasonal-keywords.md` |

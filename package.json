@@ -12,7 +12,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "expo lint",
     "sounds:generate": "node scripts/generate-sounds.mjs",
-    "assets:generate": "tsx scripts/make-assets.ts",
+    "assets:generate": "python3 scripts/make-assets.py",
     "store:check": "python3 scripts/appstore/metadata.py --check",
     "site:generate": "python3 scripts/make-site.py",
     "shots": "python3 scripts/store-shots.py"

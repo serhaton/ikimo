@@ -79,7 +79,7 @@ GOOD TO KNOW
 • The app shows ads: one small banner at the bottom of your card list and optional rewarded videos you choose to watch. Never full-screen ads, never on a card. Any purchase (a pack or Plus) removes the banner permanently.
 
 IKIMO PLUS
-Ikimo Plus is an optional auto-renewable subscription, monthly or yearly: unlimited cards, unlimited shared cards, weekly cards and groups larger than two. Payment is charged to your store account at confirmation. The subscription renews automatically unless it is cancelled at least 24 hours before the end of the current period. You can manage or cancel it in your store account settings.
+Ikimo Plus is an optional auto-renewable subscription, monthly or yearly: unlimited cards, unlimited shared and weekly cards, and groups larger than two. Payment is charged to your store account at confirmation. The subscription renews automatically unless it is cancelled at least 24 hours before the end of the current period. You can manage or cancel it in your store account settings.
 
 Terms of use: https://serhaton.com/ikimo/en/terms.html
 Privacy policy: https://serhaton.com/ikimo/en/privacy.html"""
@@ -122,7 +122,7 @@ BİLMEN GEREKENLER
 • Uygulama reklam gösterir: kart listenin en altında küçük bir banner ve izlemeyi senin seçtiğin ödüllü videolar. Tam ekran reklam yok, kartın üstünde reklam yok. Herhangi bir satın alma (bir paket ya da Plus) banner'ı kalıcı olarak kaldırır.
 
 IKIMO PLUS
-Ikimo Plus isteğe bağlı, kendiliğinden yenilenen bir aboneliktir (aylık ya da yıllık): sınırsız kart, sınırsız ortak kart, haftalık kartlar ve ikiden büyük gruplar. Ödeme, onayladığında mağaza hesabından alınır. Abonelik, dönem bitmeden en az 24 saat önce iptal edilmezse kendiliğinden yenilenir. Mağaza hesabının ayarlarından yönetebilir ya da iptal edebilirsin.
+Ikimo Plus isteğe bağlı, kendiliğinden yenilenen bir aboneliktir (aylık ya da yıllık): sınırsız kart, sınırsız ortak ve haftalık kart, ikiden büyük gruplar. Ödeme, onayladığında mağaza hesabından alınır. Abonelik, dönem bitmeden en az 24 saat önce iptal edilmezse kendiliğinden yenilenir. Mağaza hesabının ayarlarından yönetebilir ya da iptal edebilirsin.
 
 Kullanım koşulları: https://serhaton.com/ikimo/tr/terms.html
 Gizlilik politikası: https://serhaton.com/ikimo/tr/privacy.html"""
@@ -206,18 +206,18 @@ PRODUCTS = [
     {
         'id': 'plus.monthly', 'type': 'Auto-Renewable Subscription (1 month), group "Ikimo Plus"',
         'en': {'name': 'Ikimo Plus Monthly', 'description': 'Unlimited cards and groups. Removes ads.',
-               'playTitle': 'Ikimo Plus (Monthly)', 'playDescription': 'Unlimited cards, unlimited shared cards, weekly cards and groups larger than two. Renews monthly. Any purchase removes ads permanently.'},
+               'playTitle': 'Ikimo Plus (Monthly)', 'playDescription': 'Unlimited cards, unlimited shared and weekly cards, and groups larger than two. Renews monthly. Any purchase removes ads permanently.'},
         'tr': {'name': 'Ikimo Plus Aylık', 'description': 'Sınırsız kart. Reklamları kalıcı kaldırır.',
-               'playTitle': 'Ikimo Plus (Aylık)', 'playDescription': 'Sınırsız kart, sınırsız ortak kart, haftalık kartlar ve ikiden büyük gruplar. Her ay yenilenir. Her satın alma reklamları kalıcı olarak kaldırır.'},
-        'what': 'Ikimo Plus for one month: unlimited cards, unlimited shared cards, weekly cards and groups larger than two',
+               'playTitle': 'Ikimo Plus (Aylık)', 'playDescription': 'Sınırsız kart, sınırsız ortak ve haftalık kart, ikiden büyük gruplar. Her ay yenilenir. Her satın alma reklamları kalıcı olarak kaldırır.'},
+        'what': 'Ikimo Plus for one month: unlimited cards, unlimited shared and weekly cards, and groups larger than two',
     },
     {
         'id': 'plus.yearly', 'type': 'Auto-Renewable Subscription (1 year), group "Ikimo Plus"',
         'en': {'name': 'Ikimo Plus Yearly', 'description': 'Unlimited cards and groups. Removes ads.',
-               'playTitle': 'Ikimo Plus (Yearly)', 'playDescription': 'Unlimited cards, unlimited shared cards, weekly cards and groups larger than two. Renews yearly. Any purchase removes ads permanently.'},
+               'playTitle': 'Ikimo Plus (Yearly)', 'playDescription': 'Unlimited cards, unlimited shared and weekly cards, and groups larger than two. Renews yearly. Any purchase removes ads permanently.'},
         'tr': {'name': 'Ikimo Plus Yıllık', 'description': 'Sınırsız kart. Reklamları kalıcı kaldırır.',
-               'playTitle': 'Ikimo Plus (Yıllık)', 'playDescription': 'Sınırsız kart, sınırsız ortak kart, haftalık kartlar ve ikiden büyük gruplar. Her yıl yenilenir. Her satın alma reklamları kalıcı olarak kaldırır.'},
-        'what': 'Ikimo Plus for one year: unlimited cards, unlimited shared cards, weekly cards and groups larger than two',
+               'playTitle': 'Ikimo Plus (Yıllık)', 'playDescription': 'Sınırsız kart, sınırsız ortak ve haftalık kart, ikiden büyük gruplar. Her yıl yenilenir. Her satın alma reklamları kalıcı olarak kaldırır.'},
+        'what': 'Ikimo Plus for one year: unlimited cards, unlimited shared and weekly cards, and groups larger than two',
     },
 ]
 
