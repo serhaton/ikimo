@@ -35,8 +35,8 @@ Denetim komutları: `docs/.well-known/README.md`. Bu yapılmadan davet bağlant�
 3. **Yapıldı.** E-posta sağlayıcısı kapalı. (İkisi de CLI ile, yalnızca bu ayarları içeren ayrı bir yapılandırmayla gönderildi. Depodaki `supabase/config.jsonc` ile `supabase config push` çalıştırma: yerel geliştirme varsayılanlarını uzak projeye yazar.)
 4. Bildirim anahtarları (anahtarlar depoya girmez):
    ```bash
-   supabase secrets set --project-ref uegammcxoqngfvvtyhos APNS_KEY_P8="$(cat keys/AuthKey_33VNM84634.p8)" APNS_KEY_ID=33VNM84634 APNS_TEAM_ID=UL2V6DD422 APNS_BUNDLE_ID=com.serhatonal.ikimo
-   supabase secrets set --project-ref uegammcxoqngfvvtyhos FCM_SERVICE_ACCOUNT="$(cat keys/ikimo-fcm.json)"
+   npx supabase secrets set --remote=uegammcxoqngfvvtyhos APNS_KEY_P8="$(cat keys/AuthKey_33VNM84634.p8)" APNS_KEY_ID=33VNM84634 APNS_TEAM_ID=UL2V6DD422 APNS_BUNDLE_ID=com.serhatonal.ikimo
+   npx supabase secrets set --remote=uegammcxoqngfvvtyhos FCM_SERVICE_ACCOUNT="$(cat keys/ikimo-fcm.json)"
    ```
    Anahtarlar yokken uygulama çalışır, yalnızca bildirim gitmez.
 5. İsteğe bağlı, Türkiye'de resmî iftar vakti: `supabase secrets set DIYANET_EMAIL=… DIYANET_PASSWORD=…` (Diyanet'in "Awqat Salah" servisine kayıt gerekir). Yoksa Türkiye'de de cihazdaki hesap kullanılır; o durumda inceleme notundaki Diyanet satırını sil (`scripts/appstore/metadata.py`).
