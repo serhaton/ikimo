@@ -53,7 +53,7 @@ Yapılanlar: Google Cloud projesi **Ikimo** (`ikimo-516915`, `serhaton@gmail.com
 İkisi `.env` dosyasına, iOS'unki `app.json` → `iosUrlScheme` alanına yazıldı. Kalanlar:
 
 1. **Yapıldı.** Supabase'de Google sağlayıcısı açık; gizli anahtar ve "Client IDs" alanına Web ile iOS kimlikleri girildi (virgülle ayrılmış, Web başta). Android istemcisi oluşturulunca kimliğini aynı alana virgülle ekle. iOS'ta giriş "nonce" hatası verirse "Skip nonce checks" seçeneğini aç.
-2. **Yayına alma:** onay ekranı test modunda; yalnızca Audience → Test users listesindeki hesaplar giriş yapabilir. Denemek için kendi hesabını oraya ekle; mağazaya çıkmadan önce Audience → "Publish app".
+2. **Yayına alma:** onay ekranı test modunda; yalnızca Audience → Test users listesindeki hesaplar giriş yapabilir. Kendi hesabın eklendi; mağazaya çıkmadan önce Audience → "Publish app".
 3. **Android istemcisi:** paket `com.serhatonal.ikimo` + imza SHA-1 (ilk Android derlemesinden / Play App Signing'den sonra).
 4. EAS derlemelerinde iki kimliği ortam değişkeni olarak ver (madde 8); `.env` depoya girmediği için bulut derlemesi onu görmez.
 5. `iosUrlScheme` değiştiği için yerel iOS derlemesini yeniden üret (`npx expo prebuild -p ios --clean` ya da yeni `eas build`).
