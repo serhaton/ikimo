@@ -146,3 +146,16 @@ export function rewardsUnlocked(bundle: CardBundle, today: string): boolean {
   if (bundle.card.opensOn && today >= bundle.card.opensOn) return true;
   return cardProgress(bundle).complete;
 }
+
+/**
+ * Bir işin, bakan üyeye görünen başlığı. Gizli işte yazarı her zaman görür; diğer üye
+ * ancak yazar kendi damgasını vurunca. (Hesaptaki kartlarda bunu sunucu zaten uygular ve
+ * başlık `null` gelir; bu fonksiyon cihazda duran kartlar için aynı kuralı işletir.)
+ */
+export function visibleTitle(bundle: CardBundle, position: number, viewerId: string): string | null {
+  const item = bundle.items.find((i) => i.position === position);
+  if (!item) return null;
+  if (item.kind !== 'secret' || item.authorId === viewerId) return item.title;
+  const revealed = bundle.punches.some((p) => p.slot === position && p.userId === item.authorId);
+  return revealed ? item.title : null;
+}

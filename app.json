@@ -155,7 +155,7 @@
               "description": "Your card and its stamps at a glance.",
               "ios": {
                 "supportedFamilies": ["systemSmall", "systemMedium"],
-                "initialLayout": "src/widgets/IkimoCard.tsx",
+                "initialLayout": "src/widgets/IkimoCard.ios.tsx",
                 "configuration": {
                   "title": "Card",
                   "description": "Choose which card this widget shows.",
@@ -173,7 +173,7 @@
               "android": {
                 "targetCellWidth": 4,
                 "targetCellHeight": 2,
-                "initialLayout": "src/widgets/IkimoCard.tsx"
+                "initialLayout": "src/widgets/IkimoCard.android.tsx"
               }
             },
             {
@@ -182,7 +182,7 @@
               "description": "Stamps left, on your Lock Screen.",
               "ios": {
                 "supportedFamilies": ["accessoryCircular", "accessoryRectangular"],
-                "initialLayout": "src/widgets/IkimoLock.tsx"
+                "initialLayout": "src/widgets/IkimoLock.ios.tsx"
               },
               "android": null
             }

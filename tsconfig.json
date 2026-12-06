@@ -18,5 +18,12 @@
     "**/*.tsx",
     ".expo/types/**/*.ts",
     "expo-env.d.ts"
+  ],
+  "exclude": [
+    "android",
+    "build",
+    "ios",
+    "node_modules",
+    "supabase/functions"
   ]
 }

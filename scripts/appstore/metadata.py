@@ -27,7 +27,7 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-DOCS = [os.path.join(ROOT, 'docs', 'store', 'app-store.md'), os.path.join(ROOT, 'docs', 'store', 'google-play.md')]
+DOCS = [os.path.join(ROOT, 'docs', 'store', name) for name in ('app-store.md', 'google-play.md', 'seasonal-keywords.md')]
 
 SITE = 'https://serhaton.com/ikimo'
 BUNDLE_ID = 'com.serhatonal.ikimo'
@@ -221,6 +221,40 @@ PRODUCTS = [
     },
 ]
 
+# Sezonluk alt başlık ve anahtar kelime setleri (docs/store/seasonal-keywords.md). Ad değişmez.
+SEASONAL = {
+    'newyear': {
+        'en': {'subtitle': '2027 goals bingo for two',
+               'keywords': 'resolution,new year,habit,tracker,couple,stamp,reward,vision board,widget,todo,partner,list,planner',
+               'playShort': 'Your 2027 goals as a bingo card. Fill it alone or together, stamp by stamp.'},
+        'tr': {'subtitle': '2027 hedef bingosu, birlikte',
+               'keywords': 'yılbaşı,yeni yıl,hedefler,karar,alışkanlık,çift,sevgili,ödül,liste,widget,plan,takip,delgi',
+               'playShort': '2027 hedeflerin bingo kartında. Tek başına ya da birlikte, damga damga doldur.'},
+    },
+    'valentine': {
+        'en': {'subtitle': "14 things for Valentine's Day",
+               'keywords': 'couple,love,date ideas,gift,coupon,heart,partner,relationship,bucket list,stamp,widget,romantic',
+               'playShort': "14 things to do before Valentine's Day. One card, two phones, half a heart each."},
+        'tr': {'subtitle': "14 Şubat'a 14 şey, birlikte",
+               'keywords': 'sevgililer günü,sevgili,çift,aşk,hediye,kupon,kalp,ilişki,sürpriz,romantik,ramazan,iftar,widget',
+               'playShort': "14 Şubat'a kadar yapılacak 14 şey. Tek kart, iki telefon, herkese yarım kalp."},
+    },
+    'ramadan': {
+        'en': {'subtitle': '30 crescents for Ramadan',
+               'keywords': 'iftar,fasting,family,tracker,eid,suhoor,muslim,calendar,countdown,habit,stamp,widget,kareem',
+               'playShort': 'A 30-crescent Ramadan card for the whole family. No streaks, no penalties.'},
+        'tr': {'subtitle': 'Ramazan için 30 hilal',
+               'keywords': 'iftar,oruç,sahur,aile,bayram,sayaç,takvim,çetele,alışkanlık,widget,teravih,takip,imsakiye',
+               'playShort': 'Bütün aile için 30 hilalli Ramazan kartı. Seri yok, ceza yok.'},
+    },
+    'easter': {
+        'en': {'subtitle': 'Easter egg countdown cards',
+               'keywords': 'family,chores,spring,hunt,bunny,reward,chart,stamp,coupon,habit,tracker,widget,lent,couple',
+               'playShort': 'Count down to Easter one egg at a time, and share chore cards with the family.'},
+    },
+}
+SEASONAL_LIMITS = {'subtitle': 30, 'keywords': 100, 'playShort': 80}
+
 
 def product_review_note(p):
     sub = p['id'].startswith('plus.')
@@ -308,6 +342,10 @@ def blocks():
                 out[f"product.{p['id']}.{lang}.{field}"] = (value, PRODUCT_LIMITS[field])
         out[f"product.{p['id']}.reviewNote"] = (product_review_note(p), 4000)
     out['review.notes'] = (REVIEW_NOTES, REVIEW_NOTES_LIMIT)
+    for season, langs in SEASONAL.items():
+        for lang, m in langs.items():
+            for field, value in m.items():
+                out[f'season.{season}.{lang}.{field}'] = (value, SEASONAL_LIMITS[field])
     return out
 
 
@@ -340,6 +378,14 @@ def check():
             problems.append(f'{lang}.keywords: adda/alt başlıkta zaten var: ' + ','.join(repeated))
         if len(set(m['keywords'].split(','))) != len(m['keywords'].split(',')):
             problems.append(f'{lang}.keywords: yinelenen kelime')
+    for season, langs in SEASONAL.items():
+        for lang, m in langs.items():
+            if ', ' in m['keywords']:
+                problems.append(f'season.{season}.{lang}.keywords: virgülden sonra boşluk var')
+            used = {w.strip(':&,.').lower() for w in (TEXTS[lang]['name'] + ' ' + m['subtitle']).split()}
+            repeated = [k for k in m['keywords'].lower().split(',') if k in used]
+            if repeated:
+                problems.append(f'season.{season}.{lang}.keywords: adda/alt başlıkta zaten var: ' + ','.join(repeated))
     # Ürün açıklamaları reklam etkisini söylemeli (E-6).
     for p in PRODUCTS:
         for lang, needle in (('en', 'removes ads'), ('tr', 'reklamları kalıcı')):
@@ -398,7 +444,7 @@ def write():
 def main():
     args = sys.argv[1:]
     if '--json' in args:
-        print(json.dumps({'texts': TEXTS, 'products': PRODUCTS, 'reviewNotes': REVIEW_NOTES}, ensure_ascii=False, indent=2))
+        print(json.dumps({'texts': TEXTS, 'products': PRODUCTS, 'seasonal': SEASONAL, 'reviewNotes': REVIEW_NOTES}, ensure_ascii=False, indent=2))
         return
     if '--write' in args:
         write()

@@ -1,0 +1,85 @@
+/**
+ * Kök yerleşim: bütün ekranları saran yığın gezgini ve ekranlardan bağımsız servisler
+ * (oturum, kartlar, mağaza, bildirim dinleyicileri, widget eşitlemesi).
+ *
+ * Açılışta yükleme beklemesi ve giriş ekranı yok: yazı tipleri derlemeye gömülü, ayarlar ve
+ * cihazdaki kartlar MMKV'den senkron okunuyor. Reklam SDK'sı ve izin soruları burada BAŞLAMAZ.
+ */
+import { Stack, type ErrorBoundaryProps } from 'expo-router';
+import * as SystemUI from 'expo-system-ui';
+import { useEffect } from 'react';
+import { AppState, LogBox, View } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+import { PromptHost } from '@/components/common/PromptHost';
+import { AppText, BigButton, Icon } from '@/components/ui';
+import { SCREENSHOT_MODE } from '@/config';
+import { useTranslation } from '@/i18n';
+import { ads } from '@/services/ads';
+import { audio } from '@/services/audio';
+import { refreshPlace } from '@/services/iftar';
+import { notifications } from '@/services/notifications';
+import { startSession } from '@/services/session';
+import { startStore } from '@/services/store';
+import { startWidgets } from '@/services/widgets';
+import { useSettings } from '@/store/settings';
+import { motion, palettes, spacing } from '@/theme';
+
+// Ekran görüntüsü kipinde geliştirici uyarı kutuları çekimlere girmesin.
+if (SCREENSHOT_MODE) LogBox.ignoreAllLogs();
+
+const BG = palettes.classic.bg;
+
+export default function RootLayout() {
+  useEffect(() => {
+    const settings = useSettings.getState();
+    settings.set({ sessions: settings.sessions + 1 });
+    audio.preload();
+    startWidgets();
+    void startSession();
+    if (SCREENSHOT_MODE) return;
+    // Mağaza: yarım kalan satın alımlar teslim edilir, sahiplik yenilenir.
+    void startStore();
+    notifications.start();
+    // Önceki oturumda rıza verildiyse reklam SDK'sı soru sormadan yeniden başlar.
+    ads.resume();
+    void refreshPlace();
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') void refreshPlace();
+    });
+    return () => subscription.remove();
+  }, []);
+
+  // Ekran geçişlerinde arkadan beyaz zemin görünmesin.
+  useEffect(() => {
+    SystemUI.setBackgroundColorAsync(BG).catch(() => {});
+  }, []);
+
+  return (
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: BG }}>
+      <SafeAreaProvider>
+        <Stack screenOptions={{ headerShown: false, animation: 'fade', animationDuration: motion.base, contentStyle: { backgroundColor: BG } }} />
+        <PromptHost />
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
+  );
+}
+
+/** Beklenmeyen bir hata: uygulama çökmez, tekrar deneme sunulur. Kartlar diskte durur. */
+export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
+  const { t } = useTranslation();
+  const colors = palettes.classic;
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center', padding: spacing.lg, gap: spacing.md }}>
+      <Icon name="info" color={colors.primary} size={44} />
+      <AppText variant="title" center>
+        {t('common.error.title')}
+      </AppText>
+      <AppText variant="body" color={colors.muted} center>
+        {t('common.error.body')}
+      </AppText>
+      <BigButton label={t('common.error.retry')} onPress={() => void retry()} />
+    </View>
+  );
+}

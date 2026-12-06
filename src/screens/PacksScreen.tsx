@@ -1,0 +1,223 @@
+/**
+ * Paketler: klasik ücretsizdir; diğerleri tek seferlik satın alınır. Paket ekranı o paketin
+ * renklerine bürünür ve örnek kartı ile widget görünümünü gösterir. Sahip olunmayan paket,
+ * ödüllü reklamla tek bir kartta 48 saat denenebilir (düğme üstünde ödülü yazar).
+ */
+import { useLocalSearchParams } from 'expo-router';
+import { useMemo, useState } from 'react';
+import { View } from 'react-native';
+
+import { PunchCard } from '@/components/card/PunchCard';
+import { Stamp } from '@/components/card/Stamp';
+import { Group, Label, Notice, Row, Tag } from '@/components/common';
+import { AppText, BigButton, Header, Icon, PressableScale, Screen } from '@/components/ui';
+import { ownsTheme } from '@/core/limits';
+import { featuredPack, visiblePacks } from '@/core/seasons';
+import { THEME_IDS, type ThemeId } from '@/core/types';
+import { localDayKey } from '@/core/weekly';
+import { PACKS } from '@/data/packs';
+import { packProduct, type ProductId } from '@/data/products';
+import { draftFromTemplate, templatesFor } from '@/data/templates';
+import { canOfferRewarded } from '@/game/adPolicy';
+import { deviceRegion, useTranslation } from '@/i18n';
+import { seasonsData } from '@/services/account';
+import { useRewardedOfferable } from '@/services/ads';
+import { bundleFromDraft } from '@/services/data/LocalRepository';
+import { buy, restore, useEntitlements, useStore } from '@/services/store';
+import { confirm } from '@/store/prompt';
+import { useSettings } from '@/store/settings';
+import { fonts, paletteFor, radius, s, spacing, useTheme } from '@/theme';
+
+import { adUserNow, go, useCardWidth } from './actions';
+
+/** Satın alma düğmesinin ortak akışı; sonucu dürüstçe söyler. */
+export function usePurchase(): { busy: ProductId | 'restore' | null; purchase: (id: ProductId) => Promise<boolean>; restoreAll: () => Promise<void> } {
+  const { t } = useTranslation();
+  const [busy, setBusy] = useState<ProductId | 'restore' | null>(null);
+  const purchase = async (id: ProductId) => {
+    setBusy(id);
+    try {
+      const result = await buy(id);
+      if (result.status === 'purchased') {
+        await confirm({ icon: 'check', title: t('store.thanks.title'), body: t('store.thanks.body'), confirm: t('common.ok') });
+        return true;
+      }
+      if (result.status === 'pending') await confirm({ icon: 'clock', title: t('store.pending.title'), body: t('store.pending.body'), confirm: t('common.ok') });
+      if (result.status === 'failed') await confirm({ title: t('store.failed.title'), body: t('store.failed.body'), confirm: t('common.ok') });
+      return false;
+    } finally {
+      setBusy(null);
+    }
+  };
+  const restoreAll = async () => {
+    setBusy('restore');
+    const result = await restore();
+    setBusy(null);
+    await confirm({ title: t(`store.restore.${result}`), confirm: t('common.ok') });
+  };
+  return { busy, purchase, restoreAll };
+}
+
+export function PacksScreen() {
+  const { t, language } = useTranslation();
+  const { colors } = useTheme();
+  const showAll = useSettings((x) => x.showAllPacks);
+  const entitlements = useEntitlements();
+  const prices = useStore((x) => x.prices);
+  const settled = useStore((x) => x.settled);
+  const { busy, purchase, restoreAll } = usePurchase();
+  const locale = useMemo(() => ({ region: deviceRegion(), language }), [language]);
+  const packs = visiblePacks(locale, showAll);
+  const featured = featuredPack(seasonsData().seasons, locale, localDayKey());
+  const ordered = featured && packs.includes(featured) ? [featured, ...packs.filter((p) => p !== featured)] : packs;
+  const ownsAll = entitlements.packs.includes('all') || THEME_IDS.every((id) => ownsTheme(entitlements, id));
+  const allPrice = prices['pack.all'];
+
+  return (
+    <Screen scroll>
+      <Header title={t('packs.title')} />
+      <View style={{ gap: spacing.md }}>
+        {ordered.map((id) => {
+          const palette = paletteFor(id);
+          const owned = ownsTheme(entitlements, id);
+          const product = PACKS[id].product;
+          return (
+            <PressableScale key={id} onPress={() => go(`/packs/${id}`)} accessibilityLabel={t(`pack.${id}.name`)} testID={`pack-${id}`}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, borderRadius: radius.card, backgroundColor: palette.bg, borderWidth: 1, borderColor: palette.line }}>
+                <View style={{ width: s(64), height: s(64), borderRadius: radius.md, backgroundColor: palette.card, alignItems: 'center', justifyContent: 'center' }}>
+                  <Stamp shape={PACKS[id].stamp} size={s(36)} state="full" fill={palette.stampFills?.[0] ?? palette.bg} ink={palette.onCard} />
+                </View>
+                <View style={{ flex: 1, gap: 2 }}>
+                  <View style={{ flexDirection: 'row', gap: spacing.sm, alignItems: 'center' }}>
+                    <AppText variant="heading" color={palette.ink}>
+                      {t(`pack.${id}.name`)}
+                    </AppText>
+                    {featured === id ? <Tag text={t('packs.featured')} color={palette.primary} /> : null}
+                  </View>
+                  <AppText variant="caption" color={palette.muted}>
+                    {t(`pack.${id}.tagline`)}
+                  </AppText>
+                </View>
+                <AppText variant="counter" color={palette.ink}>
+                  {id === 'classic' ? t('packs.free') : owned ? t('packs.owned') : product ? (prices[product]?.display ?? '') : ''}
+                </AppText>
+              </View>
+            </PressableScale>
+          );
+        })}
+
+        {!ownsAll ? (
+          <Group title={t('packs.all.title')}>
+            <AppText variant="body" color={colors.muted}>
+              {t('packs.all.body')}
+            </AppText>
+            <BigButton label={t('packs.all.buy')} sublabel={allPrice?.display} disabled={!allPrice} busy={busy === 'pack.all'} onPress={() => void purchase('pack.all')} testID="buy-all" />
+            {!allPrice && settled ? <Notice text={t('store.unavailable')} /> : null}
+          </Group>
+        ) : null}
+
+        <Group>
+          <Row icon="crown" title={t('plus.title')} detail={entitlements.plus ? t('plus.active') : t('plus.row')} onPress={() => go('/plus')} testID="open-plus" />
+          <Row icon="undo" title={t('store.restore')} onPress={() => void restoreAll()} testID="restore" />
+        </Group>
+        <AppText variant="caption" color={colors.muted} center>
+          {t('packs.note')}
+        </AppText>
+      </View>
+    </Screen>
+  );
+}
+
+/** Widget'ın küçük boydaki görünümü (temsili; gerçek widget sistem tarafından çizilir). */
+function WidgetPreview({ theme }: { theme: ThemeId }) {
+  const { t } = useTranslation();
+  const palette = paletteFor(theme);
+  const size = s(150);
+  return (
+    <View style={{ width: size, height: size, borderRadius: s(30), backgroundColor: palette.card, padding: s(14), justifyContent: 'space-between' }} accessible accessibilityLabel={t('packs.widget')}>
+      <AppText maxFontSizeMultiplier={1} color={palette.onCard} style={{ fontFamily: fonts.black, fontSize: s(15), lineHeight: s(18) }} numberOfLines={2}>
+        {t(`pack.${theme}.name`)}
+      </AppText>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: s(4) }}>
+        {Array.from({ length: 10 }, (_, i) => (
+          <Stamp key={i} shape={PACKS[theme].stamp} size={s(19)} state={i < 6 ? 'full' : 'empty'} fill={palette.stampFills ? palette.stampFills[i % palette.stampFills.length]! : palette.bg} ink={palette.onCard} />
+        ))}
+      </View>
+      <AppText maxFontSizeMultiplier={1} color={palette.onCard} style={{ fontFamily: fonts.monoBold, fontSize: s(13) }}>
+        6/10
+      </AppText>
+    </View>
+  );
+}
+
+export function PackScreen() {
+  const params = useLocalSearchParams<{ id: string }>();
+  const id: ThemeId = (THEME_IDS as readonly string[]).includes(params.id) ? (params.id as ThemeId) : 'classic';
+  const { t, language } = useTranslation();
+  const entitlements = useEntitlements();
+  const prices = useStore((x) => x.prices);
+  const settled = useStore((x) => x.settled);
+  const offerable = useRewardedOfferable();
+  const { busy, purchase } = usePurchase();
+  const width = useCardWidth();
+  const palette = paletteFor(id);
+  const templates = templatesFor(id);
+  const owned = ownsTheme(entitlements, id);
+  const product = id === 'classic' ? null : packProduct(id);
+  const price = product ? prices[product] : undefined;
+  const sample = useMemo(() => {
+    const template = templatesFor(id)[0];
+    if (!template) return null;
+    const bundle = bundleFromDraft({ ...draftFromTemplate(template, language, true), id: 'sample' }, { id: 'sample-me', name: '', color: '#F6D55C' });
+    const fill = Math.min(4, bundle.card.slots - 1);
+    return { ...bundle, punches: Array.from({ length: fill }, (_, slot) => ({ cardId: 'sample', slot: bundle.card.kind === 'bingo' ? slot * 6 : slot, userId: 'sample-me', period: '', note: '', at: slot + 1 })) };
+  }, [id, language]);
+  const trialOffer = !owned && offerable && canOfferRewarded('themeTrial', 'packDetail', adUserNow());
+
+  return (
+    <Screen scroll palette={palette}>
+      <Header title={t(`pack.${id}.name`)} />
+      <View style={{ gap: spacing.lg }}>
+        <AppText variant="body" color={palette.muted}>
+          {t(`pack.${id}.body`)}
+        </AppText>
+        {sample ? (
+          <View style={{ alignItems: 'center' }}>
+            <PunchCard bundle={sample} me="sample-me" width={width} compact={sample.card.kind !== 'bingo'} />
+          </View>
+        ) : null}
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
+          <WidgetPreview theme={id} />
+          <View style={{ flex: 1, gap: spacing.xs }}>
+            <Icon name="widget" color={palette.primary} />
+            <Label>{t('packs.widget')}</Label>
+            <AppText variant="caption" color={palette.muted}>
+              {t('packs.widget.note')}
+            </AppText>
+          </View>
+        </View>
+
+        <Group title={t('packs.templates')}>
+          {templates.map((template) => (
+            <Row key={template.id} title={draftFromTemplate(template, language, true).title} detail={t(`kind.${template.kind}`)} onPress={() => go(`/new?template=${template.id}`)} testID={`use-${template.id}`} />
+          ))}
+        </Group>
+
+        {id === 'classic' ? (
+          <Notice text={t('packs.classic.free')} icon="check" />
+        ) : owned ? (
+          <Notice text={t('packs.owned.note')} icon="check" />
+        ) : (
+          <View style={{ gap: spacing.sm }}>
+            <BigButton label={t('packs.buy', { pack: t(`pack.${id}.name`) })} sublabel={price?.display} disabled={!price || !product} busy={busy === product} onPress={() => product && void purchase(product)} testID="buy-pack" />
+            {!price && settled ? <Notice text={t('store.unavailable')} /> : null}
+            {trialOffer && templates[0] ? <BigButton label={t('new.theme.trial')} icon="play" tone="secondary" compact onPress={() => go(`/new?template=${templates[0]!.id}`)} testID="pack-trial" /> : null}
+            <AppText variant="caption" color={palette.muted} center>
+              {t('packs.once')}
+            </AppText>
+          </View>
+        )}
+      </View>
+    </Screen>
+  );
+}
