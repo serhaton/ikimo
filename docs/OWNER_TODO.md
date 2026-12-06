@@ -2,21 +2,16 @@
 
 Sırayla. Her maddede ne yapılacağı, nerede yapılacağı ve bittiğini nasıl anlayacağın yazıyor. Ayrıntılı yayın adımları için: [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md).
 
-## 1. GitHub deposu ve site (yapım sırasında izin verilmediği için sende)
+## 1. GitHub deposu ve site (yapıldı)
 
-Depo yerelde hazır, bütün commit'ler kişisel e-postayla (`serhaton@gmail.com`). Uzak depo oluşturma ve gönderme adımı yapım sırasında izin denetimine takıldı; komutlar:
+Depo açıldı: https://github.com/serhaton/ikimo (herkese açık, `main`). GitHub Pages `main` dalının `/docs` klasöründen yayında: https://serhaton.com/ikimo/
+
+Sonraki push'lar için (etkin `gh` hesabı iş hesabı olduğundan kişisel jetonla):
 
 ```bash
-cd /Users/serhatonal/Codes/games/ikimo
-sh scripts/secret-scan.sh origin/main..HEAD 2>/dev/null || sh scripts/secret-scan.sh   # her push'tan önce
-GH_TOKEN=$(gh auth token --user serhaton) gh repo create serhaton/ikimo --public --description "Ikimo: shared punch cards" --source . --remote origin
-git push -u origin main
-GH_TOKEN=$(gh auth token --user serhaton) gh api -X POST repos/serhaton/ikimo/pages -f 'source[branch]=main' -f 'source[path]=/docs'
+sh scripts/secret-scan.sh   # her push'tan önce
+GH_TOKEN=$(gh auth token --user serhaton) git -c credential.helper= -c credential.helper='!gh auth git-credential' push
 ```
-
-- `gh auth token --user serhaton` boş dönerse önce: `gh auth login --hostname github.com` (kişisel hesapla; etkin hesabı değiştirme).
-- Depo zaten varsa: `git remote add origin https://github.com/serhaton/ikimo.git && git push -u origin main`.
-- Doğrulama: `git log --format='%ae' | sort -u` yalnızca `serhaton@gmail.com` göstermeli; `https://serhaton.com/ikimo/` açılmalı (Pages'in ilk yayını birkaç dakika sürer).
 
 ## 2. Alan adının kökündeki üç dosya
 
