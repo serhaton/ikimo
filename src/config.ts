@@ -21,7 +21,7 @@ export const SUPPORT_EMAIL = 'serhaton@gmail.com';
  */
 export const STORE_LINKS = {
   /** App Store Connect → App Information → Apple ID (yalnızca rakam). */
-  appleId: '',
+  appleId: '6843742179',
   androidPackage: BUNDLE_ID,
 } as const;
 

@@ -60,13 +60,23 @@ Yapılanlar: Google Cloud projesi **Ikimo** (`ikimo-516915`, `serhaton@gmail.com
 
 ## 5. Apple Developer ve App Store Connect
 
-1. Uygulama kimliği `com.serhatonal.ikimo`: Sign in with Apple, Push Notifications, Associated Domains, App Groups yetenekleri açık.
-2. App Group: `group.com.serhatonal.ikimo` (uygulama ve widget uzantısı). Widget uzantısının paket kimliği prebuild'de `com.serhatonal.ikimo.ExpoWidgetsTarget` olarak üretiliyor; ilk `eas build` çıktısından doğrula.
-3. APNs anahtarı (.p8) oluştur → madde 3.4.
-4. App Store Connect'te uygulamayı oluştur (ad: "Ikimo: Shared Punch Cards" / "Ikimo: Ortak Damga Kartları"; ad alınmışsa `docs/store/app-store.md` içindeki yedek adlar).
-5. Ürünler (kimlikler `com.serhatonal.ikimo.` önekli): `pack.goals`, `pack.newyear`, `pack.valentine`, `pack.ramadan`, `pack.easter`, `pack.all` (tüketilmeyen); abonelik grubu "Ikimo Plus" içinde `plus.monthly`, `plus.yearly`. İlk ürünler sürümle birlikte incelemeye eklenmeli.
-6. Mağaza metinleri, gizlilik beyanı ve inceleme notu: `docs/store/app-store.md`, `docs/store/app-privacy.json`. İnceleme notundaki cihaz satırını gerçekten denediğin cihazla değiştir.
-7. `src/config.ts` → `STORE_LINKS.appleId` ve `scripts/make-site.py` → `APP_STORE_URL`, yayın günü `LIVE` bayrakları; sonra `npm run site:generate`.
+Yapılanlar (takım `UL2V6DD422`):
+
+- Uygulama kimliği `com.serhatonal.ikimo`: Sign in with Apple, Push Notifications, Associated Domains, App Groups açık. App Group `group.com.serhatonal.ikimo` kayıtlı ve hem uygulamaya hem widget kimliğine (`com.serhatonal.ikimo.ExpoWidgetsTarget`) bağlı.
+- App Store Connect kaydı: "Ikimo: Shared Punch Cards", Apple ID `6843742179`, SKU `ikimo`, birincil dil English (U.S.). Sürüm `1.0.0`, elle yayın, ücretsiz, bütün bölgeler.
+- Ad, alt başlık, açıklama, anahtar kelimeler, tanıtım metni ve adresler iki dilde girildi; kategori Lifestyle / Productivity.
+- Ürünler (`com.serhatonal.ikimo.` önekli, iki dilde, 175 bölgede): `pack.goals`, `pack.newyear`, `pack.valentine`, `pack.ramadan`, `pack.easter` (1,99 $), `pack.all` (5,99 $); "Ikimo Plus" grubunda `plus.yearly` (19,99 $, düzey 1) ve `plus.monthly` (2,99 $, düzey 2). Family Sharing kapalı (açılırsa geri alınamaz; karar senin).
+- `src/config.ts` → `STORE_LINKS.appleId` ve `scripts/make-site.py` → `APP_STORE_URL` yazıldı.
+
+Kalanlar:
+
+1. **APNs anahtarı (.p8):** Certificates, Identifiers & Profiles → Keys → yeni anahtar (Apple Push Notifications service) → madde 3.4. Anahtar dosyası bir kez indirilir; depoya koyma.
+2. **Yaş derecelendirmesi, içerik hakları, App Privacy:** `docs/store/app-store.md` bölüm 8, 9, 10 ve `docs/store/app-privacy.json`. Bunlar senin adına verilen beyanlar; panelden sen doldur.
+3. **İnceleme bilgileri:** App Review → iletişim adı, e-posta, telefon; notlar için `docs/store/app-store.md` içindeki inceleme notu (cihaz satırını gerçekten denediğin cihazla değiştir).
+4. **Ürünler "Missing Metadata" durumunda:** her ürüne bir inceleme ekran görüntüsü gerekiyor (gerçek derlemeden, paket ve Plus ekranları). Yüklenince "Ready to Submit" olur; ilk ürünler 1.0.0 sürüm sayfasında seçilip sürümle birlikte incelemeye gitmeli.
+5. Mağaza ekran görüntüleri ve derleme yüklemesi (madde 8, 9).
+6. Yayın günü: `scripts/make-site.py` → `LIVE['ios'] = True`, sonra `npm run site:generate`.
+7. Paid Apps sözleşmesi, vergi ve banka bilgilerinin "Active" olduğunu Business bölümünden doğrula; değilse ürünler satışa çıkmaz.
 
 ## 6. Google Play Console
 

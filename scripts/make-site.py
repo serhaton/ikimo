@@ -21,7 +21,7 @@ EMAIL = 'serhaton@gmail.com'
 EFFECTIVE = {'tr': '6 Aralık 2026', 'en': 'December 6, 2026'}
 
 # Mağaza bağlantıları. App Store kimliği uygulama kaydı açılınca belli olur (yer tutucu).
-APP_STORE_URL = 'https://apps.apple.com/app/id0000000000'
+APP_STORE_URL = 'https://apps.apple.com/app/id6843742179'
 PLAY_URL = 'https://play.google.com/store/apps/details?id=com.serhatonal.ikimo'
 LIVE = {'ios': False, 'android': False}
 
