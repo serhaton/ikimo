@@ -1,0 +1,160 @@
+{
+  "schemaVersion": 1,
+  "notes": "Ikimo App Privacy yanıtları. Kaynaklar: uygulamanın kendi davranışı (Supabase; yalnızca giriş yapanlar) ve Google'ın AdMob SDK veri listesi. Gizlilik politikası ve Play veri güvenliği formuyla aynı gerçeği anlatır (ders A-15). App Store Connect'e girildikten sonra Publish edilmelidir.",
+  "dataUsages": [
+    {
+      "category": "EMAIL_ADDRESS",
+      "purposes": [
+        "APP_FUNCTIONALITY"
+      ],
+      "dataProtections": [
+        "DATA_LINKED_TO_YOU"
+      ],
+      "source": "Apple / Google ile giriş; yalnızca giriş yapanlar"
+    },
+    {
+      "category": "NAME",
+      "purposes": [
+        "APP_FUNCTIONALITY"
+      ],
+      "dataProtections": [
+        "DATA_LINKED_TO_YOU"
+      ],
+      "source": "Kullanıcının seçtiği görünen ad"
+    },
+    {
+      "category": "OTHER_USER_CONTENT",
+      "purposes": [
+        "APP_FUNCTIONALITY"
+      ],
+      "dataProtections": [
+        "DATA_LINKED_TO_YOU"
+      ],
+      "source": "Kart başlıkları, işler, ödüller, notlar; yalnızca giriş yapanlar"
+    },
+    {
+      "category": "USER_ID",
+      "purposes": [
+        "APP_FUNCTIONALITY"
+      ],
+      "dataProtections": [
+        "DATA_LINKED_TO_YOU"
+      ],
+      "source": "Supabase kullanıcı kimliği"
+    },
+    {
+      "category": "DEVICE_ID",
+      "purposes": [
+        "APP_FUNCTIONALITY",
+        "THIRD_PARTY_ADVERTISING",
+        "ANALYTICS"
+      ],
+      "dataProtections": [
+        "DATA_LINKED_TO_YOU",
+        "DATA_USED_TO_TRACK_YOU"
+      ],
+      "source": "Bildirim jetonu (giriş yapanlar, izleme için değil); reklam kimliği (AdMob, izleme izni verilirse)"
+    },
+    {
+      "category": "PURCHASE_HISTORY",
+      "purposes": [
+        "APP_FUNCTIONALITY"
+      ],
+      "dataProtections": [
+        "DATA_LINKED_TO_YOU"
+      ],
+      "source": "Sahip olunan paketler ve Plus durumu; giriş yapanlarda hesaba yansıtılır"
+    },
+    {
+      "category": "COARSE_LOCATION",
+      "purposes": [
+        "THIRD_PARTY_ADVERTISING",
+        "ANALYTICS",
+        "APP_FUNCTIONALITY"
+      ],
+      "dataProtections": [
+        "DATA_LINKED_TO_YOU"
+      ],
+      "source": "AdMob (IP adresinden); iftar sayacı açıksa resmî vakit sorgusu için ilçe düzeyi (saklanmaz)"
+    },
+    {
+      "category": "PRODUCT_INTERACTION",
+      "purposes": [
+        "THIRD_PARTY_ADVERTISING",
+        "ANALYTICS"
+      ],
+      "dataProtections": [
+        "DATA_LINKED_TO_YOU"
+      ],
+      "source": "AdMob"
+    },
+    {
+      "category": "ADVERTISING_DATA",
+      "purposes": [
+        "THIRD_PARTY_ADVERTISING",
+        "ANALYTICS"
+      ],
+      "dataProtections": [
+        "DATA_LINKED_TO_YOU"
+      ],
+      "source": "AdMob"
+    },
+    {
+      "category": "CRASH_DATA",
+      "purposes": [
+        "ANALYTICS"
+      ],
+      "dataProtections": [
+        "DATA_NOT_LINKED_TO_YOU"
+      ],
+      "source": "AdMob"
+    },
+    {
+      "category": "PERFORMANCE_DATA",
+      "purposes": [
+        "THIRD_PARTY_ADVERTISING",
+        "ANALYTICS"
+      ],
+      "dataProtections": [
+        "DATA_NOT_LINKED_TO_YOU"
+      ],
+      "source": "AdMob"
+    },
+    {
+      "category": "OTHER_DIAGNOSTIC_DATA",
+      "purposes": [
+        "THIRD_PARTY_ADVERTISING",
+        "ANALYTICS"
+      ],
+      "dataProtections": [
+        "DATA_NOT_LINKED_TO_YOU"
+      ],
+      "source": "AdMob"
+    }
+  ],
+  "notCollected": [
+    "PRECISE_LOCATION",
+    "PHONE_NUMBER",
+    "PHYSICAL_ADDRESS",
+    "HEALTH",
+    "FITNESS",
+    "PAYMENT_INFO",
+    "CONTACTS",
+    "PHOTOS_OR_VIDEOS",
+    "AUDIO_DATA",
+    "BROWSING_HISTORY",
+    "SEARCH_HISTORY",
+    "SENSITIVE_INFO",
+    "EMAILS_OR_TEXT_MESSAGES",
+    "GAMEPLAY_CONTENT",
+    "CUSTOMER_SUPPORT"
+  ],
+  "tracking": {
+    "usesTracking": true,
+    "onlyAfterATT": true,
+    "trackedCategories": [
+      "DEVICE_ID"
+    ],
+    "domains": "AdMob SDK'sının PrivacyInfo.xcprivacy dosyasındaki izleme alan adları"
+  }
+}

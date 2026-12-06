@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ikimo</title>
+<meta name="description" content="Ikimo: shared punch cards. Ortak damga kartları.">
+<link rel="canonical" href="https://serhaton.com/ikimo/en/">
+<link rel="alternate" hreflang="tr" href="https://serhaton.com/ikimo/tr/">
+<link rel="alternate" hreflang="en" href="https://serhaton.com/ikimo/en/">
+<meta property="og:title" content="Ikimo: Shared Punch Cards">
+<meta property="og:image" content="https://serhaton.com/ikimo/assets/og-en.png">
+<meta name="theme-color" content="#141416">
+<link rel="icon" href="assets/icon.png">
+<link rel="stylesheet" href="style.css">
+<script>
+(function () {
+  var langs = navigator.languages || [navigator.language || 'en'];
+  var tr = String(langs[0] || '').toLowerCase().indexOf('tr') === 0;
+  location.replace((tr ? 'tr/' : 'en/') + location.search + location.hash);
+})();
+</script>
+</head>
+<body>
+<main class="wrap narrow center">
+  <img src="assets/icon.png" alt="" width="96" height="96" class="app-icon">
+  <h1>Ikimo</h1>
+  <p><a class="btn" href="en/">English</a> <a class="btn" href="tr/">Türkçe</a></p>
+</main>
+</body>
+</html>

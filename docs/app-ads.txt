@@ -1,0 +1,3 @@
+# AdMob reads this file at the root of the domain: https://serhaton.com/app-ads.txt (shared by all apps). This copy is a reference only.
+# Replace the placeholder with the publisher ID shown in AdMob > Settings > Account information. If the root file already has this line, nothing needs to be added.
+google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0

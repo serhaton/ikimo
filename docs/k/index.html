@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ikimo</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="You are invited to a shared card on Ikimo. Ikimo'da ortak bir karta davet edildin.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ikimo">
+<meta property="og:title" content="Ikimo: Shared Punch Cards">
+<meta property="og:description" content="You are invited to a shared card. · Ortak bir karta davet edildin.">
+<meta property="og:image" content="https://serhaton.com/ikimo/assets/og-en.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#141416">
+<link rel="icon" href="../assets/icon.png">
+<link rel="apple-touch-icon" href="../assets/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=DM+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<main class="wrap narrow center invite">
+  <a href="../"><img src="../assets/icon.png" alt="Ikimo" width="88" height="88" class="app-icon"></a>
+  <h1 id="title">You are invited to a card.</h1>
+  <p class="lead" id="lead">Open Ikimo and enter this code to join.</p>
+  <p class="code" id="code" aria-live="polite"></p>
+  <form id="form" class="code-form" hidden>
+    <label for="input" id="label">Invite code</label>
+    <input id="input" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="6" placeholder="······">
+    <button class="btn" type="submit" id="show">Show</button>
+  </form>
+  <p><a class="btn primary" id="open" href="ikimo://k" hidden>Open in Ikimo</a></p>
+  <p class="hint" id="hint">Don't have the app yet? Get it, then tap the link again or type the code under "Enter code".</p>
+  <div class="stores">
+    <a class="btn" id="ios" data-store="ios" href="#">Download on the App Store</a>
+    <a class="btn" id="android" data-store="android" href="#">Get it on Google Play</a>
+  </div>
+  <p class="hint" id="soon" hidden></p>
+  <noscript><p class="hint">Open Ikimo and type the code at the end of the link under "Enter code". · Ikimo'yu aç ve bağlantının sonundaki kodu "Kodu gir" alanına yaz.</p></noscript>
+</main>
+<script>
+(function () {
+  // Mağaza bağlantıları scripts/make-site.py içindeki sabitlerden gelir; boşsa mağaza henüz yayında değildir.
+  var STORES = { ios: '', android: '' };
+  var TEXT = {
+    en: {
+      title: 'You are invited to a card.', lead: 'Open Ikimo and enter this code to join.',
+      noCode: 'Got an invite code?', leadNoCode: 'Type the 6-character code you were sent.',
+      label: 'Invite code', show: 'Show', open: 'Open in Ikimo',
+      hint: 'Don\'t have the app yet? Get it, then tap the link again or type the code under "Enter code".',
+      ios: 'Download on the App Store', android: 'Get it on Google Play', soon: 'The app is coming to the stores soon.'
+    },
+    tr: {
+      title: 'Bir karta davet edildin.', lead: 'Katılmak için Ikimo\'yu aç ve bu kodu gir.',
+      noCode: 'Davet kodun mu var?', leadNoCode: 'Sana gönderilen 6 karakterli kodu yaz.',
+      label: 'Davet kodu', show: 'Göster', open: 'Ikimo\'da aç',
+      hint: 'Uygulama henüz yok mu? Önce indir, sonra bağlantıya yeniden dokun ya da kodu "Kodu gir" alanına yaz.',
+      ios: 'App Store\'dan indir', android: 'Google Play\'den al', soon: 'Uygulama çok yakında mağazalarda.'
+    }
+  };
+  var langs = navigator.languages || [navigator.language || 'en'];
+  var lang = String(langs[0] || '').toLowerCase().indexOf('tr') === 0 ? 'tr' : 'en';
+  var t = TEXT[lang];
+  document.documentElement.lang = lang;
+  var $ = function (id) { return document.getElementById(id); };
+
+  // Kod: 6 karakter, karışmayan harfler (0/O ve 1/I yok). Başka her şey atılır.
+  function clean(raw) {
+    var up = String(raw || '').toUpperCase().replace(/[^2-9A-HJ-NP-Z]/g, '');
+    return up.length === 6 ? up : '';
+  }
+  var params = new URLSearchParams(location.search);
+  var code = clean(params.get('c') || params.get('code'));
+
+  function render() {
+    $('title').textContent = code ? t.title : t.noCode;
+    $('lead').textContent = code ? t.lead : t.leadNoCode;
+    $('label').textContent = t.label;
+    $('show').textContent = t.show;
+    $('open').textContent = t.open;
+    $('hint').textContent = t.hint;
+    $('ios').textContent = t.ios;
+    $('android').textContent = t.android;
+    $('code').textContent = code;
+    $('code').hidden = !code;
+    $('form').hidden = !!code;
+    $('open').hidden = !code;
+    if (code) $('open').href = 'ikimo://k/' + code;
+    var any = false;
+    ['ios', 'android'].forEach(function (k) {
+      if (STORES[k]) { $(k).href = STORES[k]; any = true; } else { $(k).hidden = true; }
+    });
+    if (!any) { $('soon').textContent = t.soon; $('soon').hidden = false; }
+  }
+  $('form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var next = clean($('input').value);
+    if (!next) { $('input').focus(); return; }
+    code = next;
+    history.replaceState(null, '', '?c=' + code);
+    render();
+  });
+  render();
+
+  // Android'de uygulama yüklüyse şema doğrudan açılır; yüklü değilse sessizce bir şey olmaz.
+  // iOS'ta evrensel bağlantı uygulamayı zaten açar; Safari'de şemayı kendiliğinden denemek hata penceresi çıkarır.
+  if (code && /Android/i.test(navigator.userAgent)) {
+    setTimeout(function () { location.href = 'ikimo://k/' + code; }, 400);
+  }
+})();
+</script>
+</body>
+</html>

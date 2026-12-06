@@ -1,0 +1,824 @@
+#!/usr/bin/env python3
+"""
+Ikimo sitesini üretir (yalnızca stdlib): docs/index.html, docs/tr/*, docs/en/*, docs/k/index.html.
+
+  python3 scripts/make-site.py
+
+Site GitHub Pages ile docs/ klasöründen, https://serhaton.com/ikimo adresinde
+yayınlanır. Sayfaları elle düzenleme; metni burada değiştir ve betiği yeniden
+çalıştır. Gizlilik metni docs/store/app-privacy.json ve mağaza beyanlarıyla
+aynı gerçeği anlatmalıdır (ders A-15).
+
+Yayın günü: aşağıdaki APP_STORE_URL değerini yaz ve LIVE bayraklarını True yap.
+"""
+import html
+import os
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DOCS = os.path.join(ROOT, 'docs')
+SITE = 'https://serhaton.com/ikimo'
+EMAIL = 'serhaton@gmail.com'
+EFFECTIVE = {'tr': '6 Aralık 2026', 'en': 'December 6, 2026'}
+
+# Mağaza bağlantıları. App Store kimliği uygulama kaydı açılınca belli olur (yer tutucu).
+APP_STORE_URL = 'https://apps.apple.com/app/id0000000000'
+PLAY_URL = 'https://play.google.com/store/apps/details?id=com.serhatonal.ikimo'
+LIVE = {'ios': False, 'android': False}
+
+FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">\n'
+         '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
+         '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=DM+Mono:wght@400;500&display=swap">')
+
+T = {
+    'tr': {
+        'locale': 'tr_TR', 'other': 'en', 'otherName': 'English', 'skip': 'İçeriğe geç', 'navLabel': 'Site gezinmesi',
+        'nav': {'index': 'Ana sayfa', 'support': 'Destek', 'privacy': 'Gizlilik', 'terms': 'Koşullar'},
+        'footer': 'Ikimo, bağımsız geliştirici Serhat Önal tarafından yapılıyor.',
+        'deletion': 'Hesap silme', 'soon': 'Çok yakında', 'appStore': "App Store'dan indir", 'play': "Google Play'den al",
+        'updated': 'Ikimo (iPhone, iPad ve Android) · Yürürlük tarihi: ',
+    },
+    'en': {
+        'locale': 'en_US', 'other': 'tr', 'otherName': 'Türkçe', 'skip': 'Skip to content', 'navLabel': 'Site navigation',
+        'nav': {'index': 'Home', 'support': 'Support', 'privacy': 'Privacy', 'terms': 'Terms'},
+        'footer': 'Ikimo is made by independent developer Serhat Önal.',
+        'deletion': 'Account deletion', 'soon': 'Coming soon', 'appStore': 'Download on the App Store', 'play': 'Get it on Google Play',
+        'updated': 'Ikimo (iPhone, iPad and Android) · Effective date: ',
+    },
+}
+
+
+def store_buttons(lang):
+    t = T[lang]
+    out = []
+    for key, url, label in (('ios', APP_STORE_URL, t['appStore']), ('android', PLAY_URL, t['play'])):
+        if LIVE[key]:
+            out.append(f'<a class="btn" data-store="{key}" href="{url}">{label}</a>')
+        else:
+            out.append(f'<span class="btn off" data-store="{key}" aria-disabled="true">{label}<small>{t["soon"]}</small></span>')
+    return '<div class="stores">' + ''.join(out) + '</div>'
+
+
+def page(lang, name, title, description, body):
+    t = T[lang]
+    file = f'{name}.html'
+    url = f'{SITE}/{lang}/' + ('' if name == 'index' else file)
+    alt = lambda l: f'{SITE}/{l}/' + ('' if name == 'index' else file)
+    current = ' aria-current="page"'
+    nav = ''.join(f'<a href="{k}.html"{current if k == name else ""}>{v}</a>' for k, v in t['nav'].items())
+    full_title = 'Ikimo' if name == 'index' else f'{title} — Ikimo'
+    return f'''<!DOCTYPE html>
+<html lang="{lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{html.escape(full_title if name != 'index' else title)}</title>
+<meta name="description" content="{html.escape(description)}">
+<link rel="canonical" href="{url}">
+<link rel="alternate" hreflang="tr" href="{alt('tr')}">
+<link rel="alternate" hreflang="en" href="{alt('en')}">
+<link rel="alternate" hreflang="x-default" href="{alt('en')}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ikimo">
+<meta property="og:locale" content="{t['locale']}">
+<meta property="og:title" content="{html.escape(full_title if name != 'index' else title)}">
+<meta property="og:description" content="{html.escape(description)}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{SITE}/assets/og-{lang}.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#141416">
+<link rel="icon" href="../assets/icon.png">
+<link rel="apple-touch-icon" href="../assets/icon.png">
+{FONTS}
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip" href="#main">{t['skip']}</a>
+<header class="wrap top">
+  <a class="brand" href="index.html"><img src="../assets/icon.png" alt="" width="44" height="44"><span>Ikimo</span></a>
+  <nav class="nav" aria-label="{t['navLabel']}">
+    {nav}
+    <a class="lang" href="../{t['other']}/{file}" lang="{t['other']}" hreflang="{t['other']}">{t['otherName']}</a>
+  </nav>
+</header>
+<main id="main">
+{body}
+</main>
+<footer class="wrap foot">
+  <p>{t['footer']} <a href="mailto:{EMAIL}">{EMAIL}</a></p>
+  <p><a href="privacy.html">{t['nav']['privacy']}</a> · <a href="terms.html">{t['nav']['terms']}</a> · <a href="support.html">{t['nav']['support']}</a> · <a href="account-deletion.html">{t['deletion']}</a></p>
+</footer>
+</body>
+</html>
+'''
+
+
+def doc(lang, title, inner):
+    return f'''<article class="wrap narrow doc">
+  <h1>{title}</h1>
+  <p class="updated">{T[lang]['updated']}{EFFECTIVE[lang]}</p>
+{inner}
+</article>'''
+
+
+# ---------------------------------------------------------------- ana sayfa
+
+def card_svg():
+    holes = ''
+    for i in range(10):
+        x, y = 34 + (i % 5) * 58, 96 + (i // 5) * 58
+        if i < 7:
+            holes += f'<circle cx="{x}" cy="{y}" r="19" fill="#141416"/>'
+        elif i == 7:
+            holes += f'<circle cx="{x}" cy="{y}" r="18" fill="none" stroke="#141416" stroke-width="3"/><text x="{x}" y="{y + 5}" text-anchor="middle" font-family="DM Mono, monospace" font-size="14" fill="#141416">8</text>'
+        else:
+            holes += f'<circle cx="{x}" cy="{y}" r="18" fill="none" stroke="#141416" stroke-width="2" stroke-dasharray="5 5" opacity=".55"/>'
+    return holes
+
+
+HOME = {
+    'tr': {
+        'title': 'Ikimo — Ortak Damga Kartları',
+        'description': 'Hedeflerini ve ev işlerini delgi kartına çevir; tek başına ya da biriyle yarı yarıya doldur. iPhone, iPad ve Android için.',
+        'h1': 'Birlikte doldurulan delgi kartları.',
+        'lead': 'Bir hedef ya da yapılacaklar listesi bir karta dönüşür. Biten her iş bir damga olur. Kart dolunca ödül açılır. İki telefon aynı kartı görür; kimin neyi yaptığı kartın üstünde okunur.',
+        'cardTitle': '10 spor', 'rewardLabel': 'KART DOLUNCA ÖDÜL', 'reward': 'Koşu ayakkabısı',
+        'features': [
+            ('Yarım damgalar', 'İki kişilik kartta her damga iki yarımdır: bir yarısı senin, diğeri onun. Birlikte, karşılıklı ya da sürpriz işler.'),
+            ('Beş kart türü', 'Delgi kartı, 5×5 bingo, liste, haftalık ev işleri ve kupon kartları. Tek başına ya da 8 kişiye kadar.'),
+            ('Yarış değil, denge', 'Sıralama yok. Bir denge çubuğu ve nazik bir "sıra sende" önerisi var.'),
+            ('Widget\'lar', 'Küçük, orta ve kilit ekranı widget\'ları. Hangi kartı göstereceğini sen seçersin.'),
+            ('Sezon paketleri', 'Hedefler, Yılbaşı, 14 Şubat, Ramazan ve Paskalya: tema, damga şekli ve hazır kartlar.'),
+            ('Hesap şart değil', 'Tek kişilik kartlar hesapsız çalışır. Giriş yalnızca kart paylaşırken ya da yedek almak istediğinde gerekir.'),
+        ],
+        'have': 'Davet kodun mu var?', 'haveLink': 'Kodu buraya gir',
+    },
+    'en': {
+        'title': 'Ikimo — Shared Punch Cards',
+        'description': 'Turn goals and chores into punch cards and fill them alone or half-and-half with someone. For iPhone, iPad and Android.',
+        'h1': 'Punch cards you fill together.',
+        'lead': 'A goal or a to-do list becomes a card. Every finished task is a stamp. Fill the card and the reward opens. Two phones see the same card, and the card itself shows who did what.',
+        'cardTitle': '10 workouts', 'rewardLabel': 'REWARD WHEN FULL', 'reward': 'Running shoes',
+        'features': [
+            ('Half stamps', 'On a card for two, every stamp is two halves: one is yours, one is theirs. Together tasks, one-each tasks, or surprises.'),
+            ('Five kinds of card', 'Punch card, 5×5 bingo, list, weekly chores and coupons. Solo or with up to 8 people.'),
+            ('Balance, not a race', 'No ranking. A balance bar and a gentle "your turn" hint.'),
+            ('Widgets', 'Small, medium and Lock Screen widgets. You pick the card each one shows.'),
+            ('Seasonal packs', 'Goals, New Year, Valentine\'s Day, Ramadan and Easter: a theme, a stamp shape and ready-made cards.'),
+            ('No account required', 'Solo cards work without an account. Sign-in is only needed to share a card or keep a backup.'),
+        ],
+        'have': 'Got an invite code?', 'haveLink': 'Enter it here',
+    },
+}
+
+
+def home(lang):
+    h = HOME[lang]
+    feats = ''.join(f'<li><h3>{html.escape(a)}</h3><p>{html.escape(b)}</p></li>' for a, b in h['features'])
+    body = f'''<section class="wrap hero">
+  <div class="hero-text">
+    <h1>{h['h1']}</h1>
+    <p class="lead">{html.escape(h['lead'])}</p>
+    {store_buttons(lang)}
+    <p class="code-link">{h['have']} <a href="../k/">{h['haveLink']}</a></p>
+  </div>
+  <div class="hero-card" aria-hidden="true">
+    <svg viewBox="0 0 300 260" role="img">
+      <rect width="300" height="260" rx="22" fill="#F6D55C"/>
+      <text x="22" y="48" font-family="Bricolage Grotesque, system-ui, sans-serif" font-weight="800" font-size="26" fill="#141416">{html.escape(h['cardTitle'])}</text>
+      <text x="278" y="46" text-anchor="end" font-family="DM Mono, monospace" font-size="16" fill="#141416">7/10</text>
+      {card_svg()}
+      <line x1="22" y1="196" x2="278" y2="196" stroke="#141416" stroke-width="2" stroke-dasharray="6 6" opacity=".5"/>
+      <text x="22" y="220" font-family="DM Mono, monospace" font-size="10" letter-spacing="1" fill="#141416" opacity=".7">{html.escape(h['rewardLabel'])}</text>
+      <text x="22" y="242" font-family="Bricolage Grotesque, system-ui, sans-serif" font-weight="700" font-size="17" fill="#141416">{html.escape(h['reward'])}</text>
+    </svg>
+  </div>
+</section>
+<section class="wrap">
+  <ul class="features">{feats}</ul>
+</section>'''
+    return page(lang, 'index', h['title'], h['description'], body)
+
+
+# ---------------------------------------------------------------- gizlilik
+
+PRIVACY = {
+    'tr': ('Gizlilik Politikası', 'Ikimo neyi saklar, neyi nereye gönderir ve hangi seçeneklerin var.', f'''
+  <div class="summary">
+    <strong>Kısaca</strong>
+    <ul>
+      <li>Hesap açmadan kullanabilirsin. Giriş yapmadıysan kartların yalnızca cihazında durur ve bize hiçbir verin ulaşmaz.</li>
+      <li>Giriş yaparsan (Apple ya da Google ile) e-posta adresin, seçtiğin ad ve kartlarının içeriği Avrupa Birliği'ndeki (Frankfurt) sunucumuzda saklanır; ortak kartlar böyle iki telefonda aynı kalır.</li>
+      <li>İftar sayacını açarsan yaklaşık konumun vakti hesaplamak için kullanılır; saklanmaz.</li>
+      <li>Uygulama Google AdMob reklamları gösterir. Google, reklam göstermek ve ölçmek için cihaz ve kullanım verisi toplayabilir. İzlemeden önce sana sorulur; hayır diyebilirsin.</li>
+      <li>Uygulamada analiz (istatistik) aracı yok. Verini satmıyoruz.</li>
+      <li>Hesabını ve verini uygulamanın içinden silebilirsin.</li>
+    </ul>
+  </div>
+
+  <h2>Biz kimiz</h2>
+  <p>Ikimo'yu bağımsız geliştirici Serhat Önal yapıyor ("biz"). Bu politika hakkındaki sorular için: <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>
+
+  <h2>Giriş yapmadan kullanırken</h2>
+  <p>Tek kişilik kartlar, widget'lar, paketler ve satın alma hesap gerektirmez. Bu durumda kartların, damgaların ve ayarların yalnızca cihazında saklanır. Uygulamayı silersen bu veriler de silinir. Bize bir şey gönderilmez.</p>
+
+  <h2>Giriş yaparsan sakladıklarımız</h2>
+  <p>Giriş isteğe bağlıdır ve yalnızca bir kartı biriyle paylaşmak, bir karta katılmak ya da kartlarını yedeklemek için gerekir. Giriş Apple ya da Google hesabınla yapılır; şifreni görmeyiz.</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Veri</th><th>Ne için</th></tr></thead>
+    <tbody>
+      <tr><td>E-posta adresi</td><td>Hesabını tanımak için. Apple'ın "E-postamı gizle" seçeneğini kullanırsan yalnızca Apple'ın verdiği aktarma adresini görürüz. Sana tanıtım e-postası göndermeyiz.</td></tr>
+      <tr><td>Görünen ad ve renk</td><td>Ortak kartta kimin neyi yaptığını göstermek için. Adı sen seçersin; gerçek adın olması gerekmez.</td></tr>
+      <tr><td>Kart içerikleri</td><td>Kart başlıkları, işler, damgalar, ödüller ve notlar. Kartı yalnızca üyeleri görür. Gizli işlerin başlığı ve kilitli ödüller, açılma zamanı gelene kadar karşı taraftan sunucuda saklanır.</td></tr>
+      <tr><td>Cihaz bildirim jetonu</td><td>Bildirimlere izin verirsen, karşı taraf bir damga doldurduğunda haber verebilmek için.</td></tr>
+      <tr><td>Dil, saat dilimi, bildirim tercihleri</td><td>Bildirimleri doğru dilde ve sessiz saatlerin dışında göndermek için.</td></tr>
+      <tr><td>Satın alma durumu</td><td>Hangi paketlere ve Plus'a sahip olduğun; haklarının hesabında görünmesi için. Ödeme bilgilerini görmeyiz.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Bu veriler, hizmet sağlayıcımız Supabase'in Avrupa Birliği'ndeki (Frankfurt, Almanya) altyapısında saklanır ve aktarılırken şifrelenir. Bildirimler Apple (APNs) ve Google (FCM) üzerinden iletilir.</p>
+
+  <h2>Kartı paylaştığın kişiler ne görür</h2>
+  <p>Bir kartın üyeleri o kartın başlığını, işlerini, damgalarını, notlarını, üyelerin görünen adlarını ve renklerini görür. E-posta adresini görmezler. Davet bağlantısına ya da koduna sahip olan kişi, katılmadan önce kartın başlığını ve davet edenin görünen adını görür; kodlar 7 gün geçerlidir.</p>
+
+  <h2>Konum (yalnızca iftar sayacı)</h2>
+  <p>Konum izni yalnızca Ramazan paketinde "iftar sayacını aç" dediğinde, yalnızca uygulamayı kullanırken ve yaklaşık konum olarak istenir. Vakit cihazında hesaplanır. Türkiye'de resmî vakitler kullanılıyorsa, bulunduğun yer ilçe düzeyine yuvarlanarak sunucumuza gönderilir ve yanıt alındıktan sonra saklanmaz. İzin vermezsen listeden şehir seçebilirsin; kart konum olmadan da eksiksiz çalışır. Arka planda konum alınmaz.</p>
+
+  <h2>Reklamlar</h2>
+  <p>Uygulama Google AdMob reklamları gösterir: kart listesinin altında küçük bir banner ve izlemeyi senin seçtiğin ödüllü videolar. Google bunun için reklam kimliğini, IP adresinden çıkarılan yaklaşık konumu, uygulama etkileşimlerini ve tanılama verisini toplayabilir. Ayrıntılar: <a href="https://policies.google.com/technologies/partner-sites">Google'ın ortak sitelerde veriyi nasıl kullandığı</a>.</p>
+  <ul>
+    <li>Avrupa Ekonomik Alanı, Birleşik Krallık ve İsviçre'de reklamdan önce Google'ın izin formu gösterilir. Seçimini Ayarlar › "Reklam gizlilik seçenekleri" ile değiştirebilirsin.</li>
+    <li>iPhone ve iPad'de izleme izni ilk reklamdan hemen önce sorulur. Hayır dersen reklamlar kişiselleştirilmez.</li>
+    <li>Reklam içerikleri genel izleyiciye uygun (G) olanlarla sınırlıdır.</li>
+    <li>Herhangi bir satın alma (bir paket ya da Plus) banner'ı kalıcı olarak kaldırır. Ramazan temalı ekranlarda, onay kartlarında ve widget'larda hiç reklam yoktur.</li>
+  </ul>
+
+  <h2>Satın almalar</h2>
+  <p>Ödemeler App Store ya da Google Play üzerinden yapılır. Kart bilgilerini görmeyiz ve saklamayız.</p>
+
+  <h2>Paylaşım</h2>
+  <p>Verini satmıyoruz. Yalnızca yukarıda adı geçen hizmet sağlayıcılarla (Supabase, Apple, Google) ve hizmeti sunmak için gerektiği kadar paylaşıyoruz. Yasal bir zorunluluk olursa yetkili makamlarla paylaşmamız gerekebilir.</p>
+
+  <h2>Saklama ve silme</h2>
+  <ul>
+    <li>Hesabın durdukça verin saklanır.</li>
+    <li>Hesabını Ayarlar › "Hesabı sil" ile uygulamanın içinden silebilirsin. Ayrıntılar: <a href="account-deletion.html">Hesap silme</a>.</li>
+    <li>Tek tek kartları ve damgaları uygulamadan silebilirsin.</li>
+    <li>Çıkış yaparsan hesabındaki kartlar cihazdan kalkar ama hesabında durur.</li>
+  </ul>
+
+  <h2>Hakların</h2>
+  <p>Bulunduğun ülkenin yasalarına göre (örneğin KVKK ve GDPR) verine erişme, düzeltme, silme, taşıma ve işlenmesine itiraz etme hakların vardır. Bunlar için <a href="mailto:{EMAIL}">{EMAIL}</a> adresine yaz; 30 gün içinde yanıtlarız.</p>
+
+  <h2>Çocuklar</h2>
+  <p>Ikimo 13 yaşın altındaki çocuklara yönelik değildir ve bilerek onlardan veri toplamaz. Aile onay kartı ebeveynin kendi cihazında çalışır; çocuk için hesap açılmaz ve bu kartlarda reklam gösterilmez.</p>
+
+  <h2>Değişiklikler</h2>
+  <p>Bu politika değişirse yeni sürüm bu sayfada yayımlanır ve yürürlük tarihi güncellenir.</p>
+'''),
+    'en': ('Privacy Policy', 'What Ikimo stores, what it sends where, and the choices you have.', f'''
+  <div class="summary">
+    <strong>In short</strong>
+    <ul>
+      <li>You can use the app without an account. If you are not signed in, your cards stay on your device and nothing reaches us.</li>
+      <li>If you sign in (with Apple or Google), your email address, the name you choose and the content of your cards are stored on our server in the European Union (Frankfurt). That is how a shared card stays the same on two phones.</li>
+      <li>If you turn on the iftar countdown, your approximate location is used to calculate the time. It is not stored.</li>
+      <li>The app shows Google AdMob ads. Google may collect device and usage data to show and measure ads. You are asked before any tracking and can say no.</li>
+      <li>There is no analytics tool in the app. We do not sell your data.</li>
+      <li>You can delete your account and data from inside the app.</li>
+    </ul>
+  </div>
+
+  <h2>Who we are</h2>
+  <p>Ikimo is made by independent developer Serhat Önal ("we"). Questions about this policy: <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>
+
+  <h2>Using the app without signing in</h2>
+  <p>Solo cards, widgets, packs and purchases need no account. Your cards, stamps and settings are then stored only on your device. Deleting the app deletes them. Nothing is sent to us.</p>
+
+  <h2>What we store if you sign in</h2>
+  <p>Sign-in is optional and only needed to share a card, to join a card, or to back up your cards. You sign in with your Apple or Google account; we never see your password.</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Data</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>Email address</td><td>To identify your account. If you use Apple's "Hide My Email", we only see the relay address Apple provides. We do not send marketing email.</td></tr>
+      <tr><td>Display name and colour</td><td>To show who did what on a shared card. You choose the name; it does not have to be your real name.</td></tr>
+      <tr><td>Card content</td><td>Card titles, tasks, stamps, rewards and notes. Only the members of a card can see it. Secret task titles and locked rewards are withheld from the other person on the server until they unlock.</td></tr>
+      <tr><td>Device push token</td><td>If you allow notifications, to tell you when the other person fills a stamp.</td></tr>
+      <tr><td>Language, time zone, notification preferences</td><td>To send notifications in the right language and outside quiet hours.</td></tr>
+      <tr><td>Purchase status</td><td>Which packs and Plus you own, so your account shows them. We never see payment details.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>This data is stored with our service provider Supabase on infrastructure in the European Union (Frankfurt, Germany) and is encrypted in transit. Notifications are delivered through Apple (APNs) and Google (FCM).</p>
+
+  <h2>What people you share a card with can see</h2>
+  <p>Members of a card see its title, tasks, stamps, notes, and the display names and colours of its members. They do not see your email address. Anyone holding an invite link or code sees the card's title and the inviter's display name before joining; codes are valid for 7 days.</p>
+
+  <h2>Location (iftar countdown only)</h2>
+  <p>Location permission is requested only when you tap "Turn on iftar countdown" in the Ramadan pack, only while using the app, and approximate location is enough. The time is calculated on your device. Where official times for Türkiye are used, your place is rounded to district level, sent to our server, and not stored after the answer is returned. If you decline, you can pick a city from a list; the card works fully without location. Location is never collected in the background.</p>
+
+  <h2>Ads</h2>
+  <p>The app shows Google AdMob ads: one small banner at the bottom of the card list and rewarded videos you choose to watch. For this, Google may collect the advertising ID, approximate location derived from the IP address, app interactions and diagnostic data. Details: <a href="https://policies.google.com/technologies/partner-sites">How Google uses data from partner sites and apps</a>.</p>
+  <ul>
+    <li>In the European Economic Area, the United Kingdom and Switzerland, Google's consent form is shown before any ad. You can change your choice under Settings › "Ad privacy options".</li>
+    <li>On iPhone and iPad the tracking permission is asked right before the first ad. If you decline, ads are not personalised.</li>
+    <li>Ad content is limited to material suitable for general audiences (G).</li>
+    <li>Any purchase (a pack or Plus) removes the banner permanently. There are never ads on Ramadan-themed screens, approval cards or widgets.</li>
+  </ul>
+
+  <h2>Purchases</h2>
+  <p>Payments are handled by the App Store or Google Play. We do not see or store card details.</p>
+
+  <h2>Sharing</h2>
+  <p>We do not sell your data. We share it only with the service providers named above (Supabase, Apple, Google), and only as needed to provide the service. We may have to disclose data to authorities where the law requires it.</p>
+
+  <h2>Retention and deletion</h2>
+  <ul>
+    <li>Your data is kept for as long as your account exists.</li>
+    <li>You can delete your account inside the app under Settings › "Delete account". Details: <a href="account-deletion.html">Account deletion</a>.</li>
+    <li>You can delete individual cards and stamps in the app.</li>
+    <li>Signing out removes your account's cards from the device but keeps them in your account.</li>
+  </ul>
+
+  <h2>Your rights</h2>
+  <p>Depending on the law where you live (for example GDPR and KVKK), you have the right to access, correct, delete and port your data and to object to its processing. Write to <a href="mailto:{EMAIL}">{EMAIL}</a>; we answer within 30 days.</p>
+
+  <h2>Children</h2>
+  <p>Ikimo is not directed at children under 13 and does not knowingly collect data from them. The family approval card runs on the parent's own device; no account is created for a child and no ads are shown on these cards.</p>
+
+  <h2>Changes</h2>
+  <p>If this policy changes, the new version is published on this page and the effective date is updated.</p>
+'''),
+}
+
+# ---------------------------------------------------------------- destek
+
+SUPPORT = {
+    'tr': ('Destek', 'Ikimo ile ilgili sık sorulan sorular ve iletişim.', [
+        ('Hesap açmam gerekiyor mu?', 'Hayır. Tek kişilik kartlar, widget\'lar, paketler ve satın alma hesapsız çalışır. Giriş yalnızca bir kartı biriyle paylaşırken, bir karta katılırken ya da kartlarını yedeklemek istediğinde gerekir.'),
+        ('Birini karta nasıl davet ederim?', 'Kartta "Kartı gönder"e dokun. Bir bağlantı ve 6 karakterli bir kod oluşur; ikisi de 7 gün geçerlidir. Karşı taraf bağlantıyı açar ya da uygulamada "Kodu gir" alanına kodu yazar.'),
+        ('Davet bağlantısı uygulamayı açmadı.', 'Uygulamayı aç, "Kodu gir"e dokun ve bağlantının sonundaki 6 karakterli kodu yaz. Kodda 0, O, 1 ve I bulunmaz.'),
+        ('Demo eş nedir?', 'Davet ekranındaki "Demo eşle dene" seçeneği, yalnızca senin cihazında çalışan ve açıkça "demo" etiketli sahte bir karşı taraf ekler. Ortak kartın nasıl çalıştığını gerçek biri katılmadan görmeni sağlar.'),
+        ('Gizli iş ve kilitli ödül nasıl çalışır?', 'Gizli işin başlığını yalnızca yazan görür; iş yapılınca karşı tarafa açılır. İki kişilik kartta herkes diğerine bir ödül yazar; ödüller kart dolunca ya da seçilen tarihte açılır.'),
+        ('Bildirim gelmiyor.', 'Bildirimler yalnızca giriş yapmış kullanıcılara ve ortak kartlar için gönderilir. Telefonun ayarlarından Ikimo için bildirimlerin açık olduğuna, uygulamada Ayarlar › Bildirimler\'e bak. Sessiz saatlerde (23:00–08:00) bildirim sessiz gelir.'),
+        ('Widget\'ı nasıl eklerim, hangi kartı gösterir?', 'Ana ekranda ya da kilit ekranında widget ekle ve Ikimo\'yu seç. Varsayılan olarak sabitlediğin kartı gösterir; iPhone\'da widget\'a basılı tutup "Widget\'ı Düzenle" ile, Android\'de uygulamadaki Ayarlar\'dan başka bir kart seçebilirsin.'),
+        ('İftar sayacı görünmüyor ya da saat farklı.', 'Sayaç yalnızca Ramazan paketinde, sen açtığında ve konum ya da şehir seçiliyken görünür. Hesabın güvenilir olmadığı yerlerde bilerek gizlenir. Ekranda kaynak ve yöntem yazar; Ayarlar › İftar sayacı\'ndan yöntemi ve dakika düzeltmesini değiştirebilirsin. Vakti her zaman yerel takviminle doğrula.'),
+        ('Satın aldığım paket görünmüyor.', 'Ayarlar › "Satın alımları geri yükle"ye dokun. Satın alırken kullandığın App Store ya da Google Play hesabıyla oturum açmış olmalısın.'),
+        ('Aboneliği nasıl iptal ederim?', 'Ayarlar › "Aboneliği yönet" seni mağazanın abonelik sayfasına götürür. Uygulamayı silmek aboneliği iptal etmez.'),
+        ('Reklamlar ne zaman çıkar?', 'Yalnızca kart listesinin altında küçük bir banner ve izlemeyi senin seçtiğin ödüllü videolar vardır. Tam ekran reklam yoktur. Herhangi bir satın alma banner\'ı kalıcı olarak kaldırır.'),
+        ('Karttan nasıl ayrılırım ya da birini çıkarırım?', 'Kartın menüsünden "Karttan ayrıl"ı seç. Kartın sahibiysen aynı menüden üye çıkarabilir ya da kartı silebilirsin.'),
+        ('Hesabımı nasıl silerim?', 'Ayarlar › "Hesabı sil". Ayrıntılar için <a href="account-deletion.html">hesap silme</a> sayfasına bak.'),
+    ], 'Sorun bildir', 'Yanıtını bulamadıysan ya da uygunsuz bir içerik bildirmek istiyorsan bize yaz. Cihaz modelini, işletim sistemi sürümünü ve uygulama sürümünü (Ayarlar\'ın en altında) eklersen daha hızlı yardımcı oluruz.'),
+    'en': ('Support', 'Frequently asked questions about Ikimo, and how to reach us.', [
+        ('Do I need an account?', 'No. Solo cards, widgets, packs and purchases work without one. Sign-in is only needed to share a card, to join a card, or to back up your cards.'),
+        ('How do I invite someone to a card?', 'Tap "Send card" on the card. This creates a link and a 6-character code, both valid for 7 days. The other person opens the link, or types the code under "Enter code" in the app.'),
+        ('The invite link did not open the app.', 'Open the app, tap "Enter code" and type the 6-character code at the end of the link. Codes never contain 0, O, 1 or I.'),
+        ('What is the demo partner?', '"Try with a demo partner" on the invite screen adds a simulated partner that runs only on your device and is clearly labelled "demo". It shows how a shared card works before a real person joins.'),
+        ('How do secret tasks and locked rewards work?', 'Only the writer sees the title of a secret task; it is revealed to the other person once the task is done. On a card for two, each person writes a reward for the other; rewards open when the card is full or on the date you chose.'),
+        ('I am not getting notifications.', 'Notifications are sent only to signed-in users, for shared cards. Check that notifications are allowed for Ikimo in your phone\'s settings and under Settings › Notifications in the app. During quiet hours (23:00–08:00) notifications arrive silently.'),
+        ('How do I add a widget, and which card does it show?', 'Add a widget on your Home Screen or Lock Screen and choose Ikimo. By default it shows your pinned card; on iPhone touch and hold the widget and choose "Edit Widget", on Android pick the card under Settings in the app.'),
+        ('The iftar countdown is missing or shows a different time.', 'The countdown appears only in the Ramadan pack, when you turn it on and a location or city is set. It is deliberately hidden where the calculation is unreliable. The screen shows the source and method; you can change the method and add a minute adjustment under Settings › Iftar countdown. Always verify with your local timetable.'),
+        ('A pack I bought is missing.', 'Tap Settings › "Restore purchases". You must be signed in to the same App Store or Google Play account you bought it with.'),
+        ('How do I cancel the subscription?', 'Settings › "Manage subscription" takes you to the store\'s subscription page. Deleting the app does not cancel a subscription.'),
+        ('When do ads appear?', 'There is only one small banner at the bottom of the card list, and rewarded videos you choose to watch. There are no full-screen ads. Any purchase removes the banner permanently.'),
+        ('How do I leave a card or remove someone?', 'Choose "Leave card" from the card\'s menu. If you own the card you can remove a member or delete the card from the same menu.'),
+        ('How do I delete my account?', 'Settings › "Delete account". See the <a href="account-deletion.html">account deletion</a> page for details.'),
+    ], 'Report a problem', 'If you did not find your answer, or want to report inappropriate content, write to us. Including your device model, OS version and app version (at the bottom of Settings) helps us answer faster.'),
+}
+
+
+def support(lang):
+    title, description, faq, contact_title, contact = SUPPORT[lang]
+    items = ''.join(f'<details><summary>{html.escape(q)}</summary><p>{a}</p></details>' for q, a in faq)
+    body = f'''<article class="wrap narrow doc">
+  <h1>{title}</h1>
+  <div class="faq">{items}</div>
+  <h2>{contact_title}</h2>
+  <p>{contact}</p>
+  <p><a class="btn" href="mailto:{EMAIL}?subject=Ikimo">{EMAIL}</a></p>
+</article>'''
+    return page(lang, 'support', title, description, body)
+
+
+# ---------------------------------------------------------------- koşullar
+
+TERMS = {
+    'tr': ('Kullanım Koşulları', 'Ikimo uygulamasının kullanım koşulları.', f'''
+  <p>Ikimo'yu ("uygulama") kullanarak bu koşulları kabul etmiş olursun. Kabul etmiyorsan uygulamayı kullanma.</p>
+
+  <h2>1. Hizmet</h2>
+  <p>Ikimo, hedefleri ve yapılacak işleri delgi kartları olarak takip etmeni ve bu kartları seçtiğin kişilerle paylaşmanı sağlar. Uygulamayı bağımsız geliştirici Serhat Önal sunar.</p>
+
+  <h2>2. Kimler kullanabilir</h2>
+  <p>Uygulama 13 yaşın altındaki çocuklara yönelik değildir. Hesap açmak için en az 13 yaşında (ya da ülkendeki dijital rıza yaşında) olmalısın.</p>
+
+  <h2>3. Hesap</h2>
+  <p>Hesap isteğe bağlıdır; Apple ya da Google ile giriş yapılır. Hesabının güvenliğinden ve hesabınla yapılanlardan sen sorumlusun. Hesabını istediğin zaman uygulamanın içinden silebilirsin.</p>
+
+  <h2>4. Senin içeriğin</h2>
+  <p>Kartlara yazdıkların (başlıklar, işler, ödüller, notlar) sana aittir. Bunları yalnızca hizmeti sunmak için saklar ve davet ettiğin üyelere gösteririz. Hukuka aykırı, taciz edici, tehdit içeren ya da başkasının haklarını çiğneyen içerik yazmamayı kabul edersin. Böyle bir içerik bildirilirse içeriği kaldırabilir ve hesabı kapatabiliriz. Bildirmek için: <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>
+
+  <h2>5. Ortak kartlar</h2>
+  <p>Bir kartı paylaştığında davet ettiğin kişiler kartın içeriğini görür. Davet bağlantısını ve kodunu yalnızca güvendiğin kişilerle paylaş. Bir üye karttan ayrılabilir; kartın sahibi üyeleri çıkarabilir ve kartı silebilir.</p>
+
+  <h2>6. Satın almalar ve abonelik</h2>
+  <ul>
+    <li>Tema paketleri tek seferlik satın almalardır.</li>
+    <li>Ikimo Plus, aylık ya da yıllık, kendiliğinden yenilenen bir aboneliktir. Ödeme, satın almayı onayladığında App Store ya da Google Play hesabından alınır.</li>
+    <li>Abonelik, geçerli dönem bitmeden en az 24 saat önce iptal edilmezse aynı süre için kendiliğinden yenilenir.</li>
+    <li>Aboneliği mağaza hesabının ayarlarından yönetir ve iptal edersin. İptal, geçerli dönemin sonunda yürürlüğe girer.</li>
+    <li>Fiyatlar satın alma ekranında, mağazadan geldiği gibi gösterilir. İadeler App Store ve Google Play'in kurallarına göre, mağaza üzerinden yapılır.</li>
+    <li>Herhangi bir satın alma, kart listesindeki banner reklamı kalıcı olarak kaldırır.</li>
+  </ul>
+
+  <h2>7. İftar sayacı</h2>
+  <p>İftar sayacı bilgi amaçlıdır. Gösterilen vakit, seçilen kaynağa ve hesap yöntemine göre birkaç dakika farklılık gösterebilir. Vakti her zaman yerel takviminle ya da bulunduğun yerin resmî kurumuyla doğrula. Sayaca dayanarak verdiğin kararlardan sorumlu değiliz.</p>
+
+  <h2>8. Reklamlar</h2>
+  <p>Uygulama üçüncü taraf reklamlar gösterebilir. Reklamların içeriğinden reklamveren sorumludur.</p>
+
+  <h2>9. Sorumluluğun sınırı</h2>
+  <p>Uygulama "olduğu gibi" sunulur. Yasaların izin verdiği ölçüde, hizmetin kesintisiz ya da hatasız olacağını garanti etmeyiz ve veri kaybından ya da dolaylı zararlardan sorumlu değiliz. Bu, yasaların tüketicilere tanıdığı ve sözleşmeyle kaldırılamayan hakları etkilemez.</p>
+
+  <h2>10. Sona erme</h2>
+  <p>Uygulamayı istediğin zaman bırakabilir ve hesabını silebilirsin. Bu koşulları ağır biçimde çiğneyen hesapları kapatabiliriz.</p>
+
+  <h2>11. Değişiklikler ve iletişim</h2>
+  <p>Bu koşullar değişirse yeni sürüm bu sayfada yayımlanır. Sorular için: <a href="mailto:{EMAIL}">{EMAIL}</a>. Ayrıca bkz. <a href="privacy.html">Gizlilik Politikası</a>.</p>
+'''),
+    'en': ('Terms of Use', 'Terms of use for the Ikimo app.', f'''
+  <p>By using Ikimo (the "app") you agree to these terms. If you do not agree, do not use the app.</p>
+
+  <h2>1. The service</h2>
+  <p>Ikimo lets you track goals and tasks as punch cards and share those cards with people you choose. The app is provided by independent developer Serhat Önal.</p>
+
+  <h2>2. Who can use it</h2>
+  <p>The app is not directed at children under 13. To create an account you must be at least 13 (or the age of digital consent in your country).</p>
+
+  <h2>3. Account</h2>
+  <p>An account is optional; you sign in with Apple or Google. You are responsible for keeping your account secure and for what is done with it. You can delete your account at any time inside the app.</p>
+
+  <h2>4. Your content</h2>
+  <p>What you write on cards (titles, tasks, rewards, notes) belongs to you. We store it only to provide the service and show it to the members you invite. You agree not to write content that is unlawful, harassing, threatening or that infringes someone else's rights. If such content is reported we may remove it and close the account. To report: <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>
+
+  <h2>5. Shared cards</h2>
+  <p>When you share a card, the people you invite can see its content. Share invite links and codes only with people you trust. A member can leave a card; the owner can remove members and delete the card.</p>
+
+  <h2>6. Purchases and subscription</h2>
+  <ul>
+    <li>Theme packs are one-time purchases.</li>
+    <li>Ikimo Plus is an auto-renewable subscription, monthly or yearly. Payment is charged to your App Store or Google Play account when you confirm the purchase.</li>
+    <li>The subscription renews automatically for the same period unless it is cancelled at least 24 hours before the end of the current period.</li>
+    <li>You manage and cancel the subscription in your store account settings. Cancellation takes effect at the end of the current period.</li>
+    <li>Prices are shown on the purchase screen as provided by the store. Refunds are handled by the App Store and Google Play under their rules.</li>
+    <li>Any purchase permanently removes the banner ad from the card list.</li>
+  </ul>
+
+  <h2>7. Iftar countdown</h2>
+  <p>The iftar countdown is for information only. The time shown can differ by a few minutes depending on the source and calculation method. Always verify with your local timetable or the official authority where you are. We are not responsible for decisions made by relying on the countdown.</p>
+
+  <h2>8. Ads</h2>
+  <p>The app may show third-party ads. Advertisers are responsible for the content of their ads.</p>
+
+  <h2>9. Limitation of liability</h2>
+  <p>The app is provided "as is". To the extent permitted by law, we do not guarantee that the service will be uninterrupted or error-free, and we are not liable for loss of data or indirect damages. This does not affect consumer rights that cannot be waived by contract.</p>
+
+  <h2>10. Termination</h2>
+  <p>You can stop using the app and delete your account at any time. We may close accounts that seriously breach these terms.</p>
+
+  <h2>11. Changes and contact</h2>
+  <p>If these terms change, the new version is published on this page. Questions: <a href="mailto:{EMAIL}">{EMAIL}</a>. See also the <a href="privacy.html">Privacy Policy</a>.</p>
+'''),
+}
+
+# ---------------------------------------------------------------- hesap silme
+
+DELETION = {
+    'tr': ('Hesap Silme', 'Ikimo hesabını ve verini nasıl silersin.', f'''
+  <p>Bu sayfa, <strong>Ikimo</strong> (geliştirici: Serhat Önal) hesabını ve hesabına bağlı veriyi nasıl sileceğini anlatır.</p>
+
+  <h2>Uygulamanın içinden (önerilen)</h2>
+  <ol>
+    <li>Ikimo'yu aç ve <strong>Ayarlar</strong>'a git.</li>
+    <li><strong>Hesabı sil</strong>'e dokun.</li>
+    <li>Onayla. Hesabın ve verin hemen silinir; oturumun kapanır.</li>
+  </ol>
+
+  <h2>Uygulamaya erişemiyorsan</h2>
+  <p>Hesabında kayıtlı e-posta adresinden <a href="mailto:{EMAIL}?subject=Ikimo%20hesap%20silme">{EMAIL}</a> adresine "Ikimo hesap silme" konulu bir e-posta gönder. Kimliğini doğruladıktan sonra hesabını en geç 30 gün içinde sileriz.</p>
+
+  <h2>Neler silinir</h2>
+  <ul>
+    <li>Hesabın: e-posta adresin, görünen adın, rengin ve tercihlerin.</li>
+    <li>Sahibi olduğun kartlar; içlerindeki işler, damgalar, ödüller, notlar ve davet kodlarıyla birlikte. Bu kartlar diğer üyeler için de kalkar.</li>
+    <li>Başkasının kartlarındaki üyeliğin, senin damgaların, yazdığın ödüller ve notlar.</li>
+    <li>Cihaz bildirim jetonların ve hesabına yansıtılan satın alma durumu.</li>
+  </ul>
+
+  <h2>Neler silinmez</h2>
+  <ul>
+    <li>Yalnızca cihazında duran, giriş yapmadan oluşturduğun kartlar. Bunları uygulamadan ya da uygulamayı silerek kaldırabilirsin.</li>
+    <li>App Store ya da Google Play'deki satın alma kayıtların; bunlar mağaza hesabına aittir. <strong>Hesabı silmek aboneliği iptal etmez</strong>; aboneliği mağaza hesabının ayarlarından iptal et.</li>
+    <li>Reklam ortağının (Google) reklam kimliğine bağlı tuttuğu veri; bunu cihazının ayarlarından reklam kimliğini sıfırlayarak ya da silerek yönetirsin.</li>
+  </ul>
+
+  <h2>Saklama süresi</h2>
+  <p>Silme işlemi anında yapılır. Altyapı sağlayıcımızın yedeklerinde kalabilecek kopyalar en geç 30 gün içinde silinir.</p>
+
+  <h2>Hesabı silmeden veri silmek</h2>
+  <p>Tek tek kartları ve damgaları uygulamadan silebilir, bir karttan ayrılabilirsin. Çıkış yapmak hesabını silmez.</p>
+'''),
+    'en': ('Account Deletion', 'How to delete your Ikimo account and data.', f'''
+  <p>This page explains how to delete your <strong>Ikimo</strong> account (developer: Serhat Önal) and the data linked to it.</p>
+
+  <h2>Inside the app (recommended)</h2>
+  <ol>
+    <li>Open Ikimo and go to <strong>Settings</strong>.</li>
+    <li>Tap <strong>Delete account</strong>.</li>
+    <li>Confirm. Your account and data are deleted immediately and you are signed out.</li>
+  </ol>
+
+  <h2>If you cannot access the app</h2>
+  <p>Send an email with the subject "Ikimo account deletion" to <a href="mailto:{EMAIL}?subject=Ikimo%20account%20deletion">{EMAIL}</a> from the email address on your account. After verifying your identity we delete the account within 30 days.</p>
+
+  <h2>What is deleted</h2>
+  <ul>
+    <li>Your account: email address, display name, colour and preferences.</li>
+    <li>Cards you own, with their tasks, stamps, rewards, notes and invite codes. These cards are removed for their other members too.</li>
+    <li>Your membership in other people's cards, your stamps, and the rewards and notes you wrote.</li>
+    <li>Your device push tokens and the purchase status mirrored to your account.</li>
+  </ul>
+
+  <h2>What is not deleted</h2>
+  <ul>
+    <li>Cards created without signing in, which exist only on your device. Remove them in the app or by deleting the app.</li>
+    <li>Your purchase records with the App Store or Google Play; these belong to your store account. <strong>Deleting the account does not cancel a subscription</strong>; cancel it in your store account settings.</li>
+    <li>Data the advertising partner (Google) holds against your advertising ID; manage it by resetting or deleting the advertising ID in your device settings.</li>
+  </ul>
+
+  <h2>Retention</h2>
+  <p>Deletion happens immediately. Copies that may remain in our infrastructure provider's backups are removed within 30 days.</p>
+
+  <h2>Deleting data without deleting the account</h2>
+  <p>You can delete individual cards and stamps in the app, or leave a card. Signing out does not delete your account.</p>
+'''),
+}
+
+
+def simple(lang, name, source):
+    title, description, inner = source[lang]
+    return page(lang, name, title, description, doc(lang, title, inner))
+
+
+# ---------------------------------------------------------------- kök ve davet
+
+ROOT_INDEX = f'''<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ikimo</title>
+<meta name="description" content="Ikimo: shared punch cards. Ortak damga kartları.">
+<link rel="canonical" href="{SITE}/en/">
+<link rel="alternate" hreflang="tr" href="{SITE}/tr/">
+<link rel="alternate" hreflang="en" href="{SITE}/en/">
+<meta property="og:title" content="Ikimo: Shared Punch Cards">
+<meta property="og:image" content="{SITE}/assets/og-en.png">
+<meta name="theme-color" content="#141416">
+<link rel="icon" href="assets/icon.png">
+<link rel="stylesheet" href="style.css">
+<script>
+(function () {{
+  var langs = navigator.languages || [navigator.language || 'en'];
+  var tr = String(langs[0] || '').toLowerCase().indexOf('tr') === 0;
+  location.replace((tr ? 'tr/' : 'en/') + location.search + location.hash);
+}})();
+</script>
+</head>
+<body>
+<main class="wrap narrow center">
+  <img src="assets/icon.png" alt="" width="96" height="96" class="app-icon">
+  <h1>Ikimo</h1>
+  <p><a class="btn" href="en/">English</a> <a class="btn" href="tr/">Türkçe</a></p>
+</main>
+</body>
+</html>
+'''
+
+
+def invite_page():
+    stores = {k: (url if LIVE[k] else '') for k, url in (('ios', APP_STORE_URL), ('android', PLAY_URL))}
+    return f'''<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ikimo</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="You are invited to a shared card on Ikimo. Ikimo'da ortak bir karta davet edildin.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ikimo">
+<meta property="og:title" content="Ikimo: Shared Punch Cards">
+<meta property="og:description" content="You are invited to a shared card. · Ortak bir karta davet edildin.">
+<meta property="og:image" content="{SITE}/assets/og-en.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#141416">
+<link rel="icon" href="../assets/icon.png">
+<link rel="apple-touch-icon" href="../assets/icon.png">
+{FONTS}
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<main class="wrap narrow center invite">
+  <a href="../"><img src="../assets/icon.png" alt="Ikimo" width="88" height="88" class="app-icon"></a>
+  <h1 id="title">You are invited to a card.</h1>
+  <p class="lead" id="lead">Open Ikimo and enter this code to join.</p>
+  <p class="code" id="code" aria-live="polite"></p>
+  <form id="form" class="code-form" hidden>
+    <label for="input" id="label">Invite code</label>
+    <input id="input" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="6" placeholder="······">
+    <button class="btn" type="submit" id="show">Show</button>
+  </form>
+  <p><a class="btn primary" id="open" href="ikimo://k" hidden>Open in Ikimo</a></p>
+  <p class="hint" id="hint">Don't have the app yet? Get it, then tap the link again or type the code under "Enter code".</p>
+  <div class="stores">
+    <a class="btn" id="ios" data-store="ios" href="#">Download on the App Store</a>
+    <a class="btn" id="android" data-store="android" href="#">Get it on Google Play</a>
+  </div>
+  <p class="hint" id="soon" hidden></p>
+  <noscript><p class="hint">Open Ikimo and type the code at the end of the link under "Enter code". · Ikimo'yu aç ve bağlantının sonundaki kodu "Kodu gir" alanına yaz.</p></noscript>
+</main>
+<script>
+(function () {{
+  // Mağaza bağlantıları scripts/make-site.py içindeki sabitlerden gelir; boşsa mağaza henüz yayında değildir.
+  var STORES = {{ ios: {stores['ios']!r}, android: {stores['android']!r} }};
+  var TEXT = {{
+    en: {{
+      title: 'You are invited to a card.', lead: 'Open Ikimo and enter this code to join.',
+      noCode: 'Got an invite code?', leadNoCode: 'Type the 6-character code you were sent.',
+      label: 'Invite code', show: 'Show', open: 'Open in Ikimo',
+      hint: 'Don\\'t have the app yet? Get it, then tap the link again or type the code under "Enter code".',
+      ios: 'Download on the App Store', android: 'Get it on Google Play', soon: 'The app is coming to the stores soon.'
+    }},
+    tr: {{
+      title: 'Bir karta davet edildin.', lead: 'Katılmak için Ikimo\\'yu aç ve bu kodu gir.',
+      noCode: 'Davet kodun mu var?', leadNoCode: 'Sana gönderilen 6 karakterli kodu yaz.',
+      label: 'Davet kodu', show: 'Göster', open: 'Ikimo\\'da aç',
+      hint: 'Uygulama henüz yok mu? Önce indir, sonra bağlantıya yeniden dokun ya da kodu "Kodu gir" alanına yaz.',
+      ios: 'App Store\\'dan indir', android: 'Google Play\\'den al', soon: 'Uygulama çok yakında mağazalarda.'
+    }}
+  }};
+  var langs = navigator.languages || [navigator.language || 'en'];
+  var lang = String(langs[0] || '').toLowerCase().indexOf('tr') === 0 ? 'tr' : 'en';
+  var t = TEXT[lang];
+  document.documentElement.lang = lang;
+  var $ = function (id) {{ return document.getElementById(id); }};
+
+  // Kod: 6 karakter, karışmayan harfler (0/O ve 1/I yok). Başka her şey atılır.
+  function clean(raw) {{
+    var up = String(raw || '').toUpperCase().replace(/[^2-9A-HJ-NP-Z]/g, '');
+    return up.length === 6 ? up : '';
+  }}
+  var params = new URLSearchParams(location.search);
+  var code = clean(params.get('c') || params.get('code'));
+
+  function render() {{
+    $('title').textContent = code ? t.title : t.noCode;
+    $('lead').textContent = code ? t.lead : t.leadNoCode;
+    $('label').textContent = t.label;
+    $('show').textContent = t.show;
+    $('open').textContent = t.open;
+    $('hint').textContent = t.hint;
+    $('ios').textContent = t.ios;
+    $('android').textContent = t.android;
+    $('code').textContent = code;
+    $('code').hidden = !code;
+    $('form').hidden = !!code;
+    $('open').hidden = !code;
+    if (code) $('open').href = 'ikimo://k/' + code;
+    var any = false;
+    ['ios', 'android'].forEach(function (k) {{
+      if (STORES[k]) {{ $(k).href = STORES[k]; any = true; }} else {{ $(k).hidden = true; }}
+    }});
+    if (!any) {{ $('soon').textContent = t.soon; $('soon').hidden = false; }}
+  }}
+  $('form').addEventListener('submit', function (e) {{
+    e.preventDefault();
+    var next = clean($('input').value);
+    if (!next) {{ $('input').focus(); return; }}
+    code = next;
+    history.replaceState(null, '', '?c=' + code);
+    render();
+  }});
+  render();
+
+  // Android'de uygulama yüklüyse şema doğrudan açılır; yüklü değilse sessizce bir şey olmaz.
+  // iOS'ta evrensel bağlantı uygulamayı zaten açar; Safari'de şemayı kendiliğinden denemek hata penceresi çıkarır.
+  if (code && /Android/i.test(navigator.userAgent)) {{
+    setTimeout(function () {{ location.href = 'ikimo://k/' + code; }}, 400);
+  }}
+}})();
+</script>
+</body>
+</html>
+'''
+
+
+CSS = '''/* Ikimo sitesi. scripts/make-site.py üretir; elle düzenleme. */
+:root {
+  --bg: #141416; --text: #F4F2EC; --muted: #A9A9B2; --line: #3A3A40; --accent: #F6D55C; --ink: #141416; --raise: #1D1D21;
+  --display: "Bricolage Grotesque", ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "DM Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; color-scheme: dark; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 500 17px/1.6 var(--display); padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+a { color: var(--accent); text-underline-offset: 3px; }
+a:focus-visible, .btn:focus-visible, summary:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+h1, h2, h3 { line-height: 1.15; letter-spacing: -0.01em; }
+h1 { font-weight: 800; font-size: clamp(2rem, 6vw, 3.4rem); margin: 0 0 .5em; }
+h2 { font-weight: 700; font-size: 1.35rem; margin: 2em 0 .5em; }
+h3 { font-weight: 700; font-size: 1.1rem; margin: 0 0 .3em; }
+.wrap { width: min(1080px, 100% - 40px); margin-inline: auto; }
+.narrow { width: min(760px, 100% - 40px); }
+.center { text-align: center; padding-block: 12vh 8vh; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 12px; top: 12px; background: var(--accent); color: var(--ink); padding: 8px 12px; border-radius: 10px; z-index: 5; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-block: 18px; }
+.brand { display: inline-flex; align-items: center; gap: 12px; color: var(--text); text-decoration: none; font-weight: 800; font-size: 1.35rem; }
+.brand img, .app-icon { border-radius: 22%; }
+.nav { display: flex; gap: 4px 18px; flex-wrap: wrap; align-items: center; }
+.nav a { color: var(--muted); text-decoration: none; padding: 10px 2px; min-height: 44px; display: inline-flex; align-items: center; }
+.nav a:hover, .nav a[aria-current="page"] { color: var(--text); }
+.nav a[aria-current="page"] { box-shadow: inset 0 -2px 0 var(--accent); }
+.nav .lang { font-family: var(--mono); font-size: .85rem; border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; }
+.hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 48px; align-items: center; padding-block: 6vh 8vh; }
+.hero-card svg { width: 100%; max-width: 420px; display: block; margin-inline: auto; transform: rotate(-4deg); filter: drop-shadow(0 24px 40px rgba(0, 0, 0, .5)); }
+.lead { color: var(--muted); font-size: 1.15rem; max-width: 34em; }
+.center .lead { margin-inline: auto; }
+.stores { display: flex; gap: 12px; flex-wrap: wrap; margin-block: 24px 12px; }
+.center .stores { justify-content: center; }
+.btn { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; min-height: 48px; padding: 10px 22px; border-radius: 14px; border: 1.5px solid var(--text); color: var(--text); background: transparent; font: 700 1rem var(--display); text-decoration: none; cursor: pointer; }
+.btn:hover { background: var(--text); color: var(--ink); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--ink); }
+.btn.off { border-style: dashed; border-color: var(--line); color: var(--muted); cursor: default; }
+.btn.off:hover { background: transparent; color: var(--muted); }
+.btn small { font: 400 .7rem var(--mono); text-transform: uppercase; letter-spacing: .08em; }
+.code-link, .hint, .updated { color: var(--muted); font-size: .95rem; }
+.features { list-style: none; padding: 0; margin: 0 0 8vh; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.features li { border: 1px solid var(--line); border-radius: 22px; padding: 22px; background: var(--raise); }
+.features p { margin: 0; color: var(--muted); }
+.doc { padding-block: 4vh 8vh; }
+.doc h1 { font-size: clamp(1.9rem, 5vw, 2.6rem); }
+.doc li { margin-bottom: .4em; }
+.updated { font-family: var(--mono); font-size: .8rem; }
+.summary { border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 14px; padding: 18px 22px; background: var(--raise); margin-block: 24px; }
+.summary ul { margin: .5em 0 0; padding-left: 1.2em; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+th { font: 500 .75rem var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+td:first-child { font-weight: 700; min-width: 9em; }
+.faq details { border-bottom: 1px solid var(--line); }
+.faq summary { cursor: pointer; font-weight: 700; padding: 16px 0; min-height: 44px; }
+.faq p { margin: 0 0 18px; color: var(--muted); }
+.foot { border-top: 1px solid var(--line); padding-block: 24px 40px; color: var(--muted); font-size: .9rem; }
+.foot p { margin: .3em 0; }
+.invite h1 { font-size: clamp(1.6rem, 7vw, 2.6rem); }
+.invite .code { font: 500 clamp(2.6rem, 13vw, 4.5rem) var(--mono); letter-spacing: .14em; color: var(--ink); background: var(--accent); border-radius: 22px; padding: .25em .2em .25em .34em; margin: 24px auto; width: fit-content; max-width: 100%; }
+.code-form { display: flex; gap: 10px; justify-content: center; align-items: end; flex-wrap: wrap; margin-block: 24px; }
+.code-form label { width: 100%; color: var(--muted); font: 400 .8rem var(--mono); text-transform: uppercase; letter-spacing: .08em; }
+.code-form input { font: 500 1.6rem var(--mono); letter-spacing: .2em; text-transform: uppercase; text-align: center; width: 9em; min-height: 48px; padding: 8px 12px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--raise); color: var(--text); }
+[hidden] { display: none !important; }
+@media (max-width: 760px) {
+  .hero { grid-template-columns: 1fr; gap: 28px; padding-top: 2vh; }
+  .hero-card { order: -1; }
+  .hero-card svg { max-width: 300px; }
+}
+@media (prefers-reduced-motion: no-preference) { .btn { transition: background .15s, color .15s; } }
+'''
+
+
+def write(rel, text):
+    path = os.path.join(DOCS, rel)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'w', encoding='utf-8') as f:
+        f.write(text)
+    print('yazıldı: docs/' + rel)
+
+
+def main():
+    write('style.css', CSS)
+    write('index.html', ROOT_INDEX)
+    write('k/index.html', invite_page())
+    for lang in ('tr', 'en'):
+        write(f'{lang}/index.html', home(lang))
+        write(f'{lang}/privacy.html', simple(lang, 'privacy', PRIVACY))
+        write(f'{lang}/support.html', support(lang))
+        write(f'{lang}/terms.html', simple(lang, 'terms', TERMS))
+        write(f'{lang}/account-deletion.html', simple(lang, 'account-deletion', DELETION))
+
+
+if __name__ == '__main__':
+    main()
