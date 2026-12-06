@@ -6,12 +6,15 @@ Sırayla. Her maddede ne yapılacağı, nerede yapılacağı ve bittiğini nası
 
 Depo açıldı: https://github.com/serhaton/ikimo (herkese açık, `main`). GitHub Pages `main` dalının `/docs` klasöründen yayında: https://serhaton.com/ikimo/
 
-Sonraki push'lar için (etkin `gh` hesabı iş hesabı olduğundan kişisel jetonla):
+Bu klasördeki depo kişisel hesaba ayarlı (`.git/config`, depoya girmez): commit'ler `serhaton@gmail.com` ile atılır, düz `git push` kişisel hesabın jetonunu kullanır. Depoyu başka bir yere yeniden klonlarsan iki ayarı tekrar yap:
 
 ```bash
-sh scripts/secret-scan.sh   # her push'tan önce
-GH_TOKEN=$(gh auth token --user serhaton) git -c credential.helper= -c credential.helper='!gh auth git-credential' push
+git config --local user.email serhaton@gmail.com
+git config --local credential.https://github.com.helper ""
+git config --local --add credential.https://github.com.helper '!f() { test "$1" = get && echo username=serhaton && echo "password=$(gh auth token --user serhaton)"; }; f'
 ```
+
+Her push'tan önce: `sh scripts/secret-scan.sh`
 
 ## 2. Alan adının kökündeki üç dosya
 
