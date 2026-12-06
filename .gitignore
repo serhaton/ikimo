@@ -18,6 +18,7 @@ expo-env.d.ts
 *.apk
 
 # gizli dosyalar: imza anahtarları, servis hesapları, ortam dosyaları
+/keys/
 .env*
 !.env.example
 *.jks
