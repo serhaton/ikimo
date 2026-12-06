@@ -17,7 +17,7 @@ import { refreshCard } from '@/store/cards';
 import { promptVisible } from '@/store/prompt';
 import { paletteFor, radius, spacing } from '@/theme';
 
-import { go, periodOf, replace, useCardWidth, useShownCard } from './actions';
+import { go, goHome, periodOf, replace, useCardWidth, useShownCard } from './actions';
 
 export function RewardScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -82,7 +82,7 @@ export function RewardScreen() {
         <View style={{ alignSelf: 'stretch', gap: spacing.sm }}>
           {complete ? <BigButton label={t('share.title')} icon="share" onPress={() => go(`/card/${id}/share`)} testID="reward-share" /> : null}
           <BigButton label={t('home.new')} icon="plus" tone="secondary" onPress={() => replace('/new')} />
-          <BigButton label={t('home.title')} tone="ghost" compact onPress={() => replace('/')} testID="reward-home" />
+          <BigButton label={t('home.title')} tone="ghost" compact onPress={() => goHome()} testID="reward-home" />
         </View>
       </View>
     </Screen>

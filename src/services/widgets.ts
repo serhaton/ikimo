@@ -59,8 +59,16 @@ function iftarInput(now: Date): WidgetInput['iftar'] {
   return { place: place.name, times: times.map((t) => ({ ...t, clock: clockIn(place.timeZone, new Date(t.at)) })) };
 }
 
+/**
+ * Yerel taraf özetleri UserDefaults'a (özellik listesi) yazar; `null` değer orada yerel bir
+ * istisnaya yol açar. Bu yüzden boş alanlar gönderilmeden önce ayıklanır (widget onları "yok" sayar).
+ */
+function withoutNulls<T>(value: T): T {
+  return JSON.parse(JSON.stringify(value, (_key, v: unknown) => (v === null ? undefined : v))) as T;
+}
+
 function propsAt(now: number, iftar: WidgetInput['iftar']): WidgetProps {
-  return buildWidgetProps({ bundles: allCards(), meFor, pinnedId: useSettings.getState().pinnedCardId, language: getLanguage(), now, iftar });
+  return withoutNulls(buildWidgetProps({ bundles: allCards(), meFor, pinnedId: useSettings.getState().pinnedCardId, language: getLanguage(), now, iftar }));
 }
 
 /** Şimdi + önümüzdeki 24 saatin saat başları + iftar ve yeni yıl anları; içeriği değişmeyen girdiler atılır. */

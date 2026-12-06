@@ -28,6 +28,13 @@ import { isTablet, s, spacing } from '@/theme';
 
 export const go = (path: string) => router.push(path as Href);
 export const replace = (path: string) => router.replace(path as Href);
+/** Ana ekrana döner: yığında varsa oraya kadar geri sarar, üstüne yeni bir ana ekran yığmaz. */
+export const goHome = () => router.dismissTo('/' as Href);
+/** Önce ana ekrana döner, sonra hedefe gider: geride yarım kalmış bir form bırakmamak için. */
+export const resetTo = (path: string) => {
+  router.dismissTo('/' as Href);
+  router.push(path as Href);
+};
 
 /** Kartın ekrandaki genişliği: pencere boyutundan hesaplanır (tablet ve katlanır ekranlar). */
 export function useCardWidth(): number {

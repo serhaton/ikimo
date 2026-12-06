@@ -73,4 +73,4 @@ function IkimoCard(props: WidgetProps) {
   );
 }
 
-export default createWidget<WidgetProps>('IkimoCard', IkimoCard, { cards: [], pinnedId: null, emptyTitle: 'Ikimo', emptyBody: '', iftar: null, newYear: null });
+export default createWidget<WidgetProps>('IkimoCard', IkimoCard, { cards: [], emptyTitle: 'Ikimo', emptyBody: '' } as unknown as WidgetProps);

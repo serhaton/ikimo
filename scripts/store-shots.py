@@ -10,6 +10,9 @@ Kullanım:
     python3 scripts/store-shots.py --lang tr --scenes home pair bingo
     python3 scripts/store-shots.py --out build/shots
 
+Not: yeni iOS simülatörleri özel şemalı her bağlantıda "Open in Ikimo?" diye sorar; betik
+beklerken simülatörde "Open"a dokunmak gerekir.
+
 Sahneler src/screens/scenes.ts dosyasındadır. Görüntülerde fiyat bulunmaz (ders A-9, I-1):
 paket ve Plus ekranları bilerek çekilmez.
 """

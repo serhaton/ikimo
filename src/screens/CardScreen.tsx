@@ -24,7 +24,7 @@ import { useCards, watchCard } from '@/store/cards';
 import { confirm } from '@/store/prompt';
 import { paletteFor, spacing, useTheme, type Palette } from '@/theme';
 
-import { formatDay, go, parentGate, periodOf, tapSlot, useCardWidth, useShownCard } from './actions';
+import { formatDay, go, goHome, parentGate, periodOf, tapSlot, useCardWidth, useShownCard } from './actions';
 
 /** İftar sayacı: yalnızca güvenilir bir vakit varken görünür. Kaynağı ve doğrulama notu hep yanında. */
 function IftarLine({ ink }: { ink: string }) {
@@ -125,7 +125,7 @@ export function CardScreen() {
           <AppText variant="heading" center>
             {loaded ? t('card.missing') : t('common.loading')}
           </AppText>
-          {loaded ? <BigButton label={t('home.title')} tone="secondary" onPress={() => go('/')} /> : null}
+          {loaded ? <BigButton label={t('home.title')} tone="secondary" onPress={() => goHome()} /> : null}
         </View>
       </Screen>
     );
@@ -183,7 +183,7 @@ export function CardScreen() {
     <Screen scroll palette={palette}>
       <Header
         title=""
-        onBack={() => go('/')}
+        onBack={() => goHome()}
         right={
           <View style={{ flexDirection: 'row', gap: spacing.xs }}>
             {shared && !single ? <IconButton icon="people" label={t('who.title')} onPress={() => go(`/card/${card.id}/who`)} /> : null}

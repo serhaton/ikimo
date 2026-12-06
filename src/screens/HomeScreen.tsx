@@ -2,7 +2,7 @@
  * Kartlarım: kullanıcının kendi kartları. Üstte sayaç etiketi ve başlık, kart listesi,
  * "+ Yeni kart". En altta (kurallar tutuyorsa) tek küçük banner.
  */
-import { Redirect } from 'expo-router';
+import { Redirect, useIsFocused } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
@@ -49,9 +49,11 @@ export function HomeScreen() {
   const adUser: AdUser = useMemo(() => ({ purchasedAnything: purchased, sessionCount: sessions, cardCount: cards.length, invitedFirstSession: invitedFirstSession() }), [purchased, sessions, cards.length]);
 
   // Banner koşulları ilk kez tutunca: kısa bir açıklama, ardından rıza formu → izleme izni → SDK.
+  // Yalnızca ana ekran öndeyken: başka bir ekranın ya da pencerenin üstüne açılmaz (ders A-19).
+  const focused = useIsFocused();
   const eligible = bannerEligible(adUser);
   useEffect(() => {
-    if (SCREENSHOT_MODE || !eligible || useSettings.getState().adConsentDone) return;
+    if (SCREENSHOT_MODE || !focused || !eligible || useSettings.getState().adConsentDone) return;
     let cancelled = false;
     const timer = setTimeout(() => {
       void confirm({ icon: 'info', title: t('ads.banner.title'), body: t('ads.banner.body'), confirm: t('common.continue') }).then(() => {
@@ -62,7 +64,7 @@ export function HomeScreen() {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [eligible, t]);
+  }, [eligible, focused, t]);
 
   if (!onboarded) return <Redirect href="/welcome" />;
 

@@ -17,7 +17,7 @@ import { confirm } from '@/store/prompt';
 import { useSettings } from '@/store/settings';
 import { CARD_COLORS, paletteFor, spacing, useTheme } from '@/theme';
 
-import { go, replace, useShownCard } from './actions';
+import { go, goHome, useShownCard } from './actions';
 
 const DEFAULT_HOUR = 20;
 
@@ -71,12 +71,12 @@ export function EditScreen() {
 
   const remove = async () => {
     if (!(await confirm({ icon: 'trash', title: t('edit.delete.title'), body: members.length > 1 ? t('edit.delete.bodyShared') : t('edit.delete.body'), confirm: t('edit.delete.confirm'), cancel: t('common.cancel'), danger: true }))) return;
-    if (await run(() => deleteCard(id))) replace('/');
+    if (await run(() => deleteCard(id))) goHome();
   };
 
   const leave = async () => {
     if (!(await confirm({ icon: 'out', title: t('edit.leave.title'), body: t('edit.leave.body'), confirm: t('edit.leave'), cancel: t('common.cancel'), danger: true }))) return;
-    if (await run(() => leaveCard(id, me))) replace('/');
+    if (await run(() => leaveCard(id, me))) goHome();
   };
 
   const kick = async (userId: string, name: string) => {
@@ -140,7 +140,7 @@ export function EditScreen() {
         </Group>
 
         <Group>
-          {owner ? <Toggle label={t('edit.archive')} value={card.archived} onChange={(archived) => void run(() => updateCard(id, { archived })).then((ok) => (ok && archived ? replace('/') : undefined))} /> : null}
+          {owner ? <Toggle label={t('edit.archive')} value={card.archived} onChange={(archived) => void run(() => updateCard(id, { archived })).then((ok) => (ok && archived ? goHome() : undefined))} /> : null}
           {owner ? <Row icon="trash" title={t('edit.delete.confirm')} danger onPress={() => void remove()} testID="edit-delete" /> : <Row icon="out" title={t('edit.leave')} danger onPress={() => void leave()} testID="edit-leave" />}
         </Group>
         <BigButton label={t('common.done')} tone="ghost" compact onPress={goBack} />

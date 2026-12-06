@@ -49,4 +49,4 @@ function IkimoLock(props: WidgetProps, env: WidgetEnvironment) {
   );
 }
 
-export default createWidget<WidgetProps>('IkimoLock', IkimoLock, { cards: [], pinnedId: null, emptyTitle: 'Ikimo', emptyBody: '', iftar: null, newYear: null });
+export default createWidget<WidgetProps>('IkimoLock', IkimoLock, { cards: [], emptyTitle: 'Ikimo', emptyBody: '' } as unknown as WidgetProps);

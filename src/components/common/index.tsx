@@ -21,7 +21,7 @@ export function Group({ title, children }: { title?: string; children: ReactNode
   return (
     <View style={{ gap: spacing.sm }}>
       {title ? <Label>{title}</Label> : null}
-      <View style={{ backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, overflow: 'hidden' }}>{children}</View>
+      <View style={{ backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, overflow: 'hidden', paddingHorizontal: spacing.md, paddingVertical: spacing.sm, gap: spacing.sm }}>{children}</View>
     </View>
   );
 }
@@ -30,7 +30,7 @@ export function Group({ title, children }: { title?: string; children: ReactNode
 export function Row({ icon, title, detail, value, onPress, right, danger, testID }: { icon?: IconName; title: string; detail?: string; value?: string; onPress?: () => void; right?: ReactNode; danger?: boolean; testID?: string }) {
   const { colors } = useTheme();
   const body = (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: HIT + s(6), paddingHorizontal: spacing.md, paddingVertical: spacing.sm }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: HIT, paddingVertical: spacing.xs }}>
       {icon ? <Icon name={icon} color={danger ? colors.danger : colors.muted} size={20} /> : null}
       <View style={{ flex: 1 }}>
         <AppText variant="bodyBold" color={danger ? colors.danger : colors.ink}>
@@ -60,12 +60,19 @@ export function Row({ icon, title, detail, value, onPress, right, danger, testID
 
 export function Divider() {
   const { colors } = useTheme();
-  return <View style={{ height: 1, backgroundColor: colors.line, marginLeft: spacing.md }} />;
+  return <View style={{ height: 1, backgroundColor: colors.line }} />;
 }
 
 export function Toggle({ value, onChange, label }: { value: boolean; onChange: (value: boolean) => void; label: string }) {
   const { colors } = useTheme();
-  return <Switch value={value} onValueChange={onChange} accessibilityLabel={label} trackColor={{ true: colors.primary, false: colors.surfaceAlt }} thumbColor={value ? colors.onPrimary : colors.muted} ios_backgroundColor={colors.surfaceAlt} />;
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: HIT }}>
+      <AppText variant="bodyBold" style={{ flex: 1 }} accessible={false} importantForAccessibility="no">
+        {label}
+      </AppText>
+      <Switch value={value} onValueChange={onChange} accessibilityLabel={label} trackColor={{ true: colors.primary, false: colors.surfaceAlt }} thumbColor={value ? colors.onPrimary : colors.muted} ios_backgroundColor={colors.surfaceAlt} />
+    </View>
+  );
 }
 
 /** Metin alanı: etiketli, tema renklerinde. */

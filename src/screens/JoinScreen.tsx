@@ -20,7 +20,7 @@ import { joinCard, previewInvite } from '@/store/cards';
 import { useSettings } from '@/store/settings';
 import { spacing, useTheme } from '@/theme';
 
-import { go, replace, useCardWidth } from './actions';
+import { go, goHome, replace, useCardWidth } from './actions';
 
 const PROBLEM: Record<string, TranslationKey> = { expired: 'join.expired', full: 'join.full', not_found: 'join.notFound', offline: 'common.offline' };
 
@@ -105,7 +105,7 @@ export function JoinScreen() {
 
   return (
     <Screen scroll>
-      <Header title={t('join.title')} onBack={() => replace('/')} />
+      <Header title={t('join.title')} onBack={() => goHome()} />
       <View style={{ gap: spacing.lg }}>
         {failed ? (
           <>
@@ -128,7 +128,7 @@ export function JoinScreen() {
               {t('join.problem.body')}
             </AppText>
             <BigButton label={t('home.code')} tone="secondary" onPress={() => replace('/k')} />
-            <BigButton label={t('home.title')} tone="ghost" compact onPress={() => replace('/')} />
+            <BigButton label={t('home.title')} tone="ghost" compact onPress={() => goHome()} />
           </>
         ) : (
           <>

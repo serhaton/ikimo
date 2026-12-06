@@ -32,7 +32,7 @@ export const en: Translations = {
   'home.empty.title': 'No cards yet',
   'home.empty.body': 'Make a card and punch one hole at a time.',
   'home.offline': 'You’re offline. Your stamps will be sent when you’re back online.',
-  'home.migrated': '{n} cards moved to your account.',
+  'home.migrated': 'Cards moved to your account: {n}',
   'home.featured': 'Right on time: {pack}',
   'home.archived': 'Archive ({n})',
   'kind.punch': 'Punch card',

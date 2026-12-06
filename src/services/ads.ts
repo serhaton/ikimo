@@ -87,6 +87,8 @@ async function prepare(): Promise<void> {
   if (DEV_BACKEND || !TurboModuleRegistry.get('RNGoogleMobileAdsModule')) {
     fake = __DEV__ || DEV_BACKEND;
     useAds.setState({ rewardedReady: fake });
+    // Sahte reklamda da açıklama bir kez gösterilir; gerçek akışla aynı davranış.
+    if (fake) useSettings.getState().set({ adConsentDone: true });
     return;
   }
   let lib: Gma;

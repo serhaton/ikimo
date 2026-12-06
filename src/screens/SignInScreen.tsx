@@ -19,7 +19,7 @@ import { setPendingDraft, usePending } from '@/store/pending';
 import { useSettings } from '@/store/settings';
 import { spacing, useTheme } from '@/theme';
 
-import { replace } from './actions';
+import { replace, resetTo } from './actions';
 
 type Reason = 'share' | 'join' | 'backup';
 const TITLE: Record<Reason, TranslationKey> = { share: 'signin.share.title', join: 'signin.join.title', backup: 'signin.backup.title' };
@@ -47,7 +47,7 @@ export function SignInScreen() {
       if (pending) {
         const bundle = await createCard(pending, 'account');
         setPendingDraft(null);
-        replace(`/card/${bundle.card.id}/invite`);
+        resetTo(`/card/${bundle.card.id}/invite`);
       } else if (params.next) replace(params.next);
       else goBack();
     } catch {
@@ -85,7 +85,7 @@ export function SignInScreen() {
     const bundle = await createDemoCard(draft, t('demo.partner'));
     setPendingDraft(null);
     setBusy(null);
-    replace(`/card/${bundle.card.id}`);
+    resetTo(`/card/${bundle.card.id}`);
   };
 
   if (step === 'identity') {

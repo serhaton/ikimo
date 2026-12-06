@@ -97,6 +97,9 @@ npx eas-cli@latest build --profile production --platform all
 - Gerçek satın alma (sandbox) ve "Satın alımları geri yükle"; gerçek reklam (test kimlikleriyle) ve rıza formu.
 - Evrensel bağlantı: `https://serhaton.com/ikimo/k/?c=KOD` uygulamayı açıyor mu (madde 2'den sonra).
 - iPad'de bütün ekranlar (Apple iPad'de de inceler).
+- Mağaza ekran görüntüleri: `python3 scripts/store-shots.py` (önkoşullar dosyanın başında). Yeni iOS simülatörleri her `ikimo://` bağlantısında "Open in Ikimo?" diye sorar; her sahnede bir kez "Open"a dokunman gerekir. Bu makinede simülatör penceresi olmadığı için betik yapım sırasında çalıştırılamadı.
+- Android'de uygulama yapım sırasında hiç çalıştırılmadı (yalnızca prebuild ve manifest denetlendi); bir emülatörde ya da cihazda baştan sona dene.
+- Sesler: simülatör günlüğünde ses dosyası yükleme uyarısı görüldü (`FigFilePlayer err=-12864`); gerçek cihazda damga sesinin çaldığını doğrula.
 
 ## 10. İftar vakti doğrulama tablosu (yayından önce zorunlu)
 

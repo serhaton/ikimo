@@ -35,7 +35,7 @@ export const tr = {
   'home.empty.title': 'Henüz kartın yok',
   'home.empty.body': 'Bir kart oluştur, her seferinde bir delik del.',
   'home.offline': 'Çevrimdışısın. Damgaların bağlantı gelince gönderilecek.',
-  'home.migrated': '{n} kartın hesabına taşındı.',
+  'home.migrated': 'Hesabına taşınan kart: {n}',
   'home.featured': 'Şimdi tam zamanı: {pack}',
   'home.archived': 'Arşiv ({n})',
 
