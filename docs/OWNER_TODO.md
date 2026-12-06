@@ -30,9 +30,9 @@ Denetim komutları: `docs/.well-known/README.md`. Bu yapılmadan davet bağlant�
 
 Şema, yetki kuralları ve dört fonksiyon gönderildi. Kalanlar panelden:
 
-1. **Auth → Providers → Apple:** aç; "Client IDs" alanına `com.serhatonal.ikimo` yaz (yerel giriş için gizli anahtar gerekmez).
+1. **Yapıldı.** Apple sağlayıcısı açık, istemci kimliği `com.serhatonal.ikimo`.
 2. **Auth → Providers → Google:** aç; Google Cloud'da oluşturacağın **web** istemci kimliğini ve gizli anahtarını gir; "Authorized Client IDs" alanına iOS ve Android istemci kimliklerini de ekle. iOS'ta giriş "nonce" hatası verirse "Skip nonce checks" seçeneğini aç.
-3. **Auth → Providers → Email:** kapat (uygulamada e-posta girişi yok).
+3. **Yapıldı.** E-posta sağlayıcısı kapalı. (İkisi de CLI ile, yalnızca bu ayarları içeren ayrı bir yapılandırmayla gönderildi. Depodaki `supabase/config.jsonc` ile `supabase config push` çalıştırma: yerel geliştirme varsayılanlarını uzak projeye yazar.)
 4. Bildirim anahtarları (anahtarlar depoya girmez):
    ```bash
    supabase secrets set APNS_KEY_P8="$(cat ~/keys/AuthKey_XXXX.p8)" APNS_KEY_ID=XXXX APNS_TEAM_ID=XXXX APNS_BUNDLE_ID=com.serhatonal.ikimo
