@@ -20,9 +20,9 @@ Her push'tan önce: `sh scripts/secret-scan.sh`
 
 GitHub Pages bu depoyu `serhaton.com/ikimo/` altında yayınlar; aşağıdakiler ise alan adının **kökünde** aranır. `serhaton.com` kökünü yayınlayan depoya kopyala (başka uygulamaların kayıtları varsa Ikimo'nunkini listeye **ekle**):
 
-1. `docs/.well-known/apple-app-site-association` → `https://serhaton.com/.well-known/apple-app-site-association` (uzantısız, `application/json`). İçindeki takım kimliği `UL2V6DD422` (bu makinedeki Xcode imza takımı); uygulamayı başka bir takımla yayınlayacaksan değiştir.
+1. **Yapıldı.** `apple-app-site-association` `serhaton/serhaton.github.io` deposuna eklendi (`.nojekyll` ile birlikte) ve yayında; Apple'ın CDN'i de dosyayı görüyor. İçindeki takım kimliği `UL2V6DD422` (bu makinedeki Xcode imza takımı); uygulamayı başka bir takımla yayınlayacaksan o depodaki dosyada değiştir.
 2. `docs/.well-known/assetlinks.json` → `https://serhaton.com/.well-known/assetlinks.json`. Parmak izini Play Console → Setup → App signing → SHA-256 değeriyle değiştir.
-3. `docs/app-ads.txt` satırını `https://serhaton.com/app-ads.txt` dosyasına ekle; `pub-…` kimliğini kendi AdMob yayıncı kimliğinle değiştir.
+3. `app-ads.txt` kökte zaten var. AdMob'da Ikimo için ayrı bir yayıncı kimliği kullanılmayacaksa bir şey yapma; kullanılacaksa satırını o dosyaya ekle.
 
 Denetim komutları: `docs/.well-known/README.md`. Bu yapılmadan davet bağlantısı uygulamayı doğrudan açmaz (sayfa açılır, oradan "Uygulamada aç" çalışır).
 
