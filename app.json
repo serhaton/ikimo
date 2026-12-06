@@ -1,0 +1,223 @@
+{
+  "expo": {
+    "name": "Ikimo",
+    "slug": "ikimo",
+    "scheme": "ikimo",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#141416",
+    "platforms": ["ios", "android"],
+    "locales": {
+      "tr": "./locales/tr.json",
+      "en": "./locales/en.json"
+    },
+    "ios": {
+      "bundleIdentifier": "com.serhatonal.ikimo",
+      "buildNumber": "1",
+      "supportsTablet": true,
+      "requireFullScreen": true,
+      "usesAppleSignIn": true,
+      "associatedDomains": ["applinks:serhaton.com"],
+      "infoPlist": {
+        "CFBundleDevelopmentRegion": "en",
+        "CFBundleAllowMixedLocalizations": true,
+        "ITSAppUsesNonExemptEncryption": false
+      },
+      "appleTeamId": "UL2V6DD422"
+    },
+    "android": {
+      "package": "com.serhatonal.ikimo",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png",
+        "backgroundColor": "#141416"
+      },
+      "allowBackup": false,
+      "predictiveBackGestureEnabled": false,
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_BACKGROUND_LOCATION",
+        "android.permission.FOREGROUND_SERVICE_LOCATION",
+        "android.permission.ACTIVITY_RECOGNITION"
+      ],
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [{ "scheme": "https", "host": "serhaton.com", "pathPrefix": "/ikimo/k" }],
+          "category": ["BROWSABLE", "DEFAULT"]
+        }
+      ]
+    },
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      [
+        "expo-font",
+        {
+          "ios": {
+            "fonts": [
+              "node_modules/@expo-google-fonts/bricolage-grotesque/500Medium/BricolageGrotesque_500Medium.ttf",
+              "node_modules/@expo-google-fonts/bricolage-grotesque/700Bold/BricolageGrotesque_700Bold.ttf",
+              "node_modules/@expo-google-fonts/bricolage-grotesque/800ExtraBold/BricolageGrotesque_800ExtraBold.ttf",
+              "node_modules/@expo-google-fonts/dm-mono/400Regular/DMMono_400Regular.ttf",
+              "node_modules/@expo-google-fonts/dm-mono/500Medium/DMMono_500Medium.ttf"
+            ]
+          },
+          "android": {
+            "fonts": [
+              "node_modules/@expo-google-fonts/bricolage-grotesque/500Medium/BricolageGrotesque_500Medium.ttf",
+              "node_modules/@expo-google-fonts/bricolage-grotesque/700Bold/BricolageGrotesque_700Bold.ttf",
+              "node_modules/@expo-google-fonts/bricolage-grotesque/800ExtraBold/BricolageGrotesque_800ExtraBold.ttf",
+              "node_modules/@expo-google-fonts/dm-mono/400Regular/DMMono_400Regular.ttf",
+              "node_modules/@expo-google-fonts/dm-mono/500Medium/DMMono_500Medium.ttf"
+            ]
+          }
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#141416",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200
+        }
+      ],
+      "expo-localization",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "enableBackgroundPlayback": false
+        }
+      ],
+      "expo-asset",
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": false
+        }
+      ],
+      "expo-apple-authentication",
+      [
+        "@react-native-google-signin/google-signin",
+        {
+          "iosUrlScheme": "com.googleusercontent.apps.IKIMO-IOS-CLIENT-ID-PLACEHOLDER"
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "To calculate the iftar time correctly for where you are.",
+          "locationAlwaysAndWhenInUsePermission": false,
+          "locationAlwaysPermission": false,
+          "motionUsagePermission": false,
+          "locationFullAccuracyPermission": false,
+          "isIosReducedAccuracyByDefault": true,
+          "isIosBackgroundLocationEnabled": false,
+          "isAndroidBackgroundLocationEnabled": false,
+          "isAndroidForegroundServiceEnabled": false
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#F6D55C",
+          "defaultChannel": "default",
+          "enableRemoteNotifications": true,
+          "enableBackgroundRemoteNotifications": false
+        }
+      ],
+      [
+        "expo-sharing",
+        {
+          "ios": { "enabled": false },
+          "android": { "enabled": false }
+        }
+      ],
+      [
+        "expo-widgets",
+        {
+          "groupIdentifier": "group.com.serhatonal.ikimo",
+          "enableAndroid": true,
+          "widgets": [
+            {
+              "name": "IkimoCard",
+              "displayName": "Ikimo",
+              "description": "Your card and its stamps at a glance.",
+              "ios": {
+                "supportedFamilies": ["systemSmall", "systemMedium"],
+                "initialLayout": "src/widgets/IkimoCard.tsx",
+                "configuration": {
+                  "title": "Card",
+                  "description": "Choose which card this widget shows.",
+                  "parameters": {
+                    "card": {
+                      "title": "Card",
+                      "type": "enum",
+                      "default": "pinned",
+                      "values": [{ "name": "Pinned card", "value": "pinned" }],
+                      "dynamic": true
+                    }
+                  }
+                }
+              },
+              "android": {
+                "targetCellWidth": 4,
+                "targetCellHeight": 2,
+                "initialLayout": "src/widgets/IkimoCard.tsx"
+              }
+            },
+            {
+              "name": "IkimoLock",
+              "displayName": "Ikimo",
+              "description": "Stamps left, on your Lock Screen.",
+              "ios": {
+                "supportedFamilies": ["accessoryCircular", "accessoryRectangular"],
+                "initialLayout": "src/widgets/IkimoLock.tsx"
+              },
+              "android": null
+            }
+          ]
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "extraProguardRules": "# AdMob, WorkManager'in eski bir surumunu getirir; R8 onun veritabani sinifinin kurucusunu siler ve uygulama acilista coker.\n-keep class * extends androidx.room.RoomDatabase { <init>(); }"
+          }
+        }
+      ],
+      "./plugins/withReleaseSigning",
+      "expo-iap",
+      [
+        "react-native-google-mobile-ads",
+        {
+          "iosAppId": "ca-app-pub-3940256099942544~1458002511",
+          "androidAppId": "ca-app-pub-3940256099942544~3347511713",
+          "delayAppMeasurementInit": true,
+          "userTrackingUsageDescription": "This lets the ads you see be more relevant. Ikimo works the same either way.",
+          "skAdNetworkItems": ["cstr6suwn9.skadnetwork"]
+        }
+      ],
+      [
+        "expo-tracking-transparency",
+        {
+          "userTrackingPermission": "This lets the ads you see be more relevant. Ikimo works the same either way."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

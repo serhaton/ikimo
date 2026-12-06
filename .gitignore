@@ -1,0 +1,56 @@
+# bağımlılıklar
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# üretilen yerel klasörler ve derleme çıktıları
+/ios/
+/android/
+/build/
+.kotlin/
+*.orig.*
+*.ipa
+*.aab
+*.apk
+
+# gizli dosyalar: imza anahtarları, servis hesapları, ortam dosyaları
+.env*
+!.env.example
+*.jks
+*.keystore
+*.p8
+*.p12
+*.key
+*.pem
+*.mobileprovision
+google-services.json
+GoogleService-Info.plist
+*service-account*.json
+play-publisher*.json
+
+# Supabase
+supabase/backup/
+supabase/.temp/
+supabase/.branches/
+
+# Metro, hata ayıklama
+.metro-health-check*
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# macOS, python, typescript
+.DS_Store
+__pycache__/
+*.tsbuildinfo
+
+# ham ekran görüntüleri ve asc raporları
+docs/screenshots/raw/
+.asc/
+
+# görev tanımı (yerel çalışma belgesi; başka projenin kimliklerini anar)
+Ikimo-build-prompt.md

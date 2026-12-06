@@ -1,0 +1,10 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Ikimo",
+    "NSUserTrackingUsageDescription": "This lets the ads you see be more relevant. Ikimo works the same either way.",
+    "NSLocationWhenInUseUsageDescription": "To calculate the iftar time correctly for where you are."
+  },
+  "android": {
+    "app_name": "Ikimo"
+  }
+}

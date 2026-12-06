@@ -1,0 +1,10 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Ikimo",
+    "NSUserTrackingUsageDescription": "Bu izin, gördüğün reklamların ilgini çekecek türden olmasını sağlar. Ikimo her iki durumda da aynı çalışır.",
+    "NSLocationWhenInUseUsageDescription": "İftar vaktini bulunduğun yere göre doğru hesaplamak için."
+  },
+  "android": {
+    "app_name": "Ikimo"
+  }
+}
