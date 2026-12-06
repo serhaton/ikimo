@@ -52,7 +52,7 @@ Yapılanlar: Google Cloud projesi **Ikimo** (`ikimo-516915`, `serhaton@gmail.com
 
 İkisi `.env` dosyasına, iOS'unki `app.json` → `iosUrlScheme` alanına yazıldı. Kalanlar:
 
-1. **Gizli anahtar (sende):** Google Cloud → Google Auth Platform → Clients → "Ikimo Web (Supabase)" → Client secret değerini kopyala; Supabase → Auth → Providers → Google'ı aç, Client ID olarak Web kimliğini, Client Secret olarak bu değeri gir. "Authorized Client IDs" alanına iOS kimliğini (sonra Android'inkini) ekle. iOS'ta giriş "nonce" hatası verirse "Skip nonce checks" seçeneğini aç.
+1. **Yapıldı.** Supabase'de Google sağlayıcısı açık; gizli anahtar ve "Client IDs" alanına Web ile iOS kimlikleri girildi (virgülle ayrılmış, Web başta). Android istemcisi oluşturulunca kimliğini aynı alana virgülle ekle. iOS'ta giriş "nonce" hatası verirse "Skip nonce checks" seçeneğini aç.
 2. **Yayına alma:** onay ekranı test modunda; yalnızca Audience → Test users listesindeki hesaplar giriş yapabilir. Denemek için kendi hesabını oraya ekle; mağazaya çıkmadan önce Audience → "Publish app".
 3. **Android istemcisi:** paket `com.serhatonal.ikimo` + imza SHA-1 (ilk Android derlemesinden / Play App Signing'den sonra).
 4. EAS derlemelerinde iki kimliği ortam değişkeni olarak ver (madde 8); `.env` depoya girmediği için bulut derlemesi onu görmez.
