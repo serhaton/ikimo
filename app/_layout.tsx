@@ -5,7 +5,7 @@
  * Açılışta yükleme beklemesi ve giriş ekranı yok: yazı tipleri derlemeye gömülü, ayarlar ve
  * cihazdaki kartlar MMKV'den senkron okunuyor. Reklam SDK'sı ve izin soruları burada BAŞLAMAZ.
  */
-import { Stack, type ErrorBoundaryProps } from 'expo-router';
+import { Stack, useSegments, type ErrorBoundaryProps } from 'expo-router';
 import * as SystemUI from 'expo-system-ui';
 import { useEffect } from 'react';
 import { AppState, LogBox, View } from 'react-native';
@@ -17,6 +17,8 @@ import { AppText, BigButton, Icon } from '@/components/ui';
 import { SCREENSHOT_MODE } from '@/config';
 import { useTranslation } from '@/i18n';
 import { ads } from '@/services/ads';
+import { trackScreen } from '@/services/analytics';
+import { startAnalytics } from '@/services/analytics.firebase';
 import { audio } from '@/services/audio';
 import { refreshPlace } from '@/services/iftar';
 import { notifications } from '@/services/notifications';
@@ -39,6 +41,8 @@ export default function RootLayout() {
     startWidgets();
     void startSession();
     if (SCREENSHOT_MODE) return;
+    // Ölçüm: adsız kullanım olayları Firebase Analytics'e gider (reklam kimliği toplanmaz).
+    startAnalytics();
     // Mağaza: yarım kalan satın alımlar teslim edilir, sahiplik yenilenir.
     void startStore();
     notifications.start();
@@ -50,6 +54,10 @@ export default function RootLayout() {
     });
     return () => subscription.remove();
   }, []);
+
+  // Ölçüm: ekran adı rota kalıbıdır (`card/[id]`), gerçek kimlik taşımaz. Sağlayıcı bağlı değilse boş geçer.
+  const route = useSegments().join('/') || 'index';
+  useEffect(() => trackScreen(route), [route]);
 
   // Ekran geçişlerinde arkadan beyaz zemin görünmesin.
   useEffect(() => {

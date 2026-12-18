@@ -4,7 +4,7 @@
  * ödüllü reklamla tek bir kartta 48 saat denenebilir (düğme üstünde ödülü yazar).
  */
 import { useLocalSearchParams } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 
 import { PunchCard } from '@/components/card/PunchCard';
@@ -22,6 +22,7 @@ import { canOfferRewarded } from '@/game/adPolicy';
 import { deviceRegion, useTranslation } from '@/i18n';
 import { seasonsData } from '@/services/account';
 import { useRewardedOfferable } from '@/services/ads';
+import { track } from '@/services/analytics';
 import { bundleFromDraft } from '@/services/data/LocalRepository';
 import { buy, restore, useEntitlements, useStore } from '@/services/store';
 import { confirm } from '@/store/prompt';
@@ -153,6 +154,7 @@ function WidgetPreview({ theme }: { theme: ThemeId }) {
 export function PackScreen() {
   const params = useLocalSearchParams<{ id: string }>();
   const id: ThemeId = (THEME_IDS as readonly string[]).includes(params.id) ? (params.id as ThemeId) : 'classic';
+  useEffect(() => track('pack_view', { pack: id }), [id]);
   const { t, language } = useTranslation();
   const entitlements = useEntitlements();
   const prices = useStore((x) => x.prices);

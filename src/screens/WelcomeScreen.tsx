@@ -16,6 +16,7 @@ import { packMatchesLocale, valentineSeason } from '@/core/seasons';
 import { localDayKey } from '@/core/weekly';
 import { templateForIntent } from '@/data/templates';
 import { deviceRegion, useTranslation, type TranslationKey } from '@/i18n';
+import { track } from '@/services/analytics';
 import { audio } from '@/services/audio';
 import { haptics } from '@/services/haptics';
 import { useSettings, type Intent } from '@/store/settings';
@@ -75,9 +76,12 @@ function DemoCard({ onDone }: { onDone: () => void }) {
   return (
     <View style={{ width, backgroundColor: palette.card, borderRadius: radius.card, padding: s(20), gap: spacing.md }}>
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm }}>
-        <AppText variant="title" color={palette.onCard} style={{ flex: 1, fontFamily: fonts.black }}>
-          {t('welcome.demo.card')}
-        </AppText>
+        <View style={{ flex: 1, gap: s(6) }}>
+          <Tag text={t('welcome.demo.tag')} color={palette.onCard} />
+          <AppText variant="title" color={palette.onCard} style={{ fontFamily: fonts.black }}>
+            {t('welcome.demo.card')}
+          </AppText>
+        </View>
         <AppText variant="counter" color={palette.onCard}>
           {full}/{DEMO_HEARTS}
         </AppText>
@@ -100,6 +104,29 @@ function DemoCard({ onDone }: { onDone: () => void }) {
   );
 }
 
+/** Tanıtım olduğunu söyleyen üst şerit: "Tanıtım · 1/2", ilerleme çizgileri ve geç/geri. */
+function IntroBar({ step, action, onAction, actionId }: { step: 1 | 2; action: string; onAction: () => void; actionId: string }) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  return (
+    <View style={{ gap: spacing.sm }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: HIT }}>
+        <Label>{t('welcome.step', { n: step, total: 2 })}</Label>
+        <PressableScale onPress={onAction} accessibilityLabel={action} testID={actionId} hitSlop={12}>
+          <AppText variant="bodyBold" color={colors.muted}>
+            {action}
+          </AppText>
+        </PressableScale>
+      </View>
+      <View style={{ flexDirection: 'row', gap: s(6) }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        {[1, 2].map((n) => (
+          <View key={n} style={{ flex: 1, height: s(4), borderRadius: s(2), backgroundColor: n <= step ? colors.primary : colors.line }} />
+        ))}
+      </View>
+    </View>
+  );
+}
+
 export function WelcomeScreen() {
   const { t, language } = useTranslation();
   const { colors } = useTheme();
@@ -114,32 +141,47 @@ export function WelcomeScreen() {
 
   const choose = (intent: Intent | null) => {
     useSettings.getState().set({ onboarded: true, intent });
+    track('onboarding_done', { intent: intent ?? 'skip' });
     replace(intent ? `/new?template=${templateForIntent(intent, today)}&first=1` : '/');
+  };
+
+  const next = (step: 'demo_next' | 'demo_skip') => {
+    track('onboarding_step', { step });
+    setStep('who');
   };
 
   const haveCode = () => {
     useSettings.getState().set({ onboarded: true });
+    track('onboarding_step', { step: 'code' });
     replace('/k');
   };
 
   if (step === 'demo') {
     return (
       <Screen scroll>
-        <View style={{ gap: spacing.lg, paddingTop: spacing.lg }}>
+        <View style={{ gap: spacing.lg, paddingTop: spacing.md }}>
+          <IntroBar step={1} action={t('welcome.demo.skip')} onAction={() => next('demo_skip')} actionId="welcome-skip-demo" />
           <View style={{ gap: spacing.sm }}>
-            <Label>{APP_NAME}</Label>
             <AppText variant="display" accessibilityRole="header">
-              {t('welcome.demo.title')}
+              {t('welcome.demo.title', { app: APP_NAME })}
             </AppText>
             <AppText variant="body" color={colors.muted}>
               {t('welcome.demo.body')}
             </AppText>
           </View>
-          <View style={{ alignItems: 'center' }}>
-            <DemoCard onDone={() => setTried(true)} />
+          <View style={{ alignItems: 'center', gap: spacing.sm }}>
+            <DemoCard
+              onDone={() => {
+                setTried(true);
+                track('onboarding_step', { step: 'demo_done' });
+              }}
+            />
+            <AppText variant="caption" color={colors.muted} style={{ textAlign: 'center' }}>
+              {t('welcome.demo.note')}
+            </AppText>
           </View>
           <View style={{ gap: spacing.sm }}>
-            <BigButton label={t('welcome.demo.next')} onPress={() => setStep('who')} tone={tried ? 'primary' : 'secondary'} testID="welcome-next" />
+            <BigButton label={t('welcome.demo.next')} onPress={() => next('demo_next')} tone={tried ? 'primary' : 'secondary'} testID="welcome-next" />
             <BigButton label={t('welcome.code')} icon="key" tone="ghost" compact onPress={haveCode} testID="welcome-code" />
           </View>
         </View>
@@ -149,9 +191,9 @@ export function WelcomeScreen() {
 
   return (
     <Screen scroll>
-      <View style={{ gap: spacing.lg, paddingTop: spacing.lg }}>
+      <View style={{ gap: spacing.lg, paddingTop: spacing.md }}>
+        <IntroBar step={2} action={t('welcome.back')} onAction={() => setStep('demo')} actionId="welcome-back" />
         <View style={{ gap: spacing.sm }}>
-          <Label>{APP_NAME}</Label>
           <AppText variant="display" accessibilityRole="header">
             {t('welcome.title')}
           </AppText>

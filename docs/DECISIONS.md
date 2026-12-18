@@ -100,6 +100,12 @@ Yapım sırasında soru sorulmadan verilen kararlar. Her satır: ne karar verild
 | Boş kartta tek satırlık ipucu; karşı taraf katılmadıysa kart ekranında "Davet bağlantısını gönder" düğmesi | Kart açılınca ne yapılacağı belli olsun | `CardScreen.tsx` |
 | Bingo: işaretli kare, vurgu rengi kartın rengiyle aynıysa mürekkep rengine döner; kareye basılı tutunca hedef düzenlenir | Klasik görünümde işaretlenen kare kartın içinde kayboluyordu (yılbaşı kartı hatası) | `PunchCard.tsx` |
 | Listelerde bingo kartı küçük bir ızgara önizlemesiyle gösterilir | Ana ekranda tek kart bütün ekranı kaplıyordu | `PunchCard.tsx` (`compact`) |
+| Karşılama açıkça "Tanıtım · 1/2" diye etiketli: ilerleme çizgisi, "Tanıtımı geç", kartta "Örnek kart" etiketi ve "kaydedilmez" notu | Örnek kart gerçek kart sanılıyordu; tanıtım olduğu anlaşılmıyordu | `WelcomeScreen.tsx` (`IntroBar`) |
+| Numara yazan kalp tek parça çizilir (orta çizgi yok) | Yarım kalp çizgisi numaranın üstünden geçip okunmaz yapıyordu | `Stamp.tsx` (`HEART_WHOLE`) |
+| Ölçüm: Google Analytics for Firebase (proje `ikimo-842cb`, ücretsiz plan). Olaylar tek dosyada ve sağlayıcıdan bağımsız; kart adı, ödül, kod ya da kimlik hiçbir olayda yok. Reklam kimliği toplanmaz, reklam sinyalleri kapalı, otomatik ekran raporu kapalı (ekran adı rota kalıbıdır). Geliştirme derlemesinde toplama kapalı | Pengolo ve Tersten'deki kurulumla aynı; insanların nerede takıldığını görmek için | `src/services/analytics.ts`, `analytics.firebase.ts`, `firebase.json` |
+| Firebase ayar dosyaları `firebase/` altında ve depoya girmez; iOS dinamik çerçevelerle derlenir | Depo herkese açık; Firebase iOS'ta çerçeve ister | `.gitignore`, `app.json` (`expo-build-properties`) |
+| Firebase, Google girişinin durduğu `ikimo-516915` bulut projesine eklenmedi; ayrı proje açıldı | O projede faturalandırma açık: Firebase eklenince kullandıkça öde planına geçiyor ve geri alınamıyor | Firebase konsolu |
+| Widget düzenleri veri gelmese de çizilir (`props` boş olabilir) | Boş veride düzen hata veriyordu | `src/widgets/*` |
 
 ## Site ve mağaza belgeleri
 

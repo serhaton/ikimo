@@ -11,18 +11,18 @@ import type { WidgetProps } from './summary';
 
 function IkimoCard(props: WidgetProps) {
   'widget';
-  const cards = props.cards ?? [];
+  const cards = props?.cards ?? [];
   const card = cards.find((c) => c.id === props.pinnedId) ?? cards[0];
 
   if (!card) {
     return (
       <Column modifiers={[fillMaxSize(), background('#141416'), paddingAll(16)]}>
         <Text color="#FFFFFF" maxLines={2} style={{ fontSize: 16, fontWeight: 'bold' }}>
-          {props.emptyTitle}
+          {props?.emptyTitle ?? 'Ikimo'}
         </Text>
         <Spacer modifiers={[height(4)]} />
         <Text color="#C9C9CF" maxLines={3} style={{ fontSize: 12 }}>
-          {props.emptyBody}
+          {props?.emptyBody ?? ''}
         </Text>
       </Column>
     );

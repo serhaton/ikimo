@@ -11,6 +11,7 @@
  * sahiplik kullanılır. Satın alma giriş gerektirmez; giriş yapılmışsa hak durumu hesaba da
  * yansıtılır (bkz. services/account.ts).
  */
+import { track } from '@/services/analytics';
 import { useNow } from '@/services/clock';
 import { useMemo } from 'react';
 import { create } from 'zustand';
@@ -125,7 +126,9 @@ export async function buy(id: ProductId): Promise<BuyResult> {
   await startStore();
   const product = products.find((p) => p.id === id);
   if (!backend || !product || !useStore.getState().prices[id]) return { status: 'failed' };
-  return backend.buy({ id: storeId(id), type: product.type });
+  const result = await backend.buy({ id: storeId(id), type: product.type });
+  track('purchase', { product: id, status: result.status });
+  return result;
 }
 
 /**

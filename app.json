@@ -25,10 +25,12 @@
         "CFBundleAllowMixedLocalizations": true,
         "ITSAppUsesNonExemptEncryption": false
       },
-      "appleTeamId": "UL2V6DD422"
+      "appleTeamId": "UL2V6DD422",
+      "googleServicesFile": "./firebase/GoogleService-Info.plist"
     },
     "android": {
       "package": "com.serhatonal.ikimo",
+      "googleServicesFile": "./firebase/google-services.json",
       "versionCode": 1,
       "adaptiveIcon": {
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -194,9 +196,14 @@
         {
           "android": {
             "extraProguardRules": "# AdMob, WorkManager'in eski bir surumunu getirir; R8 onun veritabani sinifinin kurucusunu siler ve uygulama acilista coker.\n-keep class * extends androidx.room.RoomDatabase { <init>(); }"
+          },
+          "ios": {
+            "useFrameworks": "dynamic"
           }
         }
       ],
+      "@react-native-firebase/app",
+      "@react-native-firebase/analytics",
       "./plugins/withReleaseSigning",
       "./plugins/withStorePermissions",
       "expo-iap",

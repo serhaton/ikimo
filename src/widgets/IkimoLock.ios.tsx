@@ -11,7 +11,7 @@ import type { WidgetProps } from './summary';
 
 function IkimoLock(props: WidgetProps, env: WidgetEnvironment) {
   'widget';
-  const cards = props.cards ?? [];
+  const cards = props?.cards ?? [];
   const card = cards.find((c) => c.id === props.pinnedId) ?? cards[0];
   const circular = env.widgetFamily === 'accessoryCircular';
   const root = [containerBackground('clear', 'widget'), widgetURL(card ? `ikimo://card/${card.id}` : 'ikimo://')];
@@ -31,8 +31,8 @@ function IkimoLock(props: WidgetProps, env: WidgetEnvironment) {
   if (!card) {
     return (
       <VStack alignment="leading" spacing={1} modifiers={root}>
-        <Text modifiers={[font({ size: 14, weight: 'bold' }), lineLimit(1)]}>{props.emptyTitle}</Text>
-        <Text modifiers={[font({ size: 12 }), opacity(0.8), lineLimit(2)]}>{props.emptyBody}</Text>
+        <Text modifiers={[font({ size: 14, weight: 'bold' }), lineLimit(1)]}>{props?.emptyTitle ?? 'Ikimo'}</Text>
+        <Text modifiers={[font({ size: 12 }), opacity(0.8), lineLimit(2)]}>{props?.emptyBody ?? ''}</Text>
       </VStack>
     );
   }

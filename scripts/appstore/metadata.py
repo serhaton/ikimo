@@ -303,11 +303,12 @@ Packs tab: theme packs (one-time) and Ikimo Plus (monthly or yearly). "Restore p
 
 6. EXTERNAL SERVICES
 - Supabase (database, sign-in; EU): only for signed-in users.
-- Sign in with Apple, Google Sign-In, Apple push notifications.
-- Apple StoreKit: 6 non-consumables, 2 subscriptions.
-- Google AdMob with Google's consent form (UMP): ads.
+- Sign in with Apple, Google Sign-In, Apple push.
+- StoreKit: 6 non-consumables, 2 subscriptions.
+- Google AdMob with Google's consent form (UMP).
 - Official prayer times of Türkiye (Diyanet), via our server: only with the iftar countdown on.
-No analytics SDK, chat, public content or AI services.
+- Firebase Analytics: anonymous usage events.
+No chat, public content or AI.
 
 7. PERMISSIONS
 Nothing is asked at first launch.

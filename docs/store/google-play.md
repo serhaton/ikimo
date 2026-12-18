@@ -606,7 +606,7 @@ Kaynak: Google'ın AdMob SDK'sı için yayımladığı veri listesi (`developers
 | App activity › Other user-generated content | Yes | No | Optional | App functionality | Kart başlıkları, işler, ödüller, notlar (giriş yapanlar) |
 | Financial info › Purchase history | Yes | No | Optional | App functionality | Sahip olunan paketler ve Plus durumu, hesaba yansıtılır |
 | Location › Approximate location | Yes | Yes | Required | Advertising or marketing; Analytics; Fraud prevention, security and compliance; App functionality | AdMob (IP adresinden); iftar sayacı açıksa ilçe düzeyi vakit sorgusu (saklanmaz) |
-| App activity › App interactions | Yes | Yes | Required | Advertising or marketing; Analytics; Fraud prevention, security and compliance | AdMob |
+| App activity › App interactions | Yes | Yes | Required | Advertising or marketing; Analytics; Fraud prevention, security and compliance | AdMob; Firebase Analytics (adsız kullanım olayları) |
 | App info and performance › Crash logs | Yes | Yes | Required | Analytics; Advertising or marketing | AdMob |
 | App info and performance › Diagnostics | Yes | Yes | Required | Analytics; Advertising or marketing | AdMob |
 | Device or other IDs › Device or other IDs | Yes | Yes | Required | Advertising or marketing; Analytics; Fraud prevention, security and compliance; App functionality | AdMob (reklam kimliği); bildirim jetonu (giriş yapanlar, paylaşılmaz) |

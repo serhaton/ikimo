@@ -18,7 +18,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = os.path.join(ROOT, 'docs')
 SITE = 'https://serhaton.com/ikimo'
 EMAIL = 'serhaton@gmail.com'
-EFFECTIVE = {'tr': '6 Aralık 2026', 'en': 'December 6, 2026'}
+EFFECTIVE = {'tr': '18 Aralık 2026', 'en': 'December 18, 2026'}
 
 # Mağaza bağlantıları. App Store kimliği uygulama kaydı açılınca belli olur (yer tutucu).
 APP_STORE_URL = 'https://apps.apple.com/app/id6843742179'
@@ -210,7 +210,7 @@ PRIVACY = {
       <li>Giriş yaparsan (Apple ya da Google ile) e-posta adresin, seçtiğin ad ve kartlarının içeriği Avrupa Birliği'ndeki (Frankfurt) sunucumuzda saklanır; ortak kartlar böyle iki telefonda aynı kalır.</li>
       <li>İftar sayacını açarsan yaklaşık konumun vakti hesaplamak için kullanılır; saklanmaz.</li>
       <li>Uygulama Google AdMob reklamları gösterir. Google, reklam göstermek ve ölçmek için cihaz ve kullanım verisi toplayabilir. İzlemeden önce sana sorulur; hayır diyebilirsin.</li>
-      <li>Uygulamada analiz (istatistik) aracı yok. Verini satmıyoruz.</li>
+      <li>Uygulamanın nasıl kullanıldığını anlamak için adsız kullanım istatistikleri toplanır (Google Analytics for Firebase). Kart adların, ödüllerin ve yazdıkların bu istatistiklere girmez. Verini satmıyoruz.</li>
       <li>Hesabını ve verini uygulamanın içinden silebilirsin.</li>
     </ul>
   </div>
@@ -219,7 +219,7 @@ PRIVACY = {
   <p>Ikimo'yu bağımsız geliştirici Serhat Önal yapıyor ("biz"). Bu politika hakkındaki sorular için: <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>
 
   <h2>Giriş yapmadan kullanırken</h2>
-  <p>Tek kişilik kartlar, widget'lar, paketler ve satın alma hesap gerektirmez. Bu durumda kartların, damgaların ve ayarların yalnızca cihazında saklanır. Uygulamayı silersen bu veriler de silinir. Bize bir şey gönderilmez.</p>
+  <p>Tek kişilik kartlar, widget'lar, paketler ve satın alma hesap gerektirmez. Bu durumda kartların, damgaların ve ayarların yalnızca cihazında saklanır. Uygulamayı silersen bu veriler de silinir. Kartlarının içeriği bize gönderilmez; yalnızca aşağıdaki adsız kullanım istatistikleri toplanır.</p>
 
   <h2>Giriş yaparsan sakladıklarımız</h2>
   <p>Giriş isteğe bağlıdır ve yalnızca bir kartı biriyle paylaşmak, bir karta katılmak ya da kartlarını yedeklemek için gerekir. Giriş Apple ya da Google hesabınla yapılır; şifreni görmeyiz.</p>
@@ -243,6 +243,14 @@ PRIVACY = {
 
   <h2>Konum (yalnızca iftar sayacı)</h2>
   <p>Konum izni yalnızca Ramazan paketinde "iftar sayacını aç" dediğinde, yalnızca uygulamayı kullanırken ve yaklaşık konum olarak istenir. Vakit cihazında hesaplanır. Türkiye'de resmî vakitler kullanılıyorsa, bulunduğun yer ilçe düzeyine yuvarlanarak sunucumuza gönderilir ve yanıt alındıktan sonra saklanmaz. İzin vermezsen listeden şehir seçebilirsin; kart konum olmadan da eksiksiz çalışır. Arka planda konum alınmaz.</p>
+
+  <h2>Kullanım istatistikleri</h2>
+  <p>Uygulamanın hangi bölümlerinin kullanıldığını ve insanların nerede takıldığını anlamak için Google Analytics for Firebase kullanıyoruz. Gönderilenler adsız olaylardır: hangi ekranın açıldığı, hazır kart türü ve kuralı, bir damganın vurulduğu, bir davetin oluşturulduğu ya da bir satın almanın sonucu gibi. Google bununla birlikte uygulama kurulumuna özgü rastgele bir kimlik, cihaz modeli, işletim sistemi sürümü, dil ve IP adresinden çıkarılan ülke/bölge bilgisini işler.</p>
+  <ul>
+    <li>Kart adları, işler, ödüller, notlar, davet kodları, adın ve e-posta adresin bu istatistiklere hiçbir zaman girmez.</li>
+    <li>Bu istatistiklerde reklam kimliği toplanmaz ve veriler reklam kişiselleştirme için kullanılmaz.</li>
+    <li>Ayrıntılar: <a href="https://firebase.google.com/support/privacy">Firebase'de gizlilik ve güvenlik</a>.</li>
+  </ul>
 
   <h2>Reklamlar</h2>
   <p>Uygulama Google AdMob reklamları gösterir: kart listesinin altında küçük bir banner ve izlemeyi senin seçtiğin ödüllü videolar. Google bunun için reklam kimliğini, IP adresinden çıkarılan yaklaşık konumu, uygulama etkileşimlerini ve tanılama verisini toplayabilir. Ayrıntılar: <a href="https://policies.google.com/technologies/partner-sites">Google'ın ortak sitelerde veriyi nasıl kullandığı</a>.</p>
@@ -280,11 +288,11 @@ PRIVACY = {
   <div class="summary">
     <strong>In short</strong>
     <ul>
-      <li>You can use the app without an account. If you are not signed in, your cards stay on your device and nothing reaches us.</li>
+      <li>You can use the app without an account. If you are not signed in, your cards stay on your device and their content never reaches us.</li>
       <li>If you sign in (with Apple or Google), your email address, the name you choose and the content of your cards are stored on our server in the European Union (Frankfurt). That is how a shared card stays the same on two phones.</li>
       <li>If you turn on the iftar countdown, your approximate location is used to calculate the time. It is not stored.</li>
       <li>The app shows Google AdMob ads. Google may collect device and usage data to show and measure ads. You are asked before any tracking and can say no.</li>
-      <li>There is no analytics tool in the app. We do not sell your data.</li>
+      <li>Anonymous usage statistics are collected to understand how the app is used (Google Analytics for Firebase). Your card names, rewards and anything you type are never part of them. We do not sell your data.</li>
       <li>You can delete your account and data from inside the app.</li>
     </ul>
   </div>
@@ -293,7 +301,7 @@ PRIVACY = {
   <p>Ikimo is made by independent developer Serhat Önal ("we"). Questions about this policy: <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>
 
   <h2>Using the app without signing in</h2>
-  <p>Solo cards, widgets, packs and purchases need no account. Your cards, stamps and settings are then stored only on your device. Deleting the app deletes them. Nothing is sent to us.</p>
+  <p>Solo cards, widgets, packs and purchases need no account. Your cards, stamps and settings are then stored only on your device. Deleting the app deletes them. The content of your cards is not sent to us; only the anonymous usage statistics described below are collected.</p>
 
   <h2>What we store if you sign in</h2>
   <p>Sign-in is optional and only needed to share a card, to join a card, or to back up your cards. You sign in with your Apple or Google account; we never see your password.</p>
@@ -317,6 +325,14 @@ PRIVACY = {
 
   <h2>Location (iftar countdown only)</h2>
   <p>Location permission is requested only when you tap "Turn on iftar countdown" in the Ramadan pack, only while using the app, and approximate location is enough. The time is calculated on your device. Where official times for Türkiye are used, your place is rounded to district level, sent to our server, and not stored after the answer is returned. If you decline, you can pick a city from a list; the card works fully without location. Location is never collected in the background.</p>
+
+  <h2>Usage statistics</h2>
+  <p>We use Google Analytics for Firebase to understand which parts of the app are used and where people get stuck. What is sent are anonymous events: which screen was opened, the type and rule of a ready-made card, that a stamp was made, that an invite was created, or the result of a purchase. Along with these, Google processes a random identifier specific to the app installation, the device model, operating system version, language, and the country/region derived from the IP address.</p>
+  <ul>
+    <li>Card names, tasks, rewards, notes, invite codes, your name and your email address are never part of these statistics.</li>
+    <li>No advertising ID is collected for these statistics, and the data is not used for ad personalisation.</li>
+    <li>Details: <a href="https://firebase.google.com/support/privacy">Privacy and security in Firebase</a>.</li>
+  </ul>
 
   <h2>Ads</h2>
   <p>The app shows Google AdMob ads: one small banner at the bottom of the card list and rewarded videos you choose to watch. For this, Google may collect the advertising ID, approximate location derived from the IP address, app interactions and diagnostic data. Details: <a href="https://policies.google.com/technologies/partner-sites">How Google uses data from partner sites and apps</a>.</p>

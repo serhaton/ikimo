@@ -55,3 +55,6 @@ docs/screenshots/raw/
 
 # görev tanımı (yerel çalışma belgesi; başka projenin kimliklerini anar)
 Ikimo-build-prompt.md
+
+# Firebase yapılandırması (depo herkese açık; depoya girmez)
+/firebase/

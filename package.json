@@ -21,6 +21,8 @@
     "@expo-google-fonts/bricolage-grotesque": "^0.4.1",
     "@expo-google-fonts/dm-mono": "^0.4.2",
     "@expo/ui": "~58.1.0",
+    "@react-native-firebase/analytics": "^27.2.0",
+    "@react-native-firebase/app": "^27.2.0",
     "@react-native-google-signin/google-signin": "^17.0.0",
     "@supabase/supabase-js": "^2.120.0",
     "adhan": "^4.4.6",

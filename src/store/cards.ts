@@ -17,6 +17,7 @@ import { cardProgress } from '@/core/completion';
 import { migrateLocalCards } from '@/core/migration';
 import { acknowledge, applyOutbox, enqueue, opsForCard, type OutboxOp, type PunchRef } from '@/core/outbox';
 import { NO_PERIOD, type CardBundle, type ItemKind, type Punch } from '@/core/types';
+import { track } from '@/services/analytics';
 import { useAuth } from '@/services/auth';
 import { DevAccountRepository } from '@/services/data/DevAccountRepository';
 import { LocalRepository } from '@/services/data/LocalRepository';
@@ -209,6 +210,7 @@ export async function createCard(draft: CardDraft, home: Home): Promise<CardBund
   const bundle = await repo.create(draft, profileFor(home));
   if (home === 'account') saveCache({ ...cache, [bundle.card.id]: bundle });
   rebuild();
+  trackCreate(bundle, home, false);
   return bundle;
 }
 
@@ -225,7 +227,12 @@ export async function createDemoCard(draft: CardDraft, partnerName: string): Pro
     me,
   );
   rebuild();
+  trackCreate(bundle, 'device', true);
   return bundle;
+}
+
+function trackCreate({ card }: CardBundle, home: Home, demo: boolean): void {
+  track('card_create', { rule: card.rule, kind: card.kind, theme: card.theme, slots: card.slots, home, demo });
 }
 
 function draftOf(bundle: CardBundle): CardDraft {
@@ -275,6 +282,7 @@ export function punch(cardId: string, slot: number, period: string = NO_PERIOD, 
   const row: Punch = { cardId, slot, userId, period, note: '', at: Date.now() };
   send({ id: newId(), type: 'punch', punch: row }, cardId);
   const bundle = useCards.getState().bundles[cardId];
+  if (bundle && userId !== BOT_ID) track('stamp', { rule: bundle.card.rule, theme: bundle.card.theme });
   if (bundle?.card.demo && userId !== BOT_ID) {
     const unsubscribe = deviceRepo.subscribe(cardId, () => {
       unsubscribe();
@@ -318,6 +326,8 @@ export async function deleteCard(cardId: string): Promise<void> {
 
 /** Davet kodu üretir (ya da geçerli olanı döner). */
 export function createInvite(cardId: string): Promise<string> {
+  const rule = useCards.getState().bundles[cardId]?.card.rule;
+  if (rule) track('invite_create', { rule });
   return repoFor(cardId).invite(cardId, meFor(cardId));
 }
 
@@ -330,7 +340,11 @@ export function previewInvite(code: string): Promise<InvitePreview> {
 export async function joinCard(code: string): Promise<string> {
   const repo = accountRepo();
   if (!repo) throw new Error('not_signed_in');
-  const cardId = await repo.join(code, profileFor('account'));
+  const cardId = await repo.join(code, profileFor('account')).catch((error: unknown) => {
+    track('invite_join', { ok: false });
+    throw error;
+  });
+  track('invite_join', { ok: true });
   await refreshCards();
   return cardId;
 }

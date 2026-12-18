@@ -111,6 +111,7 @@ npx eas-cli@latest build --profile production --platform all
 - Bildirimler (APNs/FCM anahtarlarından sonra): karşı taraf damgası, "sıra sende", sessiz saatler.
 - Widget'lar: iOS küçük, orta ve iki kilit ekranı boyutu; Android 4×2; kart seçimi; 30 delikli kartın sığması.
 - Gerçek satın alma (sandbox) ve "Satın alımları geri yükle"; gerçek reklam (test kimlikleriyle) ve rıza formu.
+  - Sandbox satın alması için telefonda bir **sandbox test hesabı** açık olmalı: Ayarlar → Geliştirici → Sandbox Apple Hesabı. Kendi Apple hesabınla denersen "You are not authorised to make purchases of this InApp in Sandbox" hatası çıkar. Test hesabı App Store Connect → Kullanıcılar ve Erişim → Sandbox altında (bir tane kayıtlı).
 - Evrensel bağlantı: `https://serhaton.com/ikimo/k/?c=KOD` uygulamayı açıyor mu (madde 2'den sonra).
 - iPad'de bütün ekranlar (Apple iPad'de de inceler).
 - Mağaza ekran görüntüleri: `python3 scripts/store-shots.py` (önkoşullar dosyanın başında). Yeni iOS simülatörleri her `ikimo://` bağlantısında "Open in Ikimo?" diye sorar; her sahnede bir kez "Open"a dokunman gerekir. Bu makinede simülatör penceresi olmadığı için betik yapım sırasında çalıştırılamadı.
@@ -143,3 +144,10 @@ Ramazan'ın ilk günü hilale göre bir gün oynayabilir: kesinleşince `seasons
 - AdMob: yeni birimler ilk günlerde reklam vermeyebilir; `app-ads.txt` durumunu denetle.
 - Sezonluk anahtar kelime güncellemeleri: `docs/store/seasonal-keywords.md` (8 Oca, 8 Şub, 22 Şub, 6 Mar, 22 Mar 2027).
 - Supabase kota kullanımı ve proje durumu (duraklatılmamış) aylık denetim.
+
+## 12. Firebase Analytics
+
+- Proje: **Ikimo** (`ikimo-842cb`), serhaton Google hesabında, ücretsiz (Spark) planda; iOS ve Android uygulamaları kayıtlı. Ayar dosyaları `firebase/` klasöründe ve depoya girmez: yeni bir makinede Firebase konsolu → Proje ayarları'ndan yeniden indir. EAS ile derlerken bu iki dosyanın yüklenmesi gerekir (`.gitignore`'da oldukları için `.easignore` ya da EAS dosya sırrı).
+- **App Store Connect → App Privacy:** `docs/store/app-store.md` bölüm 9'daki tabloya göre güncelle (Product Interaction ve Device ID kaynaklarına Firebase Analytics eklendi).
+- **Play Console → Data safety:** `docs/store/google-play.md` tablosuna göre güncelle.
+- Gizlilik sayfası güncellendi (yürürlük 18 Aralık 2026); siteye çıkması için push gerekir.

@@ -15,7 +15,7 @@ type Config = { card: string };
 
 function IkimoCard(props: WidgetProps, env: WidgetEnvironment<Config>) {
   'widget';
-  const cards = props.cards ?? [];
+  const cards = props?.cards ?? [];
   const chosen = env.configuration?.card;
   const card = cards.find((c) => c.id === chosen) ?? cards.find((c) => c.id === props.pinnedId) ?? cards[0];
   const small = env.widgetFamily === 'systemSmall';
@@ -23,8 +23,8 @@ function IkimoCard(props: WidgetProps, env: WidgetEnvironment<Config>) {
   if (!card) {
     return (
       <VStack alignment="leading" spacing={6} modifiers={[containerBackground('#141416', 'widget'), widgetURL('ikimo://')]}>
-        <Text modifiers={[font({ size: 16, weight: 'bold', design: 'rounded' }), foregroundStyle('#FFFFFF'), lineLimit(2)]}>{props.emptyTitle}</Text>
-        <Text modifiers={[font({ size: 12 }), foregroundStyle('#FFFFFF'), opacity(0.7), lineLimit(3)]}>{props.emptyBody}</Text>
+        <Text modifiers={[font({ size: 16, weight: 'bold', design: 'rounded' }), foregroundStyle('#FFFFFF'), lineLimit(2)]}>{props?.emptyTitle ?? 'Ikimo'}</Text>
+        <Text modifiers={[font({ size: 12 }), foregroundStyle('#FFFFFF'), opacity(0.7), lineLimit(3)]}>{props?.emptyBody ?? ''}</Text>
       </VStack>
     );
   }

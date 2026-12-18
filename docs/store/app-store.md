@@ -287,10 +287,10 @@ Yanıtların makinece okunur hâli: [app-privacy.json](app-privacy.json). Site: 
 | Contact Info › Name | Girişte seçilen görünen ad | App Functionality | Evet | Hayır |
 | User Content › Other User Content | Kart başlıkları, işler, ödüller, notlar (yalnızca giriş yapanlar; Supabase) | App Functionality | Evet | Hayır |
 | Identifiers › User ID | Supabase kullanıcı kimliği | App Functionality | Evet | Hayır |
-| Identifiers › Device ID | Bildirim jetonu (giriş yapanlar); reklam kimliği (AdMob) | App Functionality; Third-Party Advertising; Analytics | Evet | **Evet** (yalnızca reklam kimliği, izleme izni verilirse) |
+| Identifiers › Device ID | Bildirim jetonu (giriş yapanlar); reklam kimliği (AdMob); uygulama kurulum kimliği (Firebase Analytics) | App Functionality; Third-Party Advertising; Analytics | Evet | **Evet** (yalnızca reklam kimliği, izleme izni verilirse) |
 | Purchases › Purchase History | Sahip olunan paketler ve Plus durumu, giriş yapanlarda hesaba yansıtılır | App Functionality | Evet | Hayır |
 | Location › Coarse Location | AdMob (IP adresinden); iftar sayacı açıksa resmî vakit sorgusu için ilçe düzeyi | Third-Party Advertising; Analytics; App Functionality | Evet | Hayır |
-| Usage Data › Product Interaction | AdMob | Third-Party Advertising; Analytics | Evet | Hayır |
+| Usage Data › Product Interaction | AdMob; Firebase Analytics (adsız kullanım olayları) | Third-Party Advertising; Analytics | Evet | Hayır |
 | Usage Data › Advertising Data | AdMob | Third-Party Advertising; Analytics | Evet | Hayır |
 | Diagnostics › Crash Data, Performance Data, Other Diagnostic Data | AdMob | Analytics; Third-Party Advertising | Hayır | Hayır |
 
@@ -299,6 +299,7 @@ Yanıtların makinece okunur hâli: [app-privacy.json](app-privacy.json). Site: 
 ### 9.3 Notlar
 
 - **İftar sayacı konumu:** vakit cihazda hesaplanır. Yalnızca Türkiye'de resmî kaynak sorgusu için ilçe düzeyine yuvarlanmış yer sunucumuza gider ve saklanmaz. Apple, saklanmayan anlık işlemeyi "toplama" saymaz; yine de Coarse Location AdMob yüzünden zaten işaretlidir ve amaçlara App Functionality eklenmiştir (fazla beyan sorun çıkarmaz, eksik beyan çıkarır; ders A-15).
+- **Firebase Analytics:** adsız kullanım olayları (ekran, kart türü, damga, davet, satın alma sonucu). Reklam kimliği toplanmaz, reklam kişiselleştirme sinyalleri kapalıdır (`firebase.json`). Kart içeriği, ad ve e-posta gönderilmez. Etikette Product Interaction ve Device ID'nin "Analytics" amacı bunu karşılar; izleme (tracking) sayılmaz.
 - **Reklam SDK'sı:** AdMob'un `PrivacyInfo.xcprivacy` dosyası her SDK yükseltmesinde yeniden okunur; bu tablo onunla uyumlu kalmalıdır.
 - Giriş yapmayan kullanıcıdan bize hiçbir veri ulaşmaz; kartları yalnızca cihazındadır.
 - Yanıtlar girildikten sonra **Publish** edilmelidir; taslakta kalan yanıt incelemede "eksik" sayılır.
@@ -829,7 +830,7 @@ The Plus screen shows price, period, renewal terms, links to the Terms of Use an
 **Notes** (rehberdeki dokuz başlık sırasıyla)
 
 <!-- meta:review.notes -->
-(3900/3900)
+(3897/3900)
 
 ```
 Ikimo turns a goal or a to-do list into a punch card: each finished task is a stamp, and a full card opens a reward. Cards work alone or shared.
@@ -856,11 +857,12 @@ Packs tab: theme packs (one-time) and Ikimo Plus (monthly or yearly). "Restore p
 
 6. EXTERNAL SERVICES
 - Supabase (database, sign-in; EU): only for signed-in users.
-- Sign in with Apple, Google Sign-In, Apple push notifications.
-- Apple StoreKit: 6 non-consumables, 2 subscriptions.
-- Google AdMob with Google's consent form (UMP): ads.
+- Sign in with Apple, Google Sign-In, Apple push.
+- StoreKit: 6 non-consumables, 2 subscriptions.
+- Google AdMob with Google's consent form (UMP).
 - Official prayer times of Türkiye (Diyanet), via our server: only with the iftar countdown on.
-No analytics SDK, chat, public content or AI services.
+- Firebase Analytics: anonymous usage events.
+No chat, public content or AI.
 
 7. PERMISSIONS
 Nothing is asked at first launch.
