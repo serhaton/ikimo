@@ -79,6 +79,31 @@ export function featuredPack(seasons: readonly Season[], locale: Locale, today: 
   return matches[0]?.pack ?? null;
 }
 
+/**
+ * 14 Şubat dönemi: 1 Kasım – 14 Şubat (iki uç dahil). Bu aralıkta çiftlere önerilen kart
+ * "14 Şubat'a 14 şey" olur ve ana ekranda öne çıkar; paketlerin `seasons` tablosundaki öne
+ * çıkma penceresinden bağımsızdır.
+ */
+export function valentineSeason(today: string): boolean {
+  const monthDay = today.slice(5);
+  return monthDay >= '11-01' || monthDay <= '02-14';
+}
+
+/** Sıradaki 14 Şubat (bugün dahil). */
+export function valentineDay(today: string): string {
+  const year = Number(today.slice(0, 4));
+  return today.slice(5) <= '02-14' ? `${year}-02-14` : `${year + 1}-02-14`;
+}
+
+/** Bugünden hedef güne kalan gün sayısı (YYYY-AA-GG; geçmişse 0). */
+export function daysUntil(today: string, target: string): number {
+  const at = (key: string) => {
+    const [y, m, d] = key.split('-').map(Number);
+    return Date.UTC(y ?? 2000, (m ?? 1) - 1, d ?? 1);
+  };
+  return Math.max(0, Math.round((at(target) - at(today)) / 86_400_000));
+}
+
 /** İftar sayacı bu ülkede uzaktan kapatılmış mı? */
 export function iftarDisabledFor(seasons: readonly Season[], country: string | null): boolean {
   if (!country) return false;

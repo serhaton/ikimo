@@ -8,7 +8,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Share, View } from 'react-native';
 
 import { PunchCard } from '@/components/card/PunchCard';
-import { Label, Notice } from '@/components/common';
+import { Label, Notice, Steps } from '@/components/common';
 import { AppText, BigButton, Header, Screen } from '@/components/ui';
 import { SITE_URL } from '@/config';
 import { inviteUrl } from '@/core/invite';
@@ -73,6 +73,9 @@ export function InviteScreen() {
     <Screen scroll palette={palette}>
       <Header title={t('invite.title')} onBack={() => replace(`/card/${id}`)} />
       <View style={{ gap: spacing.lg, alignItems: 'center' }}>
+        <View style={{ alignSelf: 'stretch' }}>
+          <Steps labels={[t('steps.card'), t('steps.signIn'), t('steps.invite')]} current={2} />
+        </View>
         <PunchCard bundle={bundle} me={me} width={width} compact />
         <View style={{ alignSelf: 'stretch', gap: spacing.md }}>
           <AppText variant="body" color={colors.muted}>

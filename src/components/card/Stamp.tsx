@@ -51,15 +51,17 @@ export interface StampProps {
 
 function Outline({ shape, ink, dashed, width }: { shape: StampShape; ink: string; dashed: boolean; width: number }) {
   const common = { fill: 'none', stroke: ink, strokeWidth: width, strokeLinejoin: 'round' as const, strokeDasharray: dashed ? '3.2 3.2' : undefined, opacity: dashed ? 0.6 : 1 };
+  // Kesik çizgi düz çizgiye dönerken yol yeniden kurulur: SVG katmanı kaldırılan `strokeDasharray`i sıfırlamıyor.
+  const key = dashed ? 'dashed' : 'solid';
   if (shape === 'heart') {
     return (
-      <G y={2}>
+      <G y={2} key={key}>
         <Path d={HEART_LEFT} {...common} />
         <Path d={HEART_RIGHT} {...common} />
       </G>
     );
   }
-  return <Path d={SHAPES[shape]} {...common} />;
+  return <Path key={key} d={SHAPES[shape]} {...common} />;
 }
 
 function Fill({ shape, color, opacity = 1, half }: { shape: StampShape; color: string; opacity?: number; half?: 'left' | 'right' }) {

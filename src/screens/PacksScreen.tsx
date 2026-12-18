@@ -165,14 +165,25 @@ export function PackScreen() {
   const owned = ownsTheme(entitlements, id);
   const product = id === 'classic' ? null : packProduct(id);
   const price = product ? prices[product] : undefined;
+  const partner = t('demo.partner');
   const sample = useMemo(() => {
     const template = templatesFor(id)[0];
     if (!template) return null;
-    const bundle = bundleFromDraft({ ...draftFromTemplate(template, language, true), id: 'sample' }, { id: 'sample-me', name: '', color: '#F6D55C' });
+    const pair = template.rule === 'pair';
+    const guest = pair ? ({ id: 'sample-partner', name: partner, color: '#F7A8C4', role: 'member' } as const) : undefined;
+    const bundle = bundleFromDraft({ ...draftFromTemplate(template, language, true), id: 'sample', guest }, { id: 'sample-me', name: '', color: '#F6D55C' });
     const fill = Math.min(4, bundle.card.slots - 1);
-    return { ...bundle, punches: Array.from({ length: fill }, (_, slot) => ({ cardId: 'sample', slot: bundle.card.kind === 'bingo' ? slot * 6 : slot, userId: 'sample-me', period: '', note: '', at: slot + 1 })) };
-  }, [id, language]);
+    const mark = (slot: number, userId: string, at: number) => ({ cardId: 'sample', slot, userId, period: '', note: '', at });
+    // Ortak kart örneğinde iki dolu, bir yarım kalp: nasıl dolduğu görünsün.
+    const punches = pair
+      ? [mark(0, 'sample-me', 1), mark(0, 'sample-partner', 2), mark(1, 'sample-me', 3), mark(1, 'sample-partner', 4), mark(2, 'sample-me', 5)]
+      : Array.from({ length: fill }, (_, slot) => mark(bundle.card.kind === 'bingo' ? slot * 6 : slot, 'sample-me', slot + 1));
+    return { ...bundle, punches };
+  }, [id, language, partner]);
   const trialOffer = !owned && offerable && canOfferRewarded('themeTrial', 'packDetail', adUserNow());
+
+  const first = templates[0];
+  const firstTitle = first ? draftFromTemplate(first, language, true).title : '';
 
   return (
     <Screen scroll palette={palette}>
@@ -186,37 +197,66 @@ export function PackScreen() {
             <PunchCard bundle={sample} me="sample-me" width={width} compact={sample.card.kind !== 'bingo'} />
           </View>
         ) : null}
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
-          <WidgetPreview theme={id} />
-          <View style={{ flex: 1, gap: spacing.xs }}>
-            <Icon name="widget" color={palette.primary} />
-            <Label>{t('packs.widget')}</Label>
-            <AppText variant="caption" color={palette.muted}>
-              {t('packs.widget.note')}
-            </AppText>
-          </View>
-        </View>
 
-        <Group title={t('packs.templates')}>
-          {templates.map((template) => (
-            <Row key={template.id} title={draftFromTemplate(template, language, true).title} detail={t(`kind.${template.kind}`)} onPress={() => go(`/new?template=${template.id}`)} testID={`use-${template.id}`} />
-          ))}
-        </Group>
+        {id === 'valentine' ? (
+          <Group title={t('packs.how')}>
+            {(['pack.valentine.how.1', 'pack.valentine.how.2', 'pack.valentine.how.3'] as const).map((key, index) => (
+              <View key={key} style={{ flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start', paddingVertical: spacing.xs }}>
+                <AppText variant="counter" color={palette.primary}>
+                  {index + 1}
+                </AppText>
+                <AppText variant="body" style={{ flex: 1 }}>
+                  {t(key)}
+                </AppText>
+              </View>
+            ))}
+          </Group>
+        ) : null}
 
-        {id === 'classic' ? (
-          <Notice text={t('packs.classic.free')} icon="check" />
-        ) : owned ? (
-          <Notice text={t('packs.owned.note')} icon="check" />
-        ) : (
+        {first ? (
           <View style={{ gap: spacing.sm }}>
-            <BigButton label={t('packs.buy', { pack: t(`pack.${id}.name`) })} sublabel={price?.display} disabled={!price || !product} busy={busy === product} onPress={() => product && void purchase(product)} testID="buy-pack" />
-            {!price && settled ? <Notice text={t('store.unavailable')} /> : null}
-            {trialOffer && templates[0] ? <BigButton label={t('new.theme.trial')} icon="play" tone="secondary" compact onPress={() => go(`/new?template=${templates[0]!.id}`)} testID="pack-trial" /> : null}
+            <BigButton label={t('packs.start')} sublabel={firstTitle} icon={first.rule === 'pair' ? 'heart' : 'plus'} onPress={() => go(`/new?template=${first.id}`)} testID={`use-${first.id}`} />
             <AppText variant="caption" color={palette.muted} center>
-              {t('packs.once')}
+              {id === 'classic' || owned ? t('packs.start.note.owned') : t('packs.start.note')}
             </AppText>
           </View>
-        )}
+        ) : null}
+
+        {templates.length > 1 ? (
+          <Group title={t('packs.templates')}>
+            {templates.slice(1).map((template) => (
+              <Row key={template.id} title={draftFromTemplate(template, language, true).title} detail={template.blurb[language]} onPress={() => go(`/new?template=${template.id}`)} testID={`use-${template.id}`} />
+            ))}
+          </Group>
+        ) : null}
+
+        <View style={{ gap: spacing.md }}>
+          <Label>{t('packs.look')}</Label>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
+            <WidgetPreview theme={id} />
+            <View style={{ flex: 1, gap: spacing.xs }}>
+              <Icon name="widget" color={palette.primary} />
+              <Label>{t('packs.widget')}</Label>
+              <AppText variant="caption" color={palette.muted}>
+                {t('packs.widget.note')}
+              </AppText>
+            </View>
+          </View>
+          {id === 'classic' ? (
+            <Notice text={t('packs.classic.free')} icon="check" />
+          ) : owned ? (
+            <Notice text={t('packs.owned.note')} icon="check" />
+          ) : (
+            <View style={{ gap: spacing.sm }}>
+              <BigButton label={t('packs.buy', { pack: t(`pack.${id}.name`) })} sublabel={price?.display} tone="secondary" disabled={!price || !product} busy={busy === product} onPress={() => product && void purchase(product)} testID="buy-pack" />
+              {!price && settled ? <Notice text={t('store.unavailable')} /> : null}
+              {trialOffer && first ? <BigButton label={t('new.theme.trial')} icon="play" tone="ghost" compact onPress={() => go(`/new?template=${first.id}`)} testID="pack-trial" /> : null}
+              <AppText variant="caption" color={palette.muted} center>
+                {t('packs.once')}
+              </AppText>
+            </View>
+          )}
+        </View>
       </View>
     </Screen>
   );

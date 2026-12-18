@@ -8,7 +8,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { Avatar, ColorPicker, Field, Notice } from '@/components/common';
+import { Avatar, ColorPicker, Field, Notice, Steps } from '@/components/common';
 import { AppText, BigButton, goBack, Header, Icon, Screen } from '@/components/ui';
 import { useTranslation, type TranslationKey } from '@/i18n';
 import { authConfigured, isDevAuth, providerAvailable, useAuth, type AuthProvider } from '@/services/auth';
@@ -17,7 +17,7 @@ import { readJson, writeJson } from '@/services/storage';
 import { createCard, createDemoCard } from '@/store/cards';
 import { setPendingDraft, usePending } from '@/store/pending';
 import { useSettings } from '@/store/settings';
-import { spacing, useTheme } from '@/theme';
+import { radius, spacing, useTheme } from '@/theme';
 
 import { replace, resetTo } from './actions';
 
@@ -114,6 +114,7 @@ export function SignInScreen() {
     <Screen scroll>
       <Header title="" />
       <View style={{ gap: spacing.lg }}>
+        {reason === 'share' && draft ? <Steps labels={[t('steps.card'), t('steps.signIn'), t('steps.invite')]} current={1} /> : null}
         <View style={{ gap: spacing.sm }}>
           <Icon name={reason === 'backup' ? 'shield' : 'people'} color={colors.primary} size={40} />
           <AppText variant="title" accessibilityRole="header">
@@ -129,9 +130,17 @@ export function SignInScreen() {
           {apple ? <BigButton label={t('signin.apple')} tone="secondary" onPress={() => void start('apple')} busy={busy === 'apple'} disabled={busy !== null} testID="signin-apple" /> : null}
           {google ? <BigButton label={isDevAuth ? t('signin.dev') : t('signin.google')} tone="secondary" onPress={() => void start('google')} busy={busy === 'google'} disabled={busy !== null} testID="signin-google" /> : null}
           {authConfigured && !apple && !google ? <Notice text={t('signin.noProvider')} /> : null}
-          {draft && draft.rule !== 'solo' ? <BigButton label={t('demo.try')} icon="people" tone="ghost" onPress={() => void demo()} busy={busy === 'demo'} disabled={busy !== null} accessibilityHint={t('demo.hint')} testID="signin-demo" /> : null}
           <BigButton label={t('common.notNow')} tone="ghost" compact onPress={goBack} testID="signin-later" />
         </View>
+        {draft && draft.rule !== 'solo' ? (
+          <View style={{ gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line }}>
+            <AppText variant="bodyBold">{t('demo.title')}</AppText>
+            <AppText variant="caption" color={colors.muted}>
+              {t('demo.hint')}
+            </AppText>
+            <BigButton label={t('demo.try')} icon="people" tone="secondary" compact onPress={() => void demo()} busy={busy === 'demo'} disabled={busy !== null} testID="signin-demo" />
+          </View>
+        ) : null}
         <AppText variant="caption" color={colors.muted} center>
           {t('signin.note')}
         </AppText>

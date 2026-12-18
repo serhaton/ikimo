@@ -84,6 +84,23 @@ Yapım sırasında soru sorulmadan verilen kararlar. Her satır: ne karar verild
 | Geliştirici ekranı (`/dev`, `/shot`) yalnızca geliştirme derlemesinde; yayın derlemesinde ana ekrana döner | A-11 | `DEV_TOOLS` (`src/config.ts`) |
 | `Ikimo-build-prompt.md` depoya alınmadı | Yapım talimatı ürünün parçası değil | `.gitignore` |
 
+## İlk kullanım ve 14 Şubat (18 Aralık 2026 revizyonu)
+
+| Karar | Neden | Değiştirmek için |
+|---|---|---|
+| İlk açılış iki adım: önce dokunulan örnek kart (kalbin iki yarımı), sonra "Kiminle dolduracaksın?" | Uygulama kendini anlatmıyordu; yarım kalp fikri okunarak değil denenerek anlaşılıyor | `src/screens/WelcomeScreen.tsx` |
+| Karşılama ekranında "Davet kodum var" | Davetle gelen kişi bağlantı uygulamayı açmazsa kodu girecek yeri bulamıyordu | `WelcomeScreen.tsx` |
+| Yeni kart formu kısa: ad ve ödül görünür; delik sayısı, kural, üye sayısı, renk "Kartı özelleştir" altında. Hazır hâli ortak olan kartta "Kiminle?" de oraya iner | İlk kart tek ekranda, kaydırmadan oluşturulabilsin | `src/screens/NewCardScreen.tsx` |
+| Kart seçme ekranı "Sevgilinle / Ev ve aile / Kendin için" diye bölümlü; her kartın tek cümlelik sade açıklaması var | "Liste · İkimiz birlikte" gibi tür adları ilk kez gören birine bir şey söylemiyordu | `audience`, `blurb` (`src/data/templates.ts`) |
+| 14 Şubat dönemi 1 Kasım – 14 Şubat. Bu aralıkta "Sevgilimle" seçeneği ve ana ekrandaki öneri "14 Şubat'a 14 şey" kartını açar; dönem dışında "İkimizin kartı" | 14 Şubat paketi öne çıksın; `seasons` tablosundaki öne çıkma penceresinden (15 Ocak) bağımsız, sürüm beklemeden | `valentineSeason` (`src/core/seasons.ts`), `coupleTemplateId` |
+| Ana ekranda çift kartı önerisi: 14 Şubat döneminde en üstte, geri sayımla; çift kartı olan kullanıcıya gösterilmez, çarpıyla kalıcı kapatılır | Öne çıksın ama tek başına kullanan kişiyi sürekli rahatsız etmesin | `HomeScreen.tsx`, `coupleHeroHidden` |
+| 14 Şubat paketine ikinci hazır kart: "10 aşk kuponu" (onaylı kupon kartı) | Paket tek kartla zayıf kalıyordu | `valentine.coupons` (`templates.ts`) |
+| Paket ekranında ana düğme "Kartı hazırla" (ücretsiz); satın alma "Paketin görünümü" bölümünde ikincil. 14 Şubat ekranında üç adımlı "Nasıl çalışır?" | Kullanıcı önce kartı kursun; görünüm sonra satılır. Fiyat ve kilit kuralları değişmedi | `PackScreen` (`src/screens/PacksScreen.tsx`) |
+| Ortak kart gönderilirken "1 Kart · 2 Giriş · 3 Davet" adım göstergesi | Girişin neden ve ne kadar süreceği görünsün | `Steps` (`src/components/common`) |
+| Boş kartta tek satırlık ipucu; karşı taraf katılmadıysa kart ekranında "Davet bağlantısını gönder" düğmesi | Kart açılınca ne yapılacağı belli olsun | `CardScreen.tsx` |
+| Bingo: işaretli kare, vurgu rengi kartın rengiyle aynıysa mürekkep rengine döner; kareye basılı tutunca hedef düzenlenir | Klasik görünümde işaretlenen kare kartın içinde kayboluyordu (yılbaşı kartı hatası) | `PunchCard.tsx` |
+| Listelerde bingo kartı küçük bir ızgara önizlemesiyle gösterilir | Ana ekranda tek kart bütün ekranı kaplıyordu | `PunchCard.tsx` (`compact`) |
+
 ## Site ve mağaza belgeleri
 
 | Karar | Neden | Değiştirmek için |

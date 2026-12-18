@@ -9,6 +9,8 @@ import { haptics } from '@/services/haptics';
 export interface PressableScaleProps {
   children: ReactNode;
   onPress?: () => void;
+  /** Basılı tutma (ör. bingo karesini düzenleme). */
+  onLongPress?: () => void;
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
   /** Dokunma sesi ve titreşimi (varsayılan açık). */
@@ -21,13 +23,21 @@ export interface PressableScaleProps {
   testID?: string;
 }
 
-export function PressableScale({ children, onPress, disabled, style, feedback = true, accessibilityRole = 'button', hitSlop, ...a11y }: PressableScaleProps) {
+export function PressableScale({ children, onPress, onLongPress, disabled, style, feedback = true, accessibilityRole = 'button', hitSlop, ...a11y }: PressableScaleProps) {
   const scale = useSharedValue(1);
   const animated = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
   return (
     <Pressable
       disabled={disabled}
       hitSlop={hitSlop}
+      onLongPress={
+        onLongPress
+          ? () => {
+              haptics.select();
+              onLongPress();
+            }
+          : undefined
+      }
       onPressIn={() => {
         scale.set(withSpring(0.94, { damping: 18, stiffness: 420 }));
       }}

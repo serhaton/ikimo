@@ -293,8 +293,8 @@ To try a shared card without a second account: create a shared card and tap "Try
 Account deletion: Settings > "Delete account". Web: https://serhaton.com/ikimo/en/account-deletion.html
 
 4. HOW TO USE IT
-First launch asks one question ("What brings you here?") and prepares a first card. Tap the next hole to punch it. A full card opens the reward screen.
-Card for two: each stamp is two halves, one per person. "Send card" creates a link and a 6-character code; the other person opens the link or uses "Enter code".
+First launch shows a sample card, asks "Who will you fill it with?" and prepares a first card. Tap a hole to punch it. A full card opens the reward.
+Card for two: each stamp is two halves, one per person. "Send the link" shares a link and a 6-character code; the other person opens it or uses "I have an invite code".
 Approval card: one person taps "I did it", the other approves. On one device, the parent approves after a simple addition question; no account is created for the child.
 Packs tab: theme packs (one-time) and Ikimo Plus (monthly or yearly). "Restore purchases" and "Manage subscription" are on the Plus screen and in Settings.
 

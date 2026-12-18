@@ -829,7 +829,7 @@ The Plus screen shows price, period, renewal terms, links to the Terms of Use an
 **Notes** (rehberdeki dokuz başlık sırasıyla)
 
 <!-- meta:review.notes -->
-(3895/3900)
+(3900/3900)
 
 ```
 Ikimo turns a goal or a to-do list into a punch card: each finished task is a stamp, and a full card opens a reward. Cards work alone or shared.
@@ -846,8 +846,8 @@ To try a shared card without a second account: create a shared card and tap "Try
 Account deletion: Settings > "Delete account". Web: https://serhaton.com/ikimo/en/account-deletion.html
 
 4. HOW TO USE IT
-First launch asks one question ("What brings you here?") and prepares a first card. Tap the next hole to punch it. A full card opens the reward screen.
-Card for two: each stamp is two halves, one per person. "Send card" creates a link and a 6-character code; the other person opens the link or uses "Enter code".
+First launch shows a sample card, asks "Who will you fill it with?" and prepares a first card. Tap a hole to punch it. A full card opens the reward.
+Card for two: each stamp is two halves, one per person. "Send the link" shares a link and a 6-character code; the other person opens it or uses "I have an invite code".
 Approval card: one person taps "I did it", the other approves. On one device, the parent approves after a simple addition question; no account is created for the child.
 Packs tab: theme packs (one-time) and Ikimo Plus (monthly or yearly). "Restore purchases" and "Manage subscription" are on the Plus screen and in Settings.
 
@@ -887,8 +887,8 @@ The Home Screen name is "Ikimo", the first word of the store name.
 Yapıştırmadan önce:
 
 - `[DEVICES AND OS VERSIONS]` satırını gerçekten denediğin cihazlarla değiştir (örnek: `Devices: iPhone 16, iOS 27.2; iPad Air (5th generation), iPadOS 27.2.`). Değiştirdikten sonra uzunluk 4000'in altında kalmalı.
-- **Ekran kaydı:** temiz kurulumdan başla: "What brings you here?" sorusu, ilk kart, delme, dolan kart ve paylaşım; ortak kart oluşturma, giriş ekranı, "Try with a demo partner", yarım damganın tamamlanması; bildirim açıklaması ve izin penceresi; Packs, Plus ekranı ve "Restore purchases"; Settings › "Delete account". Kayıt eklenmeyecekse nota dokunmaya gerek yok (kayıttan söz edilmiyor).
-- Nottaki arayüz yazılarını uygulamanın İngilizce arayüzüyle karşılaştır (ders A-18): "What brings you here?", "+ New card", "Send card", "Enter code", "Try with a demo partner", "I did it", "Back up your cards", "Delete account", "Restore purchases", "Manage subscription", "Turn on iftar countdown", "Verify with your local timetable", "Show all packs", "Report a problem", "My cards". Biri farklıysa notu (`scripts/appstore/metadata.py` → `REVIEW_NOTES`) düzelt.
+- **Ekran kaydı:** temiz kurulumdan başla: dokunulan örnek kart, "Who will you fill it with?" sorusu, ilk kart, delme, dolan kart ve paylaşım; ortak kart oluşturma, giriş ekranı, "Try with a demo partner", yarım damganın tamamlanması; bildirim açıklaması ve izin penceresi; Packs, Plus ekranı ve "Restore purchases"; Settings › "Delete account". Kayıt eklenmeyecekse nota dokunmaya gerek yok (kayıttan söz edilmiyor).
+- Nottaki arayüz yazılarını uygulamanın İngilizce arayüzüyle karşılaştır (ders A-18): "Who will you fill it with?", "New card", "Send the link", "I have an invite code", "Try with a demo partner", "I did it", "Back up your cards", "Delete account", "Restore purchases", "Manage subscription", "Turn on iftar countdown", "Verify with your local timetable", "Show all packs", "Report a problem", "My cards". Biri farklıysa notu (`scripts/appstore/metadata.py` → `REVIEW_NOTES`) düzelt.
 - 8. başlıktaki sayılar (`3 sessions`, `2 cards`, `7 days`, `48 hours`) `src/game/adPolicy.ts` ile aynı olmalı; `--check` bunu denetler (ders D-8).
 - Diyanet erişimi kurulmadıysa 6. başlıktaki "Official prayer times…" satırını sil.
 - Güncellemelerde 1. başlığın altına değişiklik listesi ve (doğruysa) "No new permissions, SDKs, purchases or external links." cümlesi yazılır.

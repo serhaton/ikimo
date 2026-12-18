@@ -54,6 +54,8 @@ export interface SettingsState {
   completedCardIds: string[];
   /** Hesaba taşınan kart sayısı (son giriş; bilgilendirme satırı için). */
   lastMigrated: number;
+  /** Ana ekrandaki çift kartı önerisi kapatıldı. */
+  coupleHeroHidden: boolean;
   set: (patch: Partial<SettingsState>) => void;
 }
 
@@ -87,6 +89,7 @@ export const useSettings = create<SettingsState>()(
       reviewLastAt: 0,
       completedCardIds: [],
       lastMigrated: 0,
+      coupleHeroHidden: false,
       set: (patch) => set(patch),
     }),
     {

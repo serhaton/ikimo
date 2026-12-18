@@ -24,6 +24,8 @@ export interface PunchCardProps {
   /** Küçük görünüm (liste, önizleme): ödül satırı ve iş başlıkları yok. */
   compact?: boolean;
   onPressSlot?: (slot: number) => void;
+  /** Basılı tutma (bingo karesinin yazısını düzenleme). */
+  onLongPressSlot?: (slot: number) => void;
   /** Kartın altına eklenen içerik (ör. iftar sayacı). */
   footer?: ReactNode;
   style?: StyleProp<ViewStyle>;
@@ -54,7 +56,7 @@ function columnsFor(total: number): number {
   return total <= 24 ? 6 : total === 25 ? 5 : 6;
 }
 
-export const PunchCard = memo(function PunchCard({ bundle, me, period = NO_PERIOD, width, compact = false, onPressSlot, footer, style, testID }: PunchCardProps) {
+export const PunchCard = memo(function PunchCard({ bundle, me, period = NO_PERIOD, width, compact = false, onPressSlot, onLongPressSlot, footer, style, testID }: PunchCardProps) {
   const { t } = useTranslation();
   const { card, members } = bundle;
   const palette = paletteFor(card.theme, card.color);
@@ -107,11 +109,17 @@ export const PunchCard = memo(function PunchCard({ bundle, me, period = NO_PERIO
   let body: ReactNode;
   if (card.kind === 'bingo') {
     const gap = s(compact ? 3 : 5);
-    const size = (inner - gap * 4) / 5;
+    // Küçük görünümde (liste) ızgara küçük bir önizlemedir; kart ekranı kaplamaz.
+    const size = compact ? s(20) : (inner - gap * 4) / 5;
     const marked = new Set(progress.slots.filter((x) => x.state === 'full').map((x) => x.slot));
     const inLine = new Set(bingoLines(marked).flat());
+    // İşaretli kare kartın renginden ayrışmalı: klasik görünümde vurgu rengi kartın kendi rengidir,
+    // o zaman kare mürekkep rengine döner (yoksa işaretlenen kare kartın içinde kaybolur).
+    const sameAsCard = palette.primary.toLowerCase() === palette.card.toLowerCase();
+    const doneBg = sameAsCard ? ink : palette.primary;
+    const doneInk = sameAsCard ? palette.card : palette.onPrimary;
     body = (
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap, width: size * 5 + gap * 4 }}>
         {progress.slots.map((status) => {
           const free = status.slot === BINGO_FREE_SLOT;
           const done = status.state === 'full';
@@ -122,7 +130,7 @@ export const PunchCard = memo(function PunchCard({ bundle, me, period = NO_PERIO
                 width: size,
                 height: size,
                 borderRadius: s(compact ? 4 : 8),
-                backgroundColor: done ? palette.primary : 'transparent',
+                backgroundColor: done ? doneBg : 'transparent',
                 borderWidth: done ? 0 : 1.2,
                 borderStyle: done ? 'solid' : 'dashed',
                 borderColor: ink,
@@ -133,15 +141,15 @@ export const PunchCard = memo(function PunchCard({ bundle, me, period = NO_PERIO
               }}
             >
               {compact ? null : (
-                <AppText maxFontSizeMultiplier={1} numberOfLines={free ? 1 : 3} adjustsFontSizeToFit={free} center color={done ? palette.onPrimary : ink} style={{ fontFamily: free ? fonts.monoBold : fonts.bold, fontSize: s(free ? 13 : 9), lineHeight: s(free ? 16 : 11) }}>
+                <AppText maxFontSizeMultiplier={1} numberOfLines={free ? 1 : 4} adjustsFontSizeToFit minimumFontScale={0.75} center color={done ? doneInk : ink} style={{ fontFamily: free ? fonts.monoBold : fonts.bold, fontSize: s(free ? 13 : 9), lineHeight: s(free ? 16 : 11) }}>
                   {title}
                 </AppText>
               )}
-              {done && !free && inLine.has(status.slot) && !compact ? <View style={{ position: 'absolute', right: s(3), top: s(3), width: s(5), height: s(5), borderRadius: s(5), backgroundColor: palette.onPrimary }} /> : null}
+              {done && !free && inLine.has(status.slot) && !compact ? <View style={{ position: 'absolute', right: s(3), top: s(3), width: s(5), height: s(5), borderRadius: s(5), backgroundColor: doneInk }} /> : null}
             </View>
           );
           return onPressSlot && !free ? (
-            <PressableScale key={status.slot} onPress={() => onPressSlot(status.slot)} feedback={false} accessibilityLabel={`${title || t('card.a11y.slot', { n: status.slot + 1 })}, ${done ? t('card.a11y.full') : t('card.a11y.empty')}`} testID={`slot-${status.slot}`}>
+            <PressableScale key={status.slot} onPress={() => onPressSlot(status.slot)} onLongPress={onLongPressSlot ? () => onLongPressSlot(status.slot) : undefined} feedback={false} accessibilityLabel={`${title || t('card.a11y.slot', { n: status.slot + 1 })}, ${done ? t('card.a11y.full') : t('card.a11y.empty')}`} testID={`slot-${status.slot}`}>
               {box}
             </PressableScale>
           ) : (
@@ -186,10 +194,11 @@ export const PunchCard = memo(function PunchCard({ bundle, me, period = NO_PERIO
       </View>
     );
   } else {
-    const slots = compact ? progress.slots.slice(0, 12) : progress.slots;
-    const columns = compact ? Math.min(slots.length, 12) : columnsFor(slots.length);
+    const slots = compact ? progress.slots.slice(0, 15) : progress.slots;
+    const columns = compact ? Math.min(slots.length, 15) : columnsFor(slots.length);
     const gap = s(compact ? 4 : 8);
-    const size = Math.min(s(compact ? 22 : 56), (inner - gap * (columns - 1)) / columns);
+    // Yarım piksel pay: kayan nokta yuvarlaması son damgayı alt satıra düşürmesin.
+    const size = Math.min(s(compact ? 22 : 56), (inner - gap * (columns - 1) - 0.5) / columns);
     body = <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap, justifyContent: compact ? 'flex-start' : 'center' }}>{slots.map((status) => cell(status, size))}</View>;
   }
 

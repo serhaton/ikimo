@@ -357,8 +357,8 @@ PRIVACY = {
 SUPPORT = {
     'tr': ('Destek', 'Ikimo ile ilgili sık sorulan sorular ve iletişim.', [
         ('Hesap açmam gerekiyor mu?', 'Hayır. Tek kişilik kartlar, widget\'lar, paketler ve satın alma hesapsız çalışır. Giriş yalnızca bir kartı biriyle paylaşırken, bir karta katılırken ya da kartlarını yedeklemek istediğinde gerekir.'),
-        ('Birini karta nasıl davet ederim?', 'Kartta "Kartı gönder"e dokun. Bir bağlantı ve 6 karakterli bir kod oluşur; ikisi de 7 gün geçerlidir. Karşı taraf bağlantıyı açar ya da uygulamada "Kodu gir" alanına kodu yazar.'),
-        ('Davet bağlantısı uygulamayı açmadı.', 'Uygulamayı aç, "Kodu gir"e dokun ve bağlantının sonundaki 6 karakterli kodu yaz. Kodda 0, O, 1 ve I bulunmaz.'),
+        ('Birini karta nasıl davet ederim?', 'Ortak kartı hazırlayınca "Bağlantıyı gönder"e dokun. Bir bağlantı ve 6 karakterli bir kod oluşur; ikisi de 7 gün geçerlidir. Karşı taraf bağlantıyı açar ya da uygulamada "Davet kodum var"a dokunup kodu yazar.'),
+        ('Davet bağlantısı uygulamayı açmadı.', 'Uygulamayı aç, "Davet kodum var"a dokun ve bağlantının sonundaki 6 karakterli kodu yaz. Kodda 0, O, 1 ve I bulunmaz.'),
         ('Demo eş nedir?', 'Davet ekranındaki "Demo eşle dene" seçeneği, yalnızca senin cihazında çalışan ve açıkça "demo" etiketli sahte bir karşı taraf ekler. Ortak kartın nasıl çalıştığını gerçek biri katılmadan görmeni sağlar.'),
         ('Gizli iş ve kilitli ödül nasıl çalışır?', 'Gizli işin başlığını yalnızca yazan görür; iş yapılınca karşı tarafa açılır. İki kişilik kartta herkes diğerine bir ödül yazar; ödüller kart dolunca ya da seçilen tarihte açılır.'),
         ('Bildirim gelmiyor.', 'Bildirimler yalnızca giriş yapmış kullanıcılara ve ortak kartlar için gönderilir. Telefonun ayarlarından Ikimo için bildirimlerin açık olduğuna, uygulamada Ayarlar › Bildirimler\'e bak. Sessiz saatlerde (23:00–08:00) bildirim sessiz gelir.'),
@@ -372,8 +372,8 @@ SUPPORT = {
     ], 'Sorun bildir', 'Yanıtını bulamadıysan ya da uygunsuz bir içerik bildirmek istiyorsan bize yaz. Cihaz modelini, işletim sistemi sürümünü ve uygulama sürümünü (Ayarlar\'ın en altında) eklersen daha hızlı yardımcı oluruz.'),
     'en': ('Support', 'Frequently asked questions about Ikimo, and how to reach us.', [
         ('Do I need an account?', 'No. Solo cards, widgets, packs and purchases work without one. Sign-in is only needed to share a card, to join a card, or to back up your cards.'),
-        ('How do I invite someone to a card?', 'Tap "Send card" on the card. This creates a link and a 6-character code, both valid for 7 days. The other person opens the link, or types the code under "Enter code" in the app.'),
-        ('The invite link did not open the app.', 'Open the app, tap "Enter code" and type the 6-character code at the end of the link. Codes never contain 0, O, 1 or I.'),
+        ('How do I invite someone to a card?', 'When a shared card is ready, tap "Send the link". This creates a link and a 6-character code, both valid for 7 days. The other person opens the link, or taps "I have an invite code" in the app and types the code.'),
+        ('The invite link did not open the app.', 'Open the app, tap "I have an invite code" and type the 6-character code at the end of the link. Codes never contain 0, O, 1 or I.'),
         ('What is the demo partner?', '"Try with a demo partner" on the invite screen adds a simulated partner that runs only on your device and is clearly labelled "demo". It shows how a shared card works before a real person joins.'),
         ('How do secret tasks and locked rewards work?', 'Only the writer sees the title of a secret task; it is revealed to the other person once the task is done. On a card for two, each person writes a reward for the other; rewards open when the card is full or on the date you chose.'),
         ('I am not getting notifications.', 'Notifications are sent only to signed-in users, for shared cards. Check that notifications are allowed for Ikimo in your phone\'s settings and under Settings › Notifications in the app. During quiet hours (23:00–08:00) notifications arrive silently.'),
@@ -641,13 +641,13 @@ def invite_page():
     <button class="btn" type="submit" id="show">Show</button>
   </form>
   <p><a class="btn primary" id="open" href="ikimo://k" hidden>Open in Ikimo</a></p>
-  <p class="hint" id="hint">Don't have the app yet? Get it, then tap the link again or type the code under "Enter code".</p>
+  <p class="hint" id="hint">Don't have the app yet? Get it, then tap the link again or type the code under "I have an invite code".</p>
   <div class="stores">
     <a class="btn" id="ios" data-store="ios" href="#">Download on the App Store</a>
     <a class="btn" id="android" data-store="android" href="#">Get it on Google Play</a>
   </div>
   <p class="hint" id="soon" hidden></p>
-  <noscript><p class="hint">Open Ikimo and type the code at the end of the link under "Enter code". · Ikimo'yu aç ve bağlantının sonundaki kodu "Kodu gir" alanına yaz.</p></noscript>
+  <noscript><p class="hint">Open Ikimo and type the code at the end of the link under "I have an invite code". · Ikimo'yu aç, "Davet kodum var"a dokun ve bağlantının sonundaki kodu yaz.</p></noscript>
 </main>
 <script>
 (function () {{
@@ -658,14 +658,14 @@ def invite_page():
       title: 'You are invited to a card.', lead: 'Open Ikimo and enter this code to join.',
       noCode: 'Got an invite code?', leadNoCode: 'Type the 6-character code you were sent.',
       label: 'Invite code', show: 'Show', open: 'Open in Ikimo',
-      hint: 'Don\\'t have the app yet? Get it, then tap the link again or type the code under "Enter code".',
+      hint: 'Don\\'t have the app yet? Get it, then tap the link again or type the code under "I have an invite code".',
       ios: 'Download on the App Store', android: 'Get it on Google Play', soon: 'The app is coming to the stores soon.'
     }},
     tr: {{
       title: 'Bir karta davet edildin.', lead: 'Katılmak için Ikimo\\'yu aç ve bu kodu gir.',
       noCode: 'Davet kodun mu var?', leadNoCode: 'Sana gönderilen 6 karakterli kodu yaz.',
       label: 'Davet kodu', show: 'Göster', open: 'Ikimo\\'da aç',
-      hint: 'Uygulama henüz yok mu? Önce indir, sonra bağlantıya yeniden dokun ya da kodu "Kodu gir" alanına yaz.',
+      hint: 'Uygulama henüz yok mu? Önce indir, sonra bağlantıya yeniden dokun ya da uygulamada "Davet kodum var"a dokunup kodu yaz.',
       ios: 'App Store\\'dan indir', android: 'Google Play\\'den al', soon: 'Uygulama çok yakında mağazalarda.'
     }}
   }};

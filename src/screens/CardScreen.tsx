@@ -8,11 +8,12 @@ import { useEffect, useMemo } from 'react';
 import { View } from 'react-native';
 
 import { PunchCard } from '@/components/card/PunchCard';
-import { Avatar, Group, Label, Notice, Row, Tag } from '@/components/common';
+import { Avatar, Group, Label, Notice, Tag } from '@/components/common';
 import { AppText, BigButton, Header, Icon, IconButton, PressableScale, Screen } from '@/components/ui';
 import { nextSlotFor, whoseTurn } from '@/core/balance';
 import { canPunch, cardProgress, memberSlotFilled, slotStatus, visibleTitle } from '@/core/completion';
 import { clockIn, ramadanDay, remaining } from '@/core/iftar';
+import { daysUntil } from '@/core/seasons';
 import type { CardBundle, Item } from '@/core/types';
 import { assigneeFor, localDayKey, pastWeeks, weekStart } from '@/core/weekly';
 import { nextNewYear } from '@/data/packs';
@@ -22,7 +23,7 @@ import { useNow } from '@/services/clock';
 import { useIftar } from '@/services/iftar';
 import { useCards, watchCard } from '@/store/cards';
 import { confirm } from '@/store/prompt';
-import { paletteFor, spacing, useTheme, type Palette } from '@/theme';
+import { paletteFor, radius, spacing, useTheme, type Palette } from '@/theme';
 
 import { formatDay, go, goHome, parentGate, periodOf, tapSlot, useCardWidth, useShownCard } from './actions';
 
@@ -170,6 +171,7 @@ export function CardScreen() {
     return tapSlot(bundle, me, slot);
   };
 
+  const opensIn = card.opensOn && today < card.opensOn && !progress.complete ? daysUntil(today, card.opensOn) : 0;
   const footer =
     card.theme === 'ramadan' ? (
       <IftarLine ink={palette.onCard} />
@@ -177,7 +179,18 @@ export function CardScreen() {
       <AppText variant="bodyBold" color={palette.onCard}>
         {t('card.newyear', { n: daysToNewYear })}
       </AppText>
+    ) : opensIn > 0 ? (
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+        <Icon name="gift" color={palette.onCard} size={18} />
+        <AppText variant="bodyBold" color={palette.onCard} style={{ flex: 1 }}>
+          {t('card.opensIn', { n: opensIn, date: formatDay(card.opensOn ?? today, language) })}
+        </AppText>
+      </View>
     ) : undefined;
+
+  // Hiç damga yokken ne yapılacağı tek satırla söylenir; ilk damgadan sonra kaybolur.
+  const untouched = (card.kind === 'bingo' ? progress.done - 1 : progress.done) === 0 && bundle.punches.every((p) => p.period !== period) && !card.archived;
+  const hint = !untouched ? null : card.kind === 'bingo' ? t('card.hint.bingo') : listed ? (card.rule === 'pair' ? t('card.hint.pair') : t('card.hint.list')) : single ? null : card.rule === 'pair' ? t('card.hint.pairPunch') : card.rule === 'approver' ? t('card.hint.approver') : t('card.hint.punch');
 
   return (
     <Screen scroll palette={palette}>
@@ -193,18 +206,27 @@ export function CardScreen() {
         }
       />
       <View style={{ gap: spacing.md, alignItems: 'center' }}>
-        <PunchCard bundle={bundle} me={me} period={period} width={width} onPressSlot={card.archived ? undefined : (slot) => void onSlot(slot)} footer={footer} testID="card" />
+        <PunchCard bundle={bundle} me={me} period={period} width={width} onPressSlot={card.archived ? undefined : (slot) => void onSlot(slot)} onLongPressSlot={card.archived || card.kind !== 'bingo' ? undefined : (slot) => go(`/card/${card.id}/item/${slot}`)} footer={footer} testID="card" />
 
         <View style={{ alignSelf: 'stretch', gap: spacing.md }}>
           {card.archived ? <Notice text={t('card.archived')} /> : null}
           {card.demo ? <Notice text={t('card.demo.note')} icon="people" /> : null}
           {single && child ? <Notice text={t('card.single.note', { name: child.name })} icon="lock" /> : null}
-          {waiting ? <Row icon="clock" title={t('waiting.title')} detail={t('card.waiting.detail')} onPress={() => go(`/card/${card.id}/waiting`)} testID="waiting-row" /> : null}
+          {waiting ? (
+            <View style={{ gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.primary }}>
+              <AppText variant="heading">{t('card.waiting.title')}</AppText>
+              <AppText variant="body" color={colors.muted}>
+                {t('card.waiting.detail')}
+              </AppText>
+              <BigButton label={t('card.waiting.invite')} icon="share" onPress={() => go(`/card/${card.id}/invite`)} testID="waiting-row" />
+            </View>
+          ) : null}
+          {hint ? <Notice text={hint} icon="info" tone={colors.primary} /> : null}
           {progress.complete && card.kind !== 'weekly' ? <BigButton label={t('reward.open')} icon="gift" onPress={() => go(`/card/${card.id}/reward`)} testID="open-reward" /> : null}
-          {card.opensOn && !progress.complete ? <Notice text={today >= card.opensOn ? t('card.opened') : t('card.opensOn', { date: formatDay(card.opensOn, language) })} icon="gift" /> : null}
+          {card.opensOn && !progress.complete && !untouched ? <Notice text={today >= card.opensOn ? t('card.opened') : t('card.opensOn', { date: formatDay(card.opensOn, language) })} icon="gift" /> : null}
           {turn ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-              <Avatar name={turn.name} color={turn.color} />
+              <Avatar name={turn.name || t('common.you')} color={turn.color} />
               <AppText variant="bodyBold" style={{ flex: 1 }}>
                 {turn.userId === me ? t('card.turn.you') : t('card.turn.other', { name: turn.name })}
               </AppText>

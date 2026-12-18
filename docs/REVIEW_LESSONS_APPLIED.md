@@ -25,7 +25,7 @@ Komutlar depo kökünden çalışır. "Mağaza prebuild'i": `IKIMO_RELEASE=1 npx
 | A-14 İzin zamanı | Açılışta hiçbir izin istenmez. Bildirim: ortak kartta ilk damgadan sonra, önce açıklama. Konum: iftar sayacı açılınca, önce açıklama. İzleme: ilk reklamdan önce, önce açıklama. | `grep -n "notify.explain\|iftar.location.title\|ads.explain" -r src/screens` |
 | A-15 Gizlilik beyanı | Beyan koddaki gerçek veri akışından yazıldı. | `cat docs/store/app-privacy.json` |
 | A-16 Not 4000 karakter | Betik uzunluğu denetler. | `python3 scripts/appstore/metadata.py --check` |
-| A-17, A-18 Not = uygulama | Nottaki İngilizce arayüz yazıları `src/i18n/en.ts` ile birebir. | `grep -n "What brings you here\|Try with a demo partner\|Delete account" src/i18n/en.ts` |
+| A-17, A-18 Not = uygulama | Nottaki İngilizce arayüz yazıları `src/i18n/en.ts` ile birebir. | `grep -n "Who will you fill it with\|Try with a demo partner\|Delete account" src/i18n/en.ts` |
 | A-19 Puanlama isteği | Yalnızca ilk dolan karttan sonra, ödül ekranında; reklam yok, başka pencere açıkken çıkmaz; demo kartta çıkmaz. | `npx jest src/game` |
 | A-20 Ses | Yalnızca kısa efektler; sessiz kipte susar, arka planda ses yok; notta yazıyor. | `grep -n "enableBackgroundPlayback" app.json` |
 | A-21, A-22 | Güncelleme notu şablonu ve dil ayrımı mağaza belgelerinde. | `docs/store/app-store.md` |

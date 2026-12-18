@@ -1,4 +1,6 @@
-import { EMBEDDED_SEASONS, featuredPack, iftarDisabledFor, packMatchesLocale, visiblePacks, type Season } from '../seasons';
+import { coupleTemplateId, templateById, templateForIntent, TEMPLATES } from '@/data/templates';
+
+import { daysUntil, EMBEDDED_SEASONS, featuredPack, iftarDisabledFor, packMatchesLocale, valentineDay, valentineSeason, visiblePacks, type Season } from '../seasons';
 
 const TR = { region: 'TR', language: 'tr' };
 const DE = { region: 'DE', language: 'de' };
@@ -49,5 +51,42 @@ describe('bölgeye ve tarihe göre öne çıkan paket', () => {
     expect(iftarDisabledFor(seasons, 'TR')).toBe(false);
     expect(iftarDisabledFor(seasons, null)).toBe(false);
     expect(iftarDisabledFor([{ ...seasons[0]!, iftarDisabledIn: ['*'] }], 'TR')).toBe(true);
+  });
+});
+
+describe('14 Şubat dönemi', () => {
+  test('1 Kasım – 14 Şubat arası dönemdir (iki uç dahil)', () => {
+    expect(valentineSeason('2026-10-31')).toBe(false);
+    expect(valentineSeason('2026-11-01')).toBe(true);
+    expect(valentineSeason('2026-12-18')).toBe(true);
+    expect(valentineSeason('2027-02-14')).toBe(true);
+    expect(valentineSeason('2027-02-15')).toBe(false);
+    expect(valentineSeason('2027-07-01')).toBe(false);
+  });
+
+  test('sıradaki 14 Şubat ve kalan gün', () => {
+    expect(valentineDay('2026-12-18')).toBe('2027-02-14');
+    expect(valentineDay('2027-02-14')).toBe('2027-02-14');
+    expect(valentineDay('2027-02-15')).toBe('2028-02-14');
+    expect(daysUntil('2026-12-18', '2027-02-14')).toBe(58);
+    expect(daysUntil('2027-02-14', '2027-02-14')).toBe(0);
+    expect(daysUntil('2027-03-01', '2027-02-14')).toBe(0);
+  });
+
+  test('çiftlere dönemde "14 şey", dönem dışında "İkimizin kartı" önerilir', () => {
+    expect(coupleTemplateId('2027-01-20')).toBe('valentine.fourteen');
+    expect(templateForIntent('partner', '2027-01-20')).toBe('valentine.fourteen');
+    expect(templateForIntent('partner', '2027-06-01')).toBe('classic.pair');
+  });
+
+  test('her ilk kart seçeneği var olan bir şablona gider; her şablonun iki dilde açıklaması var', () => {
+    for (const intent of ['partner', 'roommates', 'family', 'goals', 'ramadan', 'newyear'] as const) {
+      expect(templateById(templateForIntent(intent, '2026-12-18'))).toBeDefined();
+      expect(templateById(templateForIntent(intent, '2027-06-01'))).toBeDefined();
+    }
+    for (const template of TEMPLATES) {
+      expect(template.blurb.tr.length).toBeGreaterThan(10);
+      expect(template.blurb.en.length).toBeGreaterThan(10);
+    }
   });
 });

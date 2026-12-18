@@ -1,6 +1,6 @@
 /**
- * Yeni kart: hazır bir kart seçilir, sonra adı, delik sayısı, ödülü ve kiminle doldurulacağı
- * ayarlanır. Tek kişilik kart giriş istemez. Ortak kart önce burada hazırlanır; giriş, kart
+ * Yeni kart: hazır bir kart seçilir (kiminle doldurulacağına göre bölümlenmiş); ad ve ödül
+ * yazılır. Delik sayısı, kural ve renk "Kartı özelleştir" altında kapalı durur. Tek kişilik kart giriş istemez. Ortak kart önce burada hazırlanır; giriş, kart
  * gönderilmeden hemen önce istenir. Ücretsiz sınıra gelince sebep açıkça söylenir.
  */
 import { useLocalSearchParams } from 'expo-router';
@@ -8,13 +8,15 @@ import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 
 import { PunchCard } from '@/components/card/PunchCard';
-import { ColorPicker, Field, Group, Label, Notice, Row, Toggle } from '@/components/common';
-import { AppText, BigButton, Header, IconButton, PressableScale, Screen, Segmented } from '@/components/ui';
+import { Stamp } from '@/components/card/Stamp';
+import { ColorPicker, Field, Group, Label, Notice, Row, Steps, Tag, Toggle } from '@/components/common';
+import { AppText, BigButton, Header, Icon, IconButton, PressableScale, Screen, Segmented } from '@/components/ui';
 import { canUseTheme, FREE_LIMITS } from '@/core/limits';
 import { visiblePacks } from '@/core/seasons';
+import { localDayKey } from '@/core/weekly';
 import { MAX_MEMBERS, MAX_SLOTS, MIN_SLOTS, type CompletionRule, type ItemKind } from '@/core/types';
 import { PACKS } from '@/data/packs';
-import { draftFromTemplate, templateById, TEMPLATES, type Template } from '@/data/templates';
+import { AUDIENCES, coupleTemplateId, draftFromTemplate, templateById, TEMPLATES, type Template } from '@/data/templates';
 import { canOfferRewarded } from '@/game/adPolicy';
 import { deviceRegion, useTranslation, type TranslationKey } from '@/i18n';
 import { useRewardedOfferable } from '@/services/ads';
@@ -28,13 +30,12 @@ import { createCard, profileFor } from '@/store/cards';
 import { setPendingDraft } from '@/store/pending';
 import { confirm } from '@/store/prompt';
 import { useSettings } from '@/store/settings';
-import { CARD_COLORS, paletteFor, radius, spacing, useTheme } from '@/theme';
+import { CARD_COLORS, paletteFor, palettes, radius, s, spacing, useTheme } from '@/theme';
 
 import { adUserNow, checkLimit, go, grantExtraSlot, grantThemeTrial, replace, useCardWidth, watchRewarded } from './actions';
 
 const RULE_LABEL: Record<CompletionRule, TranslationKey> = { solo: 'rule.solo', pair: 'rule.pair', rows: 'rule.rows', approver: 'rule.approver', pool: 'rule.pool' };
 const RULE_HINT: Record<CompletionRule, TranslationKey> = { solo: 'rule.solo.hint', pair: 'rule.pair.hint', rows: 'rule.rows.hint', approver: 'rule.approver.hint', pool: 'rule.pool.hint' };
-const KIND_LABEL = { punch: 'kind.punch', bingo: 'kind.bingo', list: 'kind.list', weekly: 'kind.weekly', coupon: 'kind.coupon' } as const satisfies Record<string, TranslationKey>;
 
 /** Kart türüne göre seçilebilen kurallar. */
 function rulesFor(template: Template): CompletionRule[] {
@@ -70,6 +71,10 @@ export function NewCardScreen() {
   const [draft, setDraft] = useState<CardDraft | null>(() => (template ? draftFromTemplate(template, language, canUseTheme(entitlements, template.pack, null, now)) : null));
   const [childName, setChildName] = useState('');
   const [busy, setBusy] = useState(false);
+  /** Ayrıntılar (delik sayısı, kural, renk) kapalı gelir: ilk kart iki alanla oluşturulabilsin. */
+  const [more, setMore] = useState(false);
+  const [showItems, setShowItems] = useState(false);
+  const today = localDayKey();
 
   const packs = useMemo(() => visiblePacks({ region: deviceRegion(), language }, showAll), [language, showAll]);
   const choices = useMemo(() => TEMPLATES.filter((x) => packs.includes(x.pack)), [packs]);
@@ -83,30 +88,49 @@ export function NewCardScreen() {
   const patch = (change: Partial<CardDraft>) => setDraft((d) => (d ? { ...d, ...change } : d));
 
   if (!template || !draft) {
+    const featured = coupleTemplateId(today);
     return (
       <Screen scroll>
         <Header title={t('new.title')} />
         <AppText variant="body" color={colors.muted} style={{ marginBottom: spacing.md }}>
           {t('new.pick')}
         </AppText>
-        <View style={{ gap: spacing.sm }}>
-          {choices.map((choice) => {
-            const palette = paletteFor(choice.pack, choice.color);
+        <View style={{ gap: spacing.lg }}>
+          {AUDIENCES.map((audience) => {
+            const list = choices.filter((x) => x.audience === audience).sort((x, y) => Number(y.id === featured) - Number(x.id === featured));
+            if (list.length === 0) return null;
             return (
-              <PressableScale key={choice.id} onPress={() => pick(choice)} accessibilityLabel={choice.title[language].replace('{year}', '')} testID={`template-${choice.id}`}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line }}>
-                  <View style={{ width: spacing.xl, height: spacing.xl, borderRadius: spacing.sm, backgroundColor: palette.card }} />
-                  <View style={{ flex: 1 }}>
-                    <AppText variant="bodyBold">{draftFromTemplate(choice, language, false).title}</AppText>
-                    <AppText variant="caption" color={colors.muted}>
-                      {t(KIND_LABEL[choice.kind])} · {t(RULE_LABEL[choice.rule])}
-                      {choice.pack !== 'classic' ? ` · ${t(`pack.${choice.pack}.name`)}` : ''}
-                    </AppText>
-                  </View>
-                </View>
-              </PressableScale>
+              <View key={audience} style={{ gap: spacing.sm }}>
+                <Label>{t(`new.group.${audience}`)}</Label>
+                {list.map((choice) => {
+                  const hero = choice.id === featured;
+                  const palette = hero ? palettes.valentine : paletteFor(choice.pack, choice.color);
+                  const stamp = choice.rule === 'pair' ? 'heart' : PACKS[choice.pack].stamp;
+                  const title = draftFromTemplate(choice, language, false).title;
+                  return (
+                    <PressableScale key={choice.id} onPress={() => pick(choice)} accessibilityLabel={title} accessibilityHint={choice.blurb[language]} testID={`template-${choice.id}`}>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, borderRadius: radius.md, backgroundColor: hero ? palette.card : colors.surface, borderWidth: 1, borderColor: hero ? palette.card : colors.line }}>
+                        <View style={{ width: s(52), height: s(52), borderRadius: radius.sm, backgroundColor: hero ? palette.bg : palette.card, alignItems: 'center', justifyContent: 'center' }}>
+                          <Stamp shape={stamp} size={s(30)} state="full" fill={hero ? palette.card : (palette.stampFills?.[0] ?? palette.bg)} ink={palette.onCard} />
+                        </View>
+                        <View style={{ flex: 1, gap: s(2) }}>
+                          <AppText variant="bodyBold" color={hero ? palette.onCard : colors.ink}>
+                            {title}
+                          </AppText>
+                          <AppText variant="caption" color={hero ? palette.onCard : colors.muted}>
+                            {choice.blurb[language]}
+                          </AppText>
+                          {choice.pack !== 'classic' && !hero ? <Tag text={t(`pack.${choice.pack}.name`)} /> : null}
+                        </View>
+                        <Icon name="chevron" color={hero ? palette.onCard : colors.muted} size={18} />
+                      </View>
+                    </PressableScale>
+                  );
+                })}
+              </View>
             );
           })}
+          <BigButton label={t('home.code')} icon="key" tone="ghost" compact onPress={() => go('/k')} />
         </View>
       </Screen>
     );
@@ -195,42 +219,42 @@ export function NewCardScreen() {
     }
   };
 
+  const needsAccount = shared && !single;
+  const sharedRules = rules.filter((rule) => rule !== 'solo');
+  const filledItems = draft.items.filter((item) => item.title.trim() !== '');
+
   return (
     <Screen scroll>
-      <Header title={t('new.title')} right={params.first ? undefined : <IconButton icon="grid" label={t('new.change')} onPress={() => setTemplate(null)} plain />} />
+      <Header title={params.first ? t('new.first.title') : t('new.title')} right={params.first ? undefined : <IconButton icon="grid" label={t('new.change')} onPress={() => setTemplate(null)} plain />} />
       <View style={{ gap: spacing.lg }}>
-        <View style={{ alignItems: 'center' }}>
+        {needsAccount ? <Steps labels={[t('steps.card'), t('steps.signIn'), t('steps.invite')]} current={0} /> : null}
+        <View style={{ alignItems: 'center', gap: spacing.sm }}>
           <PunchCard bundle={preview} me={preview.card.ownerId} width={width} compact={draft.kind !== 'bingo'} />
+          <AppText variant="caption" color={colors.muted} center>
+            {template.blurb[language]}
+          </AppText>
         </View>
 
         <Group>
           <Field label={t('new.name')} value={draft.title} onChangeText={(title) => patch({ title })} maxLength={60} testID="new-title" />
-          {countable ? (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-              <View style={{ flex: 1 }}>
-                <Label>{t('new.slots')}</Label>
-                <AppText variant="heading">{draft.slots}</AppText>
-              </View>
-              <IconButton icon="minus" label={t('new.fewer')} disabled={draft.slots <= MIN_SLOTS} onPress={() => patch({ slots: Math.max(MIN_SLOTS, draft.slots - 1) })} />
-              <IconButton icon="plus" label={t('new.more')} disabled={draft.slots >= MAX_SLOTS} onPress={() => patch({ slots: Math.min(MAX_SLOTS, draft.slots + 1) })} />
-            </View>
-          ) : null}
-          <Field label={shared && !single ? t('new.myReward') : t('new.reward')} value={draft.reward} onChangeText={(reward) => patch({ reward })} maxLength={120} placeholder={t('new.reward.placeholder')} testID="new-reward" />
-          {shared && !single ? <AppText variant="caption" color={colors.muted}>{t('new.reward.locked')}</AppText> : null}
+          <Field label={needsAccount ? t('new.myReward') : t('new.reward')} value={draft.reward} onChangeText={(reward) => patch({ reward })} maxLength={120} placeholder={t('new.reward.placeholder')} testID="new-reward" />
+          <AppText variant="caption" color={colors.muted}>
+            {needsAccount ? t('new.reward.locked') : t('new.reward.hint')}
+          </AppText>
         </Group>
 
-        {rules.length > 1 ? (
+        {/* Hazır hâli ortak olan kartta (çift, ev işleri) bu soru ayrıntılara iner. */}
+        {rules.length > 1 && (template.rule === 'solo' || more) ? (
           <Group title={t('new.who')}>
-            <Segmented options={[{ value: 'solo', label: t('new.alone') }, { value: 'shared', label: t('new.together') }]} value={shared ? 'shared' : 'solo'} onChange={(v) => setRule(v === 'solo' ? 'solo' : (rules.find((r) => r !== 'solo') ?? 'pair'))} />
-            {shared
-              ? rules
-                  .filter((rule) => rule !== 'solo')
-                  .map((rule) => <Row key={rule} title={t(RULE_LABEL[rule])} detail={t(RULE_HINT[rule])} icon={draft.rule === rule ? 'check' : undefined} onPress={() => setRule(rule)} testID={`rule-${rule}`} />)
-              : null}
+            <Segmented options={[{ value: 'solo', label: t('new.alone') }, { value: 'shared', label: t('new.together') }]} value={shared ? 'shared' : 'solo'} onChange={(v) => setRule(v === 'solo' ? 'solo' : (sharedRules[0] ?? 'pair'))} />
+            <AppText variant="caption" color={colors.muted}>
+              {t(RULE_HINT[draft.rule])}
+            </AppText>
           </Group>
         ) : null}
 
-        {draft.rule === 'approver' ? (
+        {/* Tek telefon seçeneği çocuk kartında baştan görünür; kuponlarda ayrıntılara iner. */}
+        {draft.rule === 'approver' && (template.singleDevice || more) ? (
           <Group title={t('new.approver')}>
             <Toggle label={t('new.single')} value={single} onChange={(singleDevice) => patch({ singleDevice, ownerRole: singleDevice ? 'approver' : draft.ownerRole })} />
             <AppText variant="caption" color={colors.muted}>{t('new.single.hint')}</AppText>
@@ -242,54 +266,82 @@ export function NewCardScreen() {
           </Group>
         ) : null}
 
-        {groupRule ? (
-          <Group title={t('new.members')}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-              <AppText variant="heading" style={{ flex: 1 }}>{draft.maxMembers}</AppText>
-              <IconButton icon="minus" label={t('new.fewer')} disabled={draft.maxMembers <= 2} onPress={() => patch({ maxMembers: draft.maxMembers - 1 })} />
-              <IconButton icon="plus" label={t('new.more')} disabled={draft.maxMembers >= MAX_MEMBERS} onPress={() => patch({ maxMembers: draft.maxMembers + 1 })} />
-            </View>
-            {!entitlements.plus && draft.maxMembers > FREE_LIMITS.maxMembers ? <Notice text={t('limit.groupSize')} icon="crown" /> : null}
-          </Group>
-        ) : null}
-
         {listed ? (
-          <Group title={t('new.items')}>
-            {draft.items.map((item, index) => (
-              <View key={index} style={{ gap: spacing.xs }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-                  <View style={{ flex: 1 }}>
-                    <Field value={item.title} onChangeText={(title) => setItem(index, title)} maxLength={80} placeholder={t('new.item.placeholder', { n: index + 1 })} accessibilityLabel={t('new.item.placeholder', { n: index + 1 })} />
+          <Group>
+            <Row icon="doc" title={t('new.items.count', { n: filledItems.length })} detail={showItems ? undefined : filledItems.slice(0, 3).map((item) => item.title).join(', ')} right={<Icon name={showItems ? 'minus' : 'edit'} color={colors.muted} size={18} />} onPress={() => setShowItems((v) => !v)} testID="toggle-items" />
+            {showItems
+              ? draft.items.map((item, index) => (
+                  <View key={index} style={{ gap: spacing.xs }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+                      <View style={{ flex: 1 }}>
+                        <Field value={item.title} onChangeText={(title) => setItem(index, title)} maxLength={80} placeholder={t('new.item.placeholder', { n: index + 1 })} accessibilityLabel={t('new.item.placeholder', { n: index + 1 })} />
+                      </View>
+                      <IconButton icon="close" label={t('new.item.remove')} plain disabled={draft.items.length <= MIN_SLOTS} onPress={() => patch({ items: draft.items.filter((_, i) => i !== index) })} />
+                    </View>
+                    {draft.rule === 'pair' && more ? (
+                      <Segmented
+                        options={[{ value: 'together', label: t('item.together') }, { value: 'mutual', label: t('item.mutual') }, { value: 'secret', label: t('item.secret') }]}
+                        value={item.kind}
+                        onChange={(kind) => setItemKind(index, kind)}
+                      />
+                    ) : null}
                   </View>
-                  <IconButton icon="close" label={t('new.item.remove')} plain disabled={draft.items.length <= MIN_SLOTS} onPress={() => patch({ items: draft.items.filter((_, i) => i !== index) })} />
-                </View>
-                {draft.rule === 'pair' ? (
-                  <Segmented
-                    options={[{ value: 'together', label: t('item.together') }, { value: 'mutual', label: t('item.mutual') }, { value: 'secret', label: t('item.secret') }]}
-                    value={item.kind}
-                    onChange={(kind) => setItemKind(index, kind)}
-                  />
-                ) : null}
-              </View>
-            ))}
-            {draft.items.length < MAX_SLOTS ? <BigButton label={t('new.item.add')} icon="plus" tone="ghost" compact onPress={() => patch({ items: [...draft.items, { title: '', kind: 'together' }] })} /> : null}
+                ))
+              : null}
+            {showItems && draft.items.length < MAX_SLOTS ? <BigButton label={t('new.item.add')} icon="plus" tone="ghost" compact onPress={() => patch({ items: [...draft.items, { title: '', kind: 'together' }] })} /> : null}
           </Group>
         ) : null}
         {draft.kind === 'bingo' ? <Notice text={t('new.bingo.hint')} /> : null}
 
-        <Group title={t('new.look')}>
-          {draft.theme === 'classic' ? <ColorPicker label={t('new.color')} value={draft.color} onChange={(color) => patch({ color })} colors={CARD_COLORS} /> : <AppText variant="bodyBold">{t(`pack.${draft.theme}.name`)}</AppText>}
-          {wantsTheme && !themedAllowed ? (
-            <View style={{ gap: spacing.sm }}>
-              <AppText variant="caption" color={colors.muted}>{t('new.theme.locked', { pack: t(`pack.${template.pack}.name`) })}</AppText>
-              {trialOffer ? <BigButton label={t('new.theme.trial')} icon="play" tone="secondary" compact onPress={() => void startTrial()} testID="theme-trial" /> : null}
-              <BigButton label={t('new.theme.see')} tone="ghost" compact onPress={() => go(`/packs/${template.pack}`)} />
-            </View>
-          ) : null}
-        </Group>
+        {wantsTheme && !themedAllowed ? (
+          <Group>
+            <Row icon="crown" title={t('new.theme.title', { pack: t(`pack.${template.pack}.name`) })} detail={t('new.theme.locked')} onPress={() => go(`/packs/${template.pack}`)} testID="theme-see" />
+            {trialOffer ? <BigButton label={t('new.theme.trial')} icon="play" tone="secondary" compact onPress={() => void startTrial()} testID="theme-trial" /> : null}
+          </Group>
+        ) : null}
 
-        <BigButton label={shared && !single ? t('new.send') : t('new.create')} icon={shared && !single ? 'share' : 'check'} onPress={() => void create()} busy={busy} testID="create-card" />
-        {shared && !single && !user ? <AppText variant="caption" color={colors.muted} center>{t('new.signInNote')}</AppText> : null}
+        <View style={{ gap: spacing.sm }}>
+          <BigButton label={needsAccount ? t('new.send') : t('new.create')} icon={needsAccount ? 'share' : 'check'} onPress={() => void create()} busy={busy} testID="create-card" />
+          {needsAccount && !user ? <AppText variant="caption" color={colors.muted} center>{t('new.signInNote')}</AppText> : null}
+        </View>
+
+        <View style={{ gap: spacing.md }}>
+          <BigButton label={more ? t('new.less') : t('new.more.settings')} icon={more ? 'minus' : 'settings'} tone="ghost" compact onPress={() => setMore((v) => !v)} testID="more-settings" />
+          {more && countable ? (
+            <Group>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+                <View style={{ flex: 1 }}>
+                  <Label>{t('new.slots')}</Label>
+                  <AppText variant="heading">{draft.slots}</AppText>
+                </View>
+                <IconButton icon="minus" label={t('new.fewer')} disabled={draft.slots <= MIN_SLOTS} onPress={() => patch({ slots: Math.max(MIN_SLOTS, draft.slots - 1) })} />
+                <IconButton icon="plus" label={t('new.more')} disabled={draft.slots >= MAX_SLOTS} onPress={() => patch({ slots: Math.min(MAX_SLOTS, draft.slots + 1) })} />
+              </View>
+            </Group>
+          ) : null}
+          {more && shared && sharedRules.length > 1 ? (
+            <Group title={t('new.how')}>
+              {sharedRules.map((rule) => (
+                <Row key={rule} title={t(RULE_LABEL[rule])} detail={t(RULE_HINT[rule])} right={draft.rule === rule ? <Icon name="check" color={colors.primary} size={20} /> : <View />} onPress={() => setRule(rule)} testID={`rule-${rule}`} />
+              ))}
+            </Group>
+          ) : null}
+          {more && groupRule ? (
+            <Group title={t('new.members')}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+                <AppText variant="heading" style={{ flex: 1 }}>{draft.maxMembers}</AppText>
+                <IconButton icon="minus" label={t('new.fewer')} disabled={draft.maxMembers <= 2} onPress={() => patch({ maxMembers: draft.maxMembers - 1 })} />
+                <IconButton icon="plus" label={t('new.more')} disabled={draft.maxMembers >= MAX_MEMBERS} onPress={() => patch({ maxMembers: draft.maxMembers + 1 })} />
+              </View>
+              {!entitlements.plus && draft.maxMembers > FREE_LIMITS.maxMembers ? <Notice text={t('limit.groupSize')} icon="crown" /> : null}
+            </Group>
+          ) : null}
+          {more && draft.theme === 'classic' ? (
+            <Group title={t('new.look')}>
+              <ColorPicker label={t('new.color')} value={draft.color} onChange={(color) => patch({ color })} colors={CARD_COLORS} />
+            </Group>
+          ) : null}
+        </View>
       </View>
     </Screen>
   );

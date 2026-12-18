@@ -159,3 +159,34 @@ export function Notice({ text, icon = 'info', tone }: { text: string; icon?: Ico
     </View>
   );
 }
+
+/** Kısa adım göstergesi ("1 Kart · 2 Giriş · 3 Davet"): ortak kart gönderilirken nerede olunduğunu söyler. */
+export function Steps({ labels, current }: { labels: readonly string[]; current: number }) {
+  const { colors } = useTheme();
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }} accessible accessibilityLabel={`${current + 1}/${labels.length}: ${labels[current] ?? ''}`}>
+      {labels.map((label, index) => {
+        const done = index < current;
+        const active = index === current;
+        const tone = done || active ? colors.primary : colors.line;
+        return (
+          <View key={label} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
+            <View style={{ width: s(22), height: s(22), borderRadius: s(22), alignItems: 'center', justifyContent: 'center', backgroundColor: done || active ? tone : 'transparent', borderWidth: 1.5, borderColor: tone }}>
+              {done ? (
+                <Icon name="check" color={colors.onPrimary} size={13} weight={3} />
+              ) : (
+                <AppText maxFontSizeMultiplier={1} color={active ? colors.onPrimary : colors.muted} style={{ fontFamily: fonts.monoBold, fontSize: s(11), lineHeight: s(14) }}>
+                  {index + 1}
+                </AppText>
+              )}
+            </View>
+            <AppText variant="caption" color={active ? colors.ink : colors.muted} numberOfLines={1} style={{ flexShrink: 1, fontFamily: active ? fonts.bold : fonts.body }}>
+              {label}
+            </AppText>
+            {index < labels.length - 1 ? <View style={{ flex: 1, minWidth: s(6), height: 1.5, backgroundColor: done ? colors.primary : colors.line }} /> : null}
+          </View>
+        );
+      })}
+    </View>
+  );
+}
