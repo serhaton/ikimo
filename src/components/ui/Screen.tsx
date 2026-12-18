@@ -38,12 +38,19 @@ export function Screen({
   return (
     <ThemeProvider value={theme}>
       <StatusBar style={palette.light ? 'dark' : 'light'} />
-      <KeyboardAvoidingView style={[styles.root, { backgroundColor: palette.bg }]} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      {/*
+        Klavye: kaydırılan ekranlarda iOS kaydırma görünümü kendi alt boşluğunu klavyeye göre ayarlar ve
+        yazılan alanı görünür yere kaydırır (`automaticallyAdjustKeyboardInsets`). Orada ayrıca boşluk
+        eklenmez, yoksa iki kez itilir. Kaydırılmayan ekranlarda içerik klavye kadar yukarı alınır.
+      */}
+      <KeyboardAvoidingView style={[styles.root, { backgroundColor: palette.bg }]} behavior={Platform.OS === 'ios' ? 'padding' : undefined} enabled={!scroll}>
         {scroll ? (
           <ScrollView
             style={styles.root}
             contentContainerStyle={[column, { flex: undefined, paddingTop: top, paddingBottom: bottom + spacing.lg }, style]}
             keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="interactive"
+            automaticallyAdjustKeyboardInsets
             showsVerticalScrollIndicator={false}
           >
             {children}

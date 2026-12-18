@@ -2,8 +2,8 @@
  * Pencere: karartılmış zemin üstünde ortalanmış (ya da alta yaslı) kart.
  * Ekranın `overlay` yuvasına konur; ekranın tamamını kaplar.
  */
-import { useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Keyboard, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, { Easing, FadeIn, FadeOut, Keyframe, useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -14,6 +14,21 @@ const CardIn = new Keyframe({
   0: { opacity: 0, transform: [{ scale: 0.94 }] },
   100: { opacity: 1, transform: [{ scale: 1 }], easing: Easing.out(Easing.cubic) },
 }).duration(200);
+
+/** Klavyenin kapladığı yükseklik (iOS). Android'de pencere kendiliğinden küçülür; orada 0 döner. */
+function useKeyboardHeight(): number {
+  const [height, setHeight] = useState(0);
+  useEffect(() => {
+    if (Platform.OS !== 'ios') return;
+    const show = Keyboard.addListener('keyboardWillShow', (event) => setHeight(event.endCoordinates.height));
+    const hide = Keyboard.addListener('keyboardWillHide', () => setHeight(0));
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
+  return height;
+}
 
 export function Sheet({
   children,
@@ -36,10 +51,12 @@ export function Sheet({
   const [tooTall, setTooTall] = useState(false);
   // "Hareketi azalt" açıkken giriş animasyonu hiç takılmaz (görünüm doğrudan yerinde çizilir).
   const reduced = useReducedMotion();
+  // Pencerede yazı alanı varsa (ad sorma, not) klavye açılınca pencere klavyenin üstünde kalır.
+  const keyboard = useKeyboardHeight();
   // Kartın kullanabileceği yükseklik (üst ve alt boşluklar düşülmüş).
-  const room = height - insets.top - spacing.md - Math.max(insets.bottom, spacing.md) - spacing.sm;
+  const room = height - keyboard - insets.top - spacing.md - Math.max(insets.bottom, spacing.md) - spacing.sm;
   return (
-    <Animated.View entering={reduced ? undefined : FadeIn.duration(160)} exiting={reduced ? undefined : FadeOut.duration(140)} style={[StyleSheet.absoluteFill, styles.root, position === 'bottom' && { justifyContent: 'flex-end' }]} testID={testID}>
+    <Animated.View entering={reduced ? undefined : FadeIn.duration(160)} exiting={reduced ? undefined : FadeOut.duration(140)} style={[StyleSheet.absoluteFill, styles.root, position === 'bottom' && { justifyContent: 'flex-end' }, keyboard > 0 && { paddingBottom: keyboard - insets.bottom }]} testID={testID}>
       <Pressable
         style={[StyleSheet.absoluteFill, { backgroundColor: dim ? colors.scrim : 'rgba(0,0,0,0.12)' }]}
         onPress={onDismiss}
