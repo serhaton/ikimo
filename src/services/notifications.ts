@@ -6,8 +6,8 @@
  *  - Cihaz jetonu yalnızca giriş yapmış kullanıcı için `device_tokens` tablosuna yazılır.
  *    Gönderim sunucudandır (supabase/functions/notify, remind).
  *  - Girişsiz kullanıcıya yalnızca yerel hatırlatma kurulabilir (isteğe bağlı, kart başına).
- *  - Arka plan kipi yoktur: uygulama kapalıyken gelen bildirim widget'ı yenilemez; uygulama
- *    öne gelince ve bildirim öndeyken gelince kartlar ve widget yenilenir.
+ *  - Uygulama öne gelince ve bildirim öndeyken gelince kartlar ve widget yenilenir; arka
+ *    plandayken gelen bildirim için bkz. `background.ts`.
  */
 import * as Application from 'expo-application';
 import { router, type Href } from 'expo-router';
@@ -120,6 +120,34 @@ export const notifications = {
       await unregisterDevice(userId, await deviceId());
     } catch {
       // yok say
+    }
+  },
+
+  /**
+   * Kartın başladığı gün sabah 9'da tek seferlik yerel bildirim (cihazdaki kartlar; hesaptaki
+   * kartlarda bildirimi sunucu gönderir). `day` null ise kaldırır. İzin İSTEMEZ.
+   */
+  async setStartReminder(cardId: string, title: string, day: string | null): Promise<boolean> {
+    const n = lib();
+    const identifier = `start-${cardId}`;
+    try {
+      await n?.cancelScheduledNotificationAsync(identifier);
+    } catch {
+      // yok say
+    }
+    if (day === null || !n) return day === null;
+    const [y, m, d] = day.split('-').map(Number);
+    const date = new Date(y ?? 2000, (m ?? 1) - 1, d ?? 1, 9, 0, 0);
+    if (date.getTime() <= Date.now() || !(await notifications.granted())) return false;
+    try {
+      await n.scheduleNotificationAsync({
+        identifier,
+        content: { title: t('notify.start.title'), body: t('notify.start.body', { card: title }), data: { url: `ikimo://card/${cardId}` } },
+        trigger: { type: n.SchedulableTriggerInputTypes.DATE, date },
+      });
+      return true;
+    } catch {
+      return false;
     }
   },
 

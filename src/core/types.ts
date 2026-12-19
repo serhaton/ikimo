@@ -48,6 +48,8 @@ export interface Card {
   reward: string;
   /** Ödüllerin açılacağı gün (YYYY-AA-GG); yoksa kart dolunca açılır. */
   opensOn: string | null;
+  /** İşaretlemenin başladığı gün (YYYY-AA-GG); yoksa hemen. Eski kartlarda alan hiç yoktur (bkz. start.ts). */
+  startsOn?: string | null;
   ownerId: string;
   /** En çok kaç üye (sahibi belirler; `pair` ve `approver` kartlarda 2). */
   maxMembers: number;

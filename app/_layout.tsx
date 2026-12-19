@@ -5,6 +5,7 @@
  * Açılışta yükleme beklemesi ve giriş ekranı yok: yazı tipleri derlemeye gömülü, ayarlar ve
  * cihazdaki kartlar MMKV'den senkron okunuyor. Reklam SDK'sı ve izin soruları burada BAŞLAMAZ.
  */
+import { getCalendars } from 'expo-localization';
 import { Stack, useSegments, type ErrorBoundaryProps } from 'expo-router';
 import * as SystemUI from 'expo-system-ui';
 import { useEffect } from 'react';
@@ -15,6 +16,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { PromptHost } from '@/components/common/PromptHost';
 import { AppText, BigButton, Icon } from '@/components/ui';
 import { SCREENSHOT_MODE } from '@/config';
+import { setWeekFirstDay } from '@/core/weekly';
 import { useTranslation } from '@/i18n';
 import { ads } from '@/services/ads';
 import { trackScreen } from '@/services/analytics';
@@ -30,6 +32,13 @@ import { motion, palettes, spacing } from '@/theme';
 
 // Ekran görüntüsü kipinde geliştirici uyarı kutuları çekimlere girmesin.
 if (SCREENSHOT_MODE) LogBox.ignoreAllLogs();
+
+// Haftanın ilk günü cihazın bölgesinden gelir (expo-localization: 1 = Pazar … 7 = Cumartesi).
+try {
+  setWeekFirstDay(((getCalendars()[0]?.firstWeekday ?? 2) + 5) % 7);
+} catch {
+  // Okunamadı: hafta Pazartesi başlar.
+}
 
 const BG = palettes.classic.bg;
 

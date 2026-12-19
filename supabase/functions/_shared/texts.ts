@@ -27,6 +27,14 @@ const T: Record<string, Record<Lang, Maker>> = {
     tr: ({ name, card }) => ({ title: 'Gizli bir iş eklendi', body: `${name} "${card}" kartına gizli bir iş ekledi.` }),
     en: ({ name, card }) => ({ title: 'A secret item was added', body: `${name} added a secret item to "${card}".` }),
   },
+  bingo: {
+    tr: ({ name, card }) => ({ title: 'Bingo!', body: `${name} "${card}" kartında bir sırayı tamamladı.` }),
+    en: ({ name, card }) => ({ title: 'Bingo!', body: `${name} completed a line on "${card}".` }),
+  },
+  starts: {
+    tr: ({ card }) => ({ title: 'Bugün başlıyor', body: `"${card}" kartında işaretleme bugün başlıyor.` }),
+    en: ({ card }) => ({ title: 'It starts today', body: `Marking on "${card}" starts today.` }),
+  },
   turn: {
     tr: ({ card }) => ({ title: 'Sıra sende', body: `"${card}" kartında sıra sende.` }),
     en: ({ card }) => ({ title: 'Your turn', body: `It's your turn on "${card}".` }),

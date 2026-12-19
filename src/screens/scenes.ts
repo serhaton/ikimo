@@ -45,7 +45,7 @@ function build(): Record<string, CardBundle> {
   const pair = punched(make('classic.pair', 'scene-pair', { demo: true, guest: PARTNER, reward: tr ? 'Hafta sonu kaçamağı' : 'A weekend away' }, 5), [
     [0, me], [0, PARTNER.id], [1, me], [1, PARTNER.id], [2, me], [3, PARTNER.id],
   ]);
-  const bingo = punched(make('newyear.bingo', 'scene-bingo', {}, 30), [0, 6, 18, 24, 3, 9].filter((slot) => slot !== BINGO_FREE_SLOT).map((slot) => [slot, me] as const));
+  const bingo = punched(make('newyear.bingo', 'scene-bingo', { startsOn: null }, 30), [0, 6, 18, 24, 3, 9].filter((slot) => slot !== BINGO_FREE_SLOT).map((slot) => [slot, me] as const));
   const weekly = punched(make('classic.chores', 'scene-weekly', { demo: true, guest: PARTNER }, 15), [[0, me], [1, PARTNER.id]], week);
   const family = punched(make('classic.family', 'scene-family', { guest: { id: 'scene-child', name: tr ? 'Deniz' : 'Robin', color: '#9CCBF5', role: 'member' } }, 6), [
     [0, 'scene-child'], [0, me], [1, 'scene-child'], [1, me], [2, 'scene-child'], [2, me], [3, 'scene-child'],

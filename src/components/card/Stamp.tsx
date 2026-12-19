@@ -32,6 +32,19 @@ const SHAPES: Record<Exclude<StampShape, 'heart'>, string> = {
 
 export type StampState = 'empty' | 'next' | 'full' | 'pending';
 
+/**
+ * Numaranın şeklin içindeki yeri (boyutun kesri olarak kayma) ve yazı ölçeği. Hilalde orta nokta
+ * iç kenarın üstüne düşer: numara hilalin kucağındaki boşluğa alınır.
+ */
+const LABEL: Record<StampShape, { dx: number; dy: number; scale: number }> = {
+  hole: { dx: 0, dy: 0, scale: 0.34 },
+  heart: { dx: 0, dy: -0.04, scale: 0.32 },
+  egg: { dx: 0, dy: 0.05, scale: 0.32 },
+  star: { dx: 0, dy: 0.03, scale: 0.32 },
+  bolt: { dx: 0, dy: 0, scale: 0.38 },
+  crescent: { dx: 0.17, dy: 0, scale: 0.3 },
+};
+
 export interface StampProps {
   shape: StampShape;
   size: number;
@@ -42,6 +55,10 @@ export interface StampProps {
   ink: string;
   /** Sıradaki delikte yazan numara (1'den başlar). */
   number?: number;
+  /** Numara boş delikte de yazsın (günleri sayan kartlar: Ramazan'ın 30 günü gibi). */
+  numbered?: boolean;
+  /** Kartın rengi: numaranın arkasına serilir ki şeklin çizgisi rakamın üstünden geçmesin. */
+  paper?: string;
   /** Ortak kart: sol ve sağ yarı dolu mu? Verilirse damga iki yarım olarak çizilir. */
   halves?: readonly [boolean, boolean];
   halfColors?: readonly [string, string];
@@ -86,13 +103,15 @@ function Fill({ shape, color, opacity = 1, half }: { shape: StampShape; color: s
   return <Path d={SHAPES[shape]} fill={color} opacity={opacity} clipPath={half ? `url(#${half})` : undefined} />;
 }
 
-export const Stamp = memo(function Stamp({ shape, size, state, fill, ink, number, halves, halfColors, initial, initialColor }: StampProps) {
+export const Stamp = memo(function Stamp({ shape, size, state, fill, ink, number, numbered: always = false, paper, halves, halfColors, initial, initialColor }: StampProps) {
   const reduced = useReducedMotion();
   const paired = !!halves;
   const filled = paired ? halves[0] || halves[1] : state === 'full' || state === 'pending';
   const colors = halfColors ?? [fill, fill];
-  const label = state === 'next' && !filled && number !== undefined ? String(number) : state === 'full' && initial ? initial : null;
-  const numbered = label !== null && state === 'next';
+  const showNumber = !filled && number !== undefined && (state === 'next' || (always && state === 'empty'));
+  const label = showNumber ? String(number) : state === 'full' && initial ? initial : null;
+  const numbered = showNumber;
+  const at = LABEL[shape];
   const art = (
     <Svg width={size} height={size} viewBox="0 0 40 40">
       <Defs>
@@ -132,10 +151,13 @@ export const Stamp = memo(function Stamp({ shape, size, state, fill, ink, number
         art
       )}
       {label ? (
-        <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: shape === 'heart' ? size * 0.08 : 0, alignItems: 'center', justifyContent: 'center' }} pointerEvents="none">
-          <AppText maxFontSizeMultiplier={1} color={state === 'full' ? (initialColor ?? ink) : ink} style={{ fontFamily: fonts.monoBold, fontSize: size * 0.34, lineHeight: size * 0.44 }}>
-            {label}
-          </AppText>
+        <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', transform: numbered ? [{ translateX: size * at.dx }, { translateY: size * at.dy }] : undefined }} pointerEvents="none">
+          {/* Numaranın arkası kart rengindedir: şeklin çizgisi rakamın üstünden geçmez (şimşek, hilal, yıldız). */}
+          <View style={{ backgroundColor: numbered ? paper : undefined, borderRadius: size * 0.12, paddingHorizontal: size * 0.03 }}>
+            <AppText maxFontSizeMultiplier={1} color={state === 'full' ? (initialColor ?? ink) : ink} style={{ fontFamily: fonts.monoBold, fontSize: size * (numbered ? at.scale : 0.34), lineHeight: size * (numbered ? at.scale * 1.2 : 0.44), opacity: state === 'empty' ? 0.75 : 1 }}>
+              {label}
+            </AppText>
+          </View>
         </View>
       ) : null}
     </View>

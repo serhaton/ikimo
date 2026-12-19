@@ -28,7 +28,7 @@ export const EASTER_REGIONS = [
   'NO', 'FI', 'IS', 'PL', 'CZ', 'SK', 'HU', 'RO', 'BG', 'GR', 'CY', 'HR', 'SI', 'RS', 'EE', 'LV', 'LT', 'UA', 'AU', 'NZ', 'ZA', 'PH',
 ] as const;
 
-/** 2027 pencereleri. Ramazan'ın beklenen başlangıcı 8 Şubat 2027; bayram 10–12 Mart 2027. Paskalya 28 Mart 2027. */
+/** 2027 pencereleri (supabase/migrations ile aynı). Ramazan'ın beklenen başlangıcı 8 Şubat 2027; bayram 10–12 Mart 2027. Paskalya 28 Mart 2027. */
 export const EMBEDDED_SEASONS: readonly Season[] = [
   { pack: 'newyear', regions: ['*'], featureFrom: '2026-12-01', featureTo: '2027-01-15', iftarDisabledIn: [] },
   { pack: 'valentine', regions: ['*'], featureFrom: '2027-01-15', featureTo: '2027-02-14', iftarDisabledIn: [] },
@@ -39,6 +39,9 @@ export const EMBEDDED_SEASONS: readonly Season[] = [
 
 /** Ramazan 2027: ilk oruç günü ve gün sayısı (hilale göre bir gün oynayabilir; `seasons` tablosundan güncellenir). */
 export const RAMADAN_2027 = { firstDay: '2027-02-08', days: 30 } as const;
+
+/** Paskalya 2027 (28 Mart): "14 yumurta" kartı 14 gün önce başlar. */
+export const EASTER_2027 = { firstDay: '2027-03-15', days: 14 } as const;
 
 export interface Locale {
   /** Cihazın bölgesi (ör. 'TR'); bilinmiyorsa null. */

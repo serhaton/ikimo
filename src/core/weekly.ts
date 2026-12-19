@@ -1,7 +1,8 @@
 /**
- * Haftalık kart: iş listesi Pazartesi–Pazar; her hafta sıfırlanır, sıra üyeler
- * arasında döner, geçmiş haftalar saklanır. Dönem anahtarı haftanın Pazartesi
- * günüdür (YYYY-AA-GG). Tarihler takvim günü olarak işlenir; saat dilimi yok.
+ * Haftalık kart: her işin yanında haftanın yedi günü (Pazartesi–Pazar) durur; her hafta
+ * sıfırlanır, sıra üyeler arasında döner, geçmiş haftalar saklanır. Damganın dönem anahtarı
+ * işin yapıldığı gündür (YYYY-AA-GG); gelmemiş güne damga vurulmaz. Eski sürümde dönem
+ * haftanın Pazartesi günüydü: o damgalar Pazartesi sayılır. Tarihler takvim günüdür; saat dilimi yok.
  */
 import type { Member, Punch } from './types';
 
@@ -36,9 +37,35 @@ export function weekdayIndex(key: string): number {
   return (new Date(dayKeyToUtc(key)).getUTCDay() + 6) % 7;
 }
 
-/** Verilen günün haftasının Pazartesi günü. Pazar 23:59 önceki haftaya, Pazartesi 00:00 yeni haftaya düşer. */
+let firstDay = 0;
+
+/**
+ * Haftanın ilk günü (0 = Pazartesi … 6 = Pazar). Cihazın bölgesinden gelir (ör. ABD'de Pazar);
+ * açılışta bir kez ayarlanır. Damgalar güne yazıldığı için bu yalnızca haftanın nereden
+ * kesildiğini değiştirir. Sunucudaki "sıra sende" hatırlatması haftayı Pazartesi'den sayar.
+ */
+export function setWeekFirstDay(index: number): void {
+  firstDay = Number.isInteger(index) && index >= 0 && index <= 6 ? index : 0;
+}
+
+/** Verilen günün haftasının ilk günü (varsayılan Pazartesi: Pazar 23:59 önceki haftaya, Pazartesi 00:00 yeni haftaya düşer). */
 export function weekStart(key: string): string {
-  return addDays(key, -weekdayIndex(key));
+  return addDays(key, -((weekdayIndex(key) - firstDay + 7) % 7));
+}
+
+/** Haftanın yedi günü (ilk günden başlayarak). */
+export function weekDays(week: string): string[] {
+  return Array.from({ length: 7 }, (_, i) => addDays(week, i));
+}
+
+/** Bu dönem (gün) verilen günün haftasına mı düşüyor? */
+export function inWeekOf(period: string, day: string): boolean {
+  return period !== '' && weekStart(period) === weekStart(day);
+}
+
+/** Haftalık kartta bu güne damga vurulabilir mi? Gelmemiş gün kapalıdır; geçmiş gün sonradan işaretlenebilir. */
+export function dayOpen(day: string, today: string): boolean {
+  return day <= today;
 }
 
 /** İki hafta başlangıcı arasındaki hafta farkı. */
@@ -61,6 +88,6 @@ export function assigneeFor(members: readonly Member[], itemPosition: number, we
 
 /** Damgası olan geçmiş haftalar, yeniden eskiye (bu hafta hariç). */
 export function pastWeeks(punches: readonly Punch[], currentWeek: string): string[] {
-  const weeks = new Set(punches.map((p) => p.period).filter((p) => p !== '' && p < currentWeek));
+  const weeks = new Set(punches.filter((p) => p.period !== '').map((p) => weekStart(p.period)).filter((w) => w < currentWeek));
   return [...weeks].sort().reverse();
 }

@@ -39,6 +39,8 @@ export interface SettingsState {
   pinnedCardId: string | null;
   /** Kart başına yerel hatırlatma saati (girişsiz kullanım); 0–23. */
   localReminders: Record<string, number>;
+  /** "Başlayınca haber ver" kurulan kartlar: kart kimliği → başlangıç günü. */
+  startReminders: Record<string, string>;
   iftar: IftarSettings;
   place: Place | null;
   /** Reklamla açılan ek kart yuvasının bitişi (ms). */
@@ -79,6 +81,7 @@ export const useSettings = create<SettingsState>()(
       notifyAsked: false,
       pinnedCardId: null,
       localReminders: {},
+      startReminders: {},
       iftar: DEFAULT_IFTAR_SETTINGS,
       place: null,
       adSlotUntil: 0,

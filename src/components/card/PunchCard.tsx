@@ -9,8 +9,9 @@ import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { initialOf, Label, Tag } from '@/components/common';
 import { AppText, Icon, PressableScale } from '@/components/ui';
 import { bingoLines } from '@/core/bingo';
-import { cardProgress, memberSlotFilled, visibleTitle, type SlotStatus } from '@/core/completion';
+import { cardProgress, memberSlotFilled, slotStatus, visibleTitle, type SlotStatus } from '@/core/completion';
 import { BINGO_FREE_SLOT, NO_PERIOD, type CardBundle, type Member } from '@/core/types';
+import { addDays, dayKeyToUtc, dayOpen, localDayKey, weekDays, weekdayIndex, weekStart } from '@/core/weekly';
 import { useTranslation } from '@/i18n';
 import { fonts, paletteFor, radius, s, spacing, type Palette } from '@/theme';
 
@@ -23,9 +24,15 @@ export interface PunchCardProps {
   width: number;
   /** Küçük görünüm (liste, önizleme): ödül satırı ve iş başlıkları yok. */
   compact?: boolean;
-  onPressSlot?: (slot: number) => void;
+  /** Haftalık kartta ikinci değer dokunulan gündür (YYYY-AA-GG). */
+  onPressSlot?: (slot: number, day?: string) => void;
   /** Basılı tutma (bingo karesinin yazısını düzenleme). */
   onLongPressSlot?: (slot: number) => void;
+  /**
+   * Günleri sayan kart (Ramazan'ın 30 günü, Paskalya geri sayımı): ilk deliğin günü (YYYY-AA-GG).
+   * Verilirse her delikte gün numarası ve altında tarihi yazar; bugünün deliği vurgulanır.
+   */
+  dayStart?: string;
   /** Kartın altına eklenen içerik (ör. iftar sayacı). */
   footer?: ReactNode;
   style?: StyleProp<ViewStyle>;
@@ -56,8 +63,13 @@ function columnsFor(total: number): number {
   return total <= 24 ? 6 : total === 25 ? 5 : 6;
 }
 
-export const PunchCard = memo(function PunchCard({ bundle, me, period = NO_PERIOD, width, compact = false, onPressSlot, onLongPressSlot, footer, style, testID }: PunchCardProps) {
-  const { t } = useTranslation();
+/** Kısa tarih: "8 Şub" / "8 Feb". */
+function shortDay(day: string, language: string): string {
+  return new Date(dayKeyToUtc(day)).toLocaleDateString(language === 'tr' ? 'tr-TR' : 'en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+}
+
+export const PunchCard = memo(function PunchCard({ bundle, me, period = NO_PERIOD, width, compact = false, onPressSlot, onLongPressSlot, dayStart, footer, style, testID }: PunchCardProps) {
+  const { t, language } = useTranslation();
   const { card, members } = bundle;
   const palette = paletteFor(card.theme, card.color);
   const progress = cardProgress(bundle, period);
@@ -68,8 +80,14 @@ export const PunchCard = memo(function PunchCard({ bundle, me, period = NO_PERIO
   const shown = card.kind === 'bingo' ? progress.done - 1 : progress.done;
   const total = card.kind === 'bingo' ? progress.total - 1 : progress.total;
 
+  // Günleri sayan kartta vurgulanan delik bugünün deliğidir (boşsa); değilse sıradaki boş delik.
+  const daily = !!dayStart && card.kind === 'punch';
+  const todayKey = daily ? localDayKey() : '';
+  const todaySlot = daily ? progress.slots.find((x) => addDays(dayStart!, x.slot) === todayKey && x.state !== 'full')?.slot : undefined;
+  const nextSlot = todaySlot ?? progress.next;
+
   const stampFor = (status: SlotStatus, size: number) => {
-    const isNext = status.slot === progress.next;
+    const isNext = status.slot === nextSlot;
     const state: StampState = status.state === 'full' ? 'full' : status.state === 'pending' ? 'pending' : isNext ? 'next' : 'empty';
     const filler = card.rule === 'pool' && status.filledBy ? members.find((m) => m.userId === status.filledBy) : undefined;
     return (
@@ -80,6 +98,8 @@ export const PunchCard = memo(function PunchCard({ bundle, me, period = NO_PERIO
         fill={fillFor(palette, status.slot)}
         ink={ink}
         number={status.slot + 1}
+        numbered={daily}
+        paper={palette.card}
         halves={card.rule === 'pair' ? status.halves : undefined}
         halfColors={halfColors}
         initial={filler ? initialOf(filler.name) : undefined}
@@ -95,8 +115,15 @@ export const PunchCard = memo(function PunchCard({ bundle, me, period = NO_PERIO
     return `${name}, ${state}`;
   };
 
+  // Günleri sayan kart başladıysa gelmemiş günlerin deliği soluktur (kapalı).
+  const closed = (slot: number) => daily && todayKey >= dayStart! && addDays(dayStart!, slot) > todayKey;
+
   const cell = (status: SlotStatus, size: number) =>
-    onPressSlot ? (
+    closed(status.slot) ? (
+      <PressableScale key={status.slot} onPress={onPressSlot ? () => onPressSlot(status.slot) : undefined} feedback={false} accessibilityLabel={`${t('card.a11y.slot', { n: status.slot + 1 })}, ${t('card.a11y.closed')}`} style={{ opacity: 0.4 }} testID={`slot-${status.slot}`}>
+        {stampFor(status, size)}
+      </PressableScale>
+    ) : onPressSlot ? (
       <PressableScale key={status.slot} onPress={() => onPressSlot(status.slot)} feedback={false} accessibilityLabel={slotLabel(status)} testID={`slot-${status.slot}`}>
         {stampFor(status, size)}
       </PressableScale>
@@ -158,6 +185,69 @@ export const PunchCard = memo(function PunchCard({ bundle, me, period = NO_PERIO
         })}
       </View>
     );
+  } else if (card.kind === 'weekly' && !compact) {
+    // Haftalık kart: her işin altında haftanın yedi günü. Bugün vurgulu, gelmemiş günler soluk ve kapalı.
+    const today = localDayKey();
+    const days = weekDays(weekStart(period || today));
+    const names = t('week.days').split(',');
+    const gap = s(6);
+    const size = Math.min(s(46), (inner - gap * 6 - 0.5) / 7);
+    body = (
+      <View style={{ gap: s(12) }}>
+        <AppText maxFontSizeMultiplier={1.2} color={ink} style={{ fontFamily: fonts.monoBold, fontSize: s(12), letterSpacing: 0.5 }}>
+          {shortDay(days[0]!, language)} – {shortDay(days[6]!, language)}
+        </AppText>
+        <View style={{ flexDirection: 'row', gap }}>
+          {days.map((day) => {
+            const isToday = day === today;
+            return (
+              <View key={day} style={{ width: size, alignItems: 'center', paddingVertical: s(3), borderRadius: s(8), backgroundColor: isToday ? ink : 'transparent', opacity: dayOpen(day, today) ? 1 : 0.4 }}>
+                <AppText maxFontSizeMultiplier={1} center color={isToday ? palette.card : ink} style={{ fontFamily: fonts.mono, fontSize: s(11), lineHeight: s(14) }}>
+                  {names[weekdayIndex(day)] ?? ''}
+                </AppText>
+                <AppText maxFontSizeMultiplier={1} center color={isToday ? palette.card : ink} style={{ fontFamily: fonts.monoBold, fontSize: s(14), lineHeight: s(17) }}>
+                  {Number(day.slice(8))}
+                </AppText>
+              </View>
+            );
+          })}
+        </View>
+        {bundle.items.map((item) => {
+          const title = visibleTitle(bundle, item.position, me) ?? t('item.hidden');
+          return (
+            <View key={item.id} style={{ gap: s(4) }}>
+              <AppText variant="bodyBold" color={ink} numberOfLines={1}>
+                {title || t('card.a11y.slot', { n: item.position + 1 })}
+              </AppText>
+              <View style={{ flexDirection: 'row', gap }}>
+                {days.map((day, i) => {
+                  const dayName = names[weekdayIndex(day)] ?? '';
+                  const status = slotStatus(bundle, item.position, day);
+                  const open = dayOpen(day, today);
+                  const state: StampState = status.state === 'full' ? 'full' : status.state === 'pending' ? 'pending' : day === today ? 'next' : 'empty';
+                  const filler = card.rule === 'pool' && status.filledBy ? members.find((m) => m.userId === status.filledBy) : undefined;
+                  const stamp = (
+                    <View style={{ opacity: open ? 1 : 0.35 }}>
+                      <Stamp shape={card.stamp} size={size} state={state} fill={fillFor(palette, item.position)} ink={ink} number={Number(day.slice(8))} paper={palette.card} halves={card.rule === 'pair' ? status.halves : undefined} halfColors={halfColors} initial={filler ? initialOf(filler.name) : undefined} initialColor={palette.card} />
+                    </View>
+                  );
+                  const label = `${title}, ${dayName} ${Number(day.slice(8))}, ${status.state === 'full' ? t('card.a11y.full') : !open ? t('card.a11y.closed') : t('card.a11y.empty')}`;
+                  return onPressSlot ? (
+                    <PressableScale key={day} onPress={() => onPressSlot(item.position, day)} feedback={false} accessibilityLabel={label} testID={`slot-${item.position}-${i}`}>
+                      {stamp}
+                    </PressableScale>
+                  ) : (
+                    <View key={day} accessible accessibilityLabel={label}>
+                      {stamp}
+                    </View>
+                  );
+                })}
+              </View>
+            </View>
+          );
+        })}
+      </View>
+    );
   } else if (card.rule === 'rows') {
     // Aynı kart, her üyenin kendi satırı.
     const sorted = [...members].sort((a, b) => a.seat - b.seat);
@@ -179,7 +269,7 @@ export const PunchCard = memo(function PunchCard({ bundle, me, period = NO_PERIO
                 const mine = memberSlotFilled(bundle, member.userId, status.slot, period);
                 const canTap = onPressSlot && member.userId === me;
                 const firstEmpty = progress.slots.find((x) => !memberSlotFilled(bundle, member.userId, x.slot, period))?.slot;
-                const stamp = <Stamp shape={card.stamp} size={size} state={mine ? 'full' : status.slot === firstEmpty && member.userId === me ? 'next' : 'empty'} fill={fillFor(palette, status.slot)} ink={ink} number={status.slot + 1} />;
+                const stamp = <Stamp shape={card.stamp} size={size} state={mine ? 'full' : status.slot === firstEmpty && member.userId === me ? 'next' : 'empty'} fill={fillFor(palette, status.slot)} ink={ink} number={status.slot + 1} numbered={daily} paper={palette.card} />;
                 return canTap ? (
                   <PressableScale key={status.slot} onPress={() => onPressSlot(status.slot)} feedback={false} accessibilityLabel={`${member.name}, ${t('card.a11y.slot', { n: status.slot + 1 })}, ${mine ? t('card.a11y.full') : t('card.a11y.empty')}`} testID={`slot-${status.slot}`}>
                     {stamp}
@@ -199,7 +289,23 @@ export const PunchCard = memo(function PunchCard({ bundle, me, period = NO_PERIO
     const gap = s(compact ? 4 : 8);
     // Yarım piksel pay: kayan nokta yuvarlaması son damgayı alt satıra düşürmesin.
     const size = Math.min(s(compact ? 22 : 56), (inner - gap * (columns - 1) - 0.5) / columns);
-    body = <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap, justifyContent: compact ? 'flex-start' : 'center' }}>{slots.map((status) => cell(status, size))}</View>;
+    body = (
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap, rowGap: daily && !compact ? s(10) : gap, justifyContent: compact ? 'flex-start' : 'center' }}>
+        {slots.map((status) =>
+          daily && !compact ? (
+            // Günleri sayan kart: her deliğin altında o günün tarihi.
+            <View key={status.slot} style={{ width: size, alignItems: 'center', gap: s(2) }}>
+              {cell(status, size)}
+              <AppText maxFontSizeMultiplier={1} center numberOfLines={1} color={ink} style={{ fontFamily: addDays(dayStart!, status.slot) === todayKey ? fonts.monoBold : fonts.mono, fontSize: s(9), lineHeight: s(11), opacity: addDays(dayStart!, status.slot) === todayKey ? 1 : 0.7 }}>
+                {shortDay(addDays(dayStart!, status.slot), language)}
+              </AppText>
+            </View>
+          ) : (
+            cell(status, size)
+          ),
+        )}
+      </View>
+    );
   }
 
   const shared = card.rule !== 'solo';

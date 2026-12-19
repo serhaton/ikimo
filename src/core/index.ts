@@ -1,6 +1,7 @@
 export * from './types';
 export * from './completion';
 export * from './bingo';
+export * from './start';
 export * from './weekly';
 export * from './balance';
 export * from './outbox';

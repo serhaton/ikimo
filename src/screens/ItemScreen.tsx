@@ -9,18 +9,20 @@ import { View } from 'react-native';
 import { Avatar, Field, Group, Notice } from '@/components/common';
 import { AppText, BigButton, goBack, Header, Screen, Segmented } from '@/components/ui';
 import { canPunch, memberSlotFilled, visibleTitle } from '@/core/completion';
-import { BINGO_FREE_SLOT, MAX_SLOTS, MIN_SLOTS, type ItemKind } from '@/core/types';
+import { notStarted, startDay } from '@/core/start';
+import { BINGO_FREE_SLOT, MAX_SLOTS, MIN_SLOTS, type CardBundle, type ItemKind } from '@/core/types';
+import { localDayKey } from '@/core/weekly';
 import { useTranslation } from '@/i18n';
-import { removeItem, saveItem, setNote } from '@/store/cards';
+import { removeItem, saveItem, setNote, updateCard } from '@/store/cards';
 import { confirm } from '@/store/prompt';
 import { paletteFor, spacing, useTheme } from '@/theme';
 
-import { periodOf, tapSlot, useShownCard } from './actions';
+import { formatDay, periodOf, tapSlot, useShownCard } from './actions';
 
 export function ItemScreen() {
   const { id, slot: slotParam } = useLocalSearchParams<{ id: string; slot: string }>();
   const slot = Number(slotParam);
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const { bundle, me } = useShownCard(id);
   const item = bundle?.items.find((i) => i.position === slot);
   const shown = bundle ? visibleTitle(bundle, slot, me) : null;
@@ -31,7 +33,10 @@ export function ItemScreen() {
   const [note, setNoteText] = useState(myPunch?.note ?? '');
   const [busy, setBusy] = useState(false);
 
-  if (!bundle || !Number.isInteger(slot) || slot < 0 || (bundle.card.kind === 'bingo' && slot === BINGO_FREE_SLOT)) {
+  // Bingonun ortası iş değildir: bedava karedir, yalnızca üstündeki kısa yazı değişir.
+  if (bundle && bundle.card.kind === 'bingo' && slot === BINGO_FREE_SLOT) return <CenterSquare bundle={bundle} me={me} />;
+
+  if (!bundle || !Number.isInteger(slot) || slot < 0) {
     return (
       <Screen>
         <Header title="" />
@@ -50,7 +55,8 @@ export function ItemScreen() {
   const pair = card.rule === 'pair';
   const listed = card.kind === 'list' || card.kind === 'weekly';
   const dirty = canEdit && (title.trim() !== (shown ?? '') || kind !== (item?.kind ?? 'together'));
-  const can = canPunch(bundle, me, slot, period);
+  const locked = notStarted(card, localDayKey());
+  const can = canPunch(bundle, me, slot, period) && !locked;
   const mine = memberSlotFilled(bundle, me, slot, period);
 
   const save = async () => {
@@ -123,10 +129,50 @@ export function ItemScreen() {
           </Group>
         ) : null}
 
+        {!isNew && locked && !mine ? <Notice text={t('card.locked.short', { date: formatDay(startDay(card) ?? localDayKey(), language) })} icon="calendar" /> : null}
         {!isNew && can ? <BigButton label={t('card.did')} icon="check" onPress={() => void tapSlot(bundle, me, slot)} testID="item-did" /> : null}
         {!isNew && mine ? <BigButton label={t('card.undo.confirm')} icon="undo" tone="ghost" compact onPress={() => void tapSlot(bundle, me, slot)} /> : null}
         {!isNew && listed && canEdit && bundle.items.length > MIN_SLOTS ? <BigButton label={t('item.delete.confirm')} icon="trash" tone="danger" compact onPress={() => void remove()} /> : null}
         {isNew && bundle.items.length >= MAX_SLOTS ? <Notice text={t('item.max', { n: MAX_SLOTS })} /> : null}
+      </View>
+    </Screen>
+  );
+}
+
+/** Bingonun orta karesi: herkes için dolu sayılır; sahibi üstündeki yazıyı (yıl ya da kısa bir söz) değiştirebilir. */
+function CenterSquare({ bundle, me }: { bundle: CardBundle; me: string }) {
+  const { t } = useTranslation();
+  const { card } = bundle;
+  const [label, setLabel] = useState(card.centerLabel);
+  const [busy, setBusy] = useState(false);
+  const owner = card.ownerId === me && !card.archived;
+  const dirty = label.trim() !== card.centerLabel;
+
+  const save = async () => {
+    setBusy(true);
+    try {
+      await updateCard(card.id, { centerLabel: label.trim().slice(0, 12) });
+      goBack();
+    } catch {
+      await confirm({ title: t('common.error.title'), body: t('common.offline'), confirm: t('common.ok') });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Screen scroll palette={paletteFor(card.theme, card.color)}>
+      <Header title={t('item.center.title')} />
+      <View style={{ gap: spacing.lg }}>
+        <Notice text={t('item.center.note')} icon="info" />
+        {owner ? (
+          <Group>
+            <Field label={t('item.center.label')} value={label} onChangeText={setLabel} maxLength={12} testID="center-label" />
+            {dirty ? <BigButton label={t('common.save')} onPress={() => void save()} busy={busy} testID="center-save" /> : null}
+          </Group>
+        ) : (
+          <AppText variant="title">{card.centerLabel}</AppText>
+        )}
       </View>
     </Screen>
   );

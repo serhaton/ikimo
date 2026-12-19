@@ -19,6 +19,7 @@ import { PACKS } from '@/data/packs';
 import { AUDIENCES, coupleTemplateId, draftFromTemplate, templateById, TEMPLATES, type Template } from '@/data/templates';
 import { canOfferRewarded } from '@/game/adPolicy';
 import { deviceRegion, useTranslation, type TranslationKey } from '@/i18n';
+import { seasonStarts } from '@/services/account';
 import { useRewardedOfferable } from '@/services/ads';
 import { useNow } from '@/services/clock';
 import { useAuth } from '@/services/auth';
@@ -32,7 +33,7 @@ import { confirm } from '@/store/prompt';
 import { useSettings } from '@/store/settings';
 import { CARD_COLORS, paletteFor, palettes, radius, s, spacing, useTheme } from '@/theme';
 
-import { adUserNow, checkLimit, go, grantExtraSlot, grantThemeTrial, replace, useCardWidth, watchRewarded } from './actions';
+import { adUserNow, checkLimit, formatDay, go, grantExtraSlot, grantThemeTrial, replace, useCardWidth, watchRewarded } from './actions';
 
 const RULE_LABEL: Record<CompletionRule, TranslationKey> = { solo: 'rule.solo', pair: 'rule.pair', rows: 'rule.rows', approver: 'rule.approver', pool: 'rule.pool' };
 const RULE_HINT: Record<CompletionRule, TranslationKey> = { solo: 'rule.solo.hint', pair: 'rule.pair.hint', rows: 'rule.rows.hint', approver: 'rule.approver.hint', pool: 'rule.pool.hint' };
@@ -68,7 +69,7 @@ export function NewCardScreen() {
   const [cardId] = useState(() => newId());
   const [trial, setTrial] = useState(false);
   const themedAllowed = template ? canUseTheme(entitlements, template.pack, null, now) || trial : true;
-  const [draft, setDraft] = useState<CardDraft | null>(() => (template ? draftFromTemplate(template, language, canUseTheme(entitlements, template.pack, null, now)) : null));
+  const [draft, setDraft] = useState<CardDraft | null>(() => (template ? draftFromTemplate(template, language, canUseTheme(entitlements, template.pack, null, now), undefined, seasonStarts()) : null));
   const [childName, setChildName] = useState('');
   const [busy, setBusy] = useState(false);
   /** Ayrıntılar (delik sayısı, kural, renk) kapalı gelir: ilk kart iki alanla oluşturulabilsin. */
@@ -82,7 +83,7 @@ export function NewCardScreen() {
   const pick = (next: Template) => {
     setTemplate(next);
     setTrial(false);
-    setDraft(draftFromTemplate(next, language, canUseTheme(entitlements, next.pack, null, now)));
+    setDraft(draftFromTemplate(next, language, canUseTheme(entitlements, next.pack, null, now), undefined, seasonStarts()));
   };
 
   const patch = (change: Partial<CardDraft>) => setDraft((d) => (d ? { ...d, ...change } : d));
@@ -242,6 +243,7 @@ export function NewCardScreen() {
             {needsAccount ? t('new.reward.locked') : t('new.reward.hint')}
           </AppText>
         </Group>
+        {draft.startsOn && draft.startsOn > localDayKey() ? <Notice text={t('new.starts', { date: formatDay(draft.startsOn, language) })} icon="calendar" /> : null}
 
         {/* Hazır hâli ortak olan kartta (çift, ev işleri) bu soru ayrıntılara iner. */}
         {rules.length > 1 && (template.rule === 'solo' || more) ? (

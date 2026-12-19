@@ -34,6 +34,8 @@ export interface Template {
   itemKinds?: readonly ItemKind[];
   /** Ödüllerin açılış günü (ay-gün); yıl kart oluşturulurken eklenir. */
   opensOn?: string;
+  /** İşaretleme belirli bir günde başlar: yeni yılın ilk günü ya da sezonun (`seasons` tablosu) ilk günü. */
+  starts?: 'newyear' | 'season';
   singleDevice?: boolean;
   ownerRole?: 'owner' | 'approver';
   /** Klasik temadaki kart rengi. */
@@ -107,7 +109,7 @@ export const TEMPLATES: readonly Template[] = [
   { id: 'goals.books', audience: 'self', blurb: T('Yılda 12 kitap: her kitap bir damga.', '12 books a year: one stamp per book.'), pack: 'goals', kind: 'punch', rule: 'solo', slots: 12, maxMembers: 1, color: '#FF5A36', title: T('12 kitap', '12 books'), reward: T('Yeni bir kitaplık rafı', 'A new bookshelf') },
   { id: 'goals.water', audience: 'self', blurb: T('30 gün boyunca her gün bir damga.', 'One stamp a day for 30 days.'), pack: 'goals', kind: 'punch', rule: 'solo', slots: 30, maxMembers: 1, color: '#FF5A36', title: T('30 gün su', '30 days of water'), reward: T('Yeni matara', 'A new water bottle') },
   // Yılbaşı
-  { id: 'newyear.bingo', audience: 'self', blurb: T('Yeni yıl için 25 hazır hedef. Beğenmediğini değiştir, yaptıkça işaretle.', '25 ready-made goals for the new year. Swap any, mark them off as you go.'), pack: 'newyear', kind: 'bingo', rule: 'solo', slots: 25, maxMembers: 1, color: '#9CCBF5', title: T('{year} Bingo', '{year} Bingo'), reward: T('', ''), items: BINGO_GOALS },
+  { id: 'newyear.bingo', audience: 'self', blurb: T('Yeni yıl için 25 hazır hedef. Beğenmediğini değiştir, yaptıkça işaretle.', '25 ready-made goals for the new year. Swap any, mark them off as you go.'), pack: 'newyear', kind: 'bingo', rule: 'solo', slots: 25, maxMembers: 1, color: '#9CCBF5', title: T('{year} Bingo', '{year} Bingo'), reward: T('', ''), items: BINGO_GOALS, starts: 'newyear' },
   // 14 Şubat
   { id: 'valentine.fourteen', audience: 'couple', blurb: T('Sevgilinle 14 küçük şey. Yarım kalpler birleşir, ödüller 14 Şubat’ta açılır.', '14 little things with your partner. Half hearts join, rewards open on Feb 14.'), pack: 'valentine', kind: 'list', rule: 'pair', slots: 14, maxMembers: 2, color: '#F7A8C4', title: T("14 Şubat'a 14 şey", '14 things for Valentine’s'), reward: T('', ''), items: VALENTINE_ITEMS, opensOn: '02-14' },
   {
@@ -115,10 +117,10 @@ export const TEMPLATES: readonly Template[] = [
     pack: 'valentine', kind: 'coupon', rule: 'approver', slots: 10, maxMembers: 2, color: '#F7A8C4', ownerRole: 'approver', title: T('10 aşk kuponu', '10 love coupons'), reward: T('', ''),
   },
   // Ramazan
-  { id: 'ramadan.thirty', audience: 'self', blurb: T('30 gün, 30 hilal. İstersen iftara kalan süreyi de gösterir.', '30 days, 30 crescents. Can also show time left until iftar.'), pack: 'ramadan', kind: 'punch', rule: 'solo', slots: 30, maxMembers: 1, color: '#C8F03C', title: T('Ramazan', 'Ramadan'), reward: T('Bayram sabahı', 'Eid morning') },
-  { id: 'ramadan.family', audience: 'home', blurb: T('Ailece: herkesin kendi satırı, 30 gün.', 'For the family: a row each, 30 days.'), pack: 'ramadan', kind: 'punch', rule: 'rows', slots: 30, maxMembers: 4, color: '#C8F03C', title: T('Ailece Ramazan', 'Ramadan together'), reward: T('', '') },
+  { id: 'ramadan.thirty', audience: 'self', blurb: T('30 gün, 30 hilal. İstersen iftara kalan süreyi de gösterir.', '30 days, 30 crescents. Can also show time left until iftar.'), pack: 'ramadan', kind: 'punch', rule: 'solo', slots: 30, maxMembers: 1, color: '#C8F03C', title: T('Ramazan', 'Ramadan'), reward: T('Bayram sabahı', 'Eid morning'), starts: 'season' },
+  { id: 'ramadan.family', audience: 'home', blurb: T('Ailece: herkesin kendi satırı, 30 gün.', 'For the family: a row each, 30 days.'), pack: 'ramadan', kind: 'punch', rule: 'rows', slots: 30, maxMembers: 4, color: '#C8F03C', title: T('Ailece Ramazan', 'Ramadan together'), reward: T('', ''), starts: 'season' },
   // Paskalya
-  { id: 'easter.countdown', audience: 'self', blurb: T('Paskalya’ya 14 gün, her gün bir yumurta.', '14 days to Easter, one egg a day.'), pack: 'easter', kind: 'punch', rule: 'solo', slots: 14, maxMembers: 1, color: '#F7A8C4', title: T("Paskalya'ya 14 yumurta", '14 eggs to Easter'), reward: T('Yumurta avı', 'Egg hunt') },
+  { id: 'easter.countdown', audience: 'self', blurb: T('Paskalya’ya 14 gün, her gün bir yumurta.', '14 days to Easter, one egg a day.'), pack: 'easter', kind: 'punch', rule: 'solo', slots: 14, maxMembers: 1, color: '#F7A8C4', title: T("Paskalya'ya 14 yumurta", '14 eggs to Easter'), reward: T('Yumurta avı', 'Egg hunt'), starts: 'season' },
   { id: 'easter.helper', audience: 'home', blurb: T('Küçük yardımcın “yaptım” der, sen onaylarsın.', 'Your little helper says “done”, you approve.'), pack: 'easter', kind: 'punch', rule: 'approver', slots: 10, maxMembers: 2, color: '#F7A8C4', ownerRole: 'approver', singleDevice: true, title: T('Küçük yardımcı', 'Little helper'), reward: T('Çikolata yumurta', 'A chocolate egg') },
 ];
 
@@ -163,9 +165,10 @@ function opensOnDate(monthDay: string, now: Date): string {
 
 /**
  * Şablondan kart taslağı. `themed`: kullanıcı paketin görünümünü kullanabiliyor mu? Kullanamıyorsa
- * aynı hazır liste klasik görünümle gelir.
+ * aynı hazır liste klasik görünümle gelir. `seasonStarts`: sezon kartlarının başlangıç günleri
+ * (`seasons` tablosundan); verilmezse sezon kartı hemen başlar.
  */
-export function draftFromTemplate(template: Template, language: Language, themed: boolean, now = new Date()): CardDraft {
+export function draftFromTemplate(template: Template, language: Language, themed: boolean, now = new Date(), seasonStarts: Partial<Record<ThemeId, string>> = {}): CardDraft {
   const theme: ThemeId = themed ? template.pack : 'classic';
   const pair = template.rule === 'pair';
   return {
@@ -178,6 +181,7 @@ export function draftFromTemplate(template: Template, language: Language, themed
     slots: template.slots,
     reward: template.reward[language],
     opensOn: template.opensOn ? opensOnDate(template.opensOn, now) : null,
+    startsOn: template.starts === 'newyear' ? `${bingoYear(now)}-01-01` : template.starts === 'season' ? (seasonStarts[template.pack] ?? null) : null,
     maxMembers: template.maxMembers,
     centerLabel: template.kind === 'bingo' ? bingoYear(now) : '',
     singleDevice: template.singleDevice ?? false,

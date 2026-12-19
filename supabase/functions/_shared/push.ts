@@ -72,12 +72,13 @@ async function fcmToken(): Promise<{ value: string; project: string } | null> {
   return fcmAccess;
 }
 
-/** Jeton artık geçersizse true döner (satır silinir). */
-async function sendApns(t: Token, m: PushMessage): Promise<boolean> {
-  const jwt = await apnsToken();
-  if (!jwt) return false;
-  const host = t.sandbox ? 'api.sandbox.push.apple.com' : 'api.push.apple.com';
-  const res = await fetch(`https://${host}/3/device/${t.token}`, {
+type Outcome = 'sent' | 'dead' | 'failed';
+
+const APNS_HOST = { sandbox: 'api.sandbox.push.apple.com', production: 'api.push.apple.com' } as const;
+
+/** Tek bir APNs ortamına gönderir. `wrong`: jeton bu ortama ait değil (BadDeviceToken). */
+async function apnsPost(sandbox: boolean, t: Token, m: PushMessage, jwt: string): Promise<Outcome | 'wrong'> {
+  const res = await fetch(`https://${sandbox ? APNS_HOST.sandbox : APNS_HOST.production}/3/device/${t.token}`, {
     method: 'POST',
     headers: {
       authorization: `bearer ${jwt}`,
@@ -89,16 +90,39 @@ async function sendApns(t: Token, m: PushMessage): Promise<boolean> {
       aps: {
         alert: { title: m.title, body: m.body },
         ...(m.quiet ? { 'interruption-level': 'passive' } : { sound: 'default' }),
+        // Uygulama arka plandaysa uyanır, kartları çeker ve widget'ı yeniler.
+        'content-available': 1,
       },
       url: m.url,
     }),
   });
-  return res.status === 410 || (res.status === 400 && (await res.text()).includes('BadDeviceToken'));
+  if (res.ok) return 'sent';
+  const reason = await res.text();
+  if (res.status === 410) return 'dead';
+  if (res.status === 400 && reason.includes('BadDeviceToken')) return 'wrong';
+  console.error('apns rejected', res.status, reason);
+  return 'failed';
 }
 
-async function sendFcm(t: Token, m: PushMessage): Promise<boolean> {
+/**
+ * Jetonun hangi APNs ortamına ait olduğu derlemenin imzasına bağlıdır ve uygulama bunu
+ * güvenilir biçimde bilemez (Xcode'dan kurulan Release derlemesi geliştirme ortamındadır).
+ * Kayıtlı ortam reddederse öteki denenir; tutarsa satırdaki işaret düzeltilir. İkisi de
+ * reddederse jeton ölüdür.
+ */
+async function sendApns(db: SupabaseClient, t: Token, m: PushMessage): Promise<Outcome> {
+  const jwt = await apnsToken();
+  if (!jwt) return 'failed';
+  const first = await apnsPost(t.sandbox, t, m, jwt);
+  if (first !== 'wrong') return first;
+  const second = await apnsPost(!t.sandbox, t, m, jwt);
+  if (second === 'sent') await db.from('device_tokens').update({ sandbox: !t.sandbox }).eq('user_id', t.user_id).eq('device_id', t.device_id);
+  return second === 'wrong' ? 'dead' : second;
+}
+
+async function sendFcm(t: Token, m: PushMessage): Promise<Outcome> {
   const access = await fcmToken();
-  if (!access) return false;
+  if (!access) return 'failed';
   const res = await fetch(`https://fcm.googleapis.com/v1/projects/${access.project}/messages:send`, {
     method: 'POST',
     headers: { authorization: `Bearer ${access.value}`, 'Content-Type': 'application/json' },
@@ -111,7 +135,10 @@ async function sendFcm(t: Token, m: PushMessage): Promise<boolean> {
       },
     }),
   });
-  return res.status === 404 || res.status === 410;
+  if (res.ok) return 'sent';
+  if (res.status === 404 || res.status === 410) return 'dead';
+  console.error('fcm rejected', res.status, await res.text());
+  return 'failed';
 }
 
 /** Bir kullanıcının bütün cihazlarına gönderir. Gönderilen cihaz sayısını döner. */
@@ -120,9 +147,9 @@ export async function pushToUser(db: SupabaseClient, userId: string, message: Pu
   let sent = 0;
   for (const t of (data ?? []) as Token[]) {
     try {
-      const dead = t.platform === 'ios' ? await sendApns(t, message) : await sendFcm(t, message);
-      if (dead) await db.from('device_tokens').delete().eq('user_id', t.user_id).eq('device_id', t.device_id);
-      else sent += 1;
+      const outcome = t.platform === 'ios' ? await sendApns(db, t, message) : await sendFcm(t, message);
+      if (outcome === 'dead') await db.from('device_tokens').delete().eq('user_id', t.user_id).eq('device_id', t.device_id);
+      else if (outcome === 'sent') sent += 1;
     } catch (e) {
       console.error('push failed', t.platform, String(e));
     }

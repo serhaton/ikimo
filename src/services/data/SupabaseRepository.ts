@@ -7,6 +7,7 @@
  */
 import { generateInviteCode } from '@/core/invite';
 import type { OutboxOp } from '@/core/outbox';
+import { startDay } from '@/core/start';
 import type { Card, CardBundle, Item, ItemKind, Member, Punch, Reward } from '@/core/types';
 import { supabase } from '@/services/supabase';
 
@@ -34,6 +35,7 @@ function toCard(row: CardRow): Card {
     slots: row.slots,
     reward: row.reward,
     opensOn: row.opens_on,
+    startsOn: row.starts_on,
     ownerId: row.owner_id,
     maxMembers: row.max_members,
     archived: row.archived,
@@ -57,6 +59,7 @@ const toMember = (row: Pick<MemberRow, 'card_id' | 'user_id' | 'seat' | 'role' |
 const toPunch = (row: PunchRow): Punch => ({ cardId: row.card_id, slot: row.slot, userId: row.user_id, period: row.period, note: row.note, at: ms(row.created_at) });
 
 function cardRow(card: Card, ownerRole: 'owner' | 'approver') {
+  const start = startDay(card);
   return {
     id: card.id,
     kind: card.kind,
@@ -69,6 +72,8 @@ function cardRow(card: Card, ownerRole: 'owner' | 'approver') {
     reward: card.reward,
     center_label: card.centerLabel,
     opens_on: card.opensOn,
+    // Başlangıç günü yalnızca varsa yazılır (eski karttan türetilen gün de taşınırken sunucuya geçer).
+    ...(start ? { starts_on: start } : {}),
     owner_id: card.ownerId,
     owner_role: ownerRole,
     max_members: card.maxMembers,
@@ -149,6 +154,7 @@ export class SupabaseRepository implements Repository {
     if (patch.reward !== undefined) row.reward = patch.reward;
     if (patch.archived !== undefined) row.archived = patch.archived;
     if (patch.opensOn !== undefined) row.opens_on = patch.opensOn;
+    if (patch.startsOn !== undefined) row.starts_on = patch.startsOn;
     if (patch.color !== undefined) row.color = patch.color;
     if (patch.theme !== undefined) row.theme = patch.theme;
     if (patch.stamp !== undefined) row.stamp = patch.stamp;

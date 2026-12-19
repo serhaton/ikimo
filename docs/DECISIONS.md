@@ -75,7 +75,7 @@ Yapım sırasında soru sorulmadan verilen kararlar. Her satır: ne karar verild
 | Yazı tipleri Bricolage Grotesque ve DM Mono (derlemeye gömülü) | Açılışta yükleme beklenmesin | `app.json` (`expo-font`), `src/theme/tokens.ts` |
 | Bütün sorular uygulamanın kendi penceresiyle sorulur (tek `PromptHost`) | Sistem pencereleriyle çakışmayı denetleyebilmek (puanlama isteği) | `src/store/prompt.ts` |
 | Widget'lar iki platformda `expo-widgets` ile; düzenler `.ios.tsx` / `.android.tsx` olarak ayrı | iOS SwiftUI, Android Jetpack Compose bileşenleri kullanıyor | `src/widgets/*`, `app.json` |
-| Arka plan kipi yok: uygulama kapalıyken gelen bildirim widget'ı yenilemez; widget kendi zaman çizelgesiyle ve uygulama açılınca güncellenir | Ders A-1: kullanılmayan arka plan kipi ret sebebi | `src/services/widgets.ts` |
+| Arka plan kipi yalnızca uzak bildirim için açık: ortak kartta bir şey değişince gelen bildirim arka plandaki uygulamayı uyandırır, kartlar çekilir ve widget yenilenir. Elle kapatılmış uygulamayı iOS uyandırmaz; o zaman widget uygulama açılınca yenilenir (19 Aralık 2026'da değişti; önce kip hiç yoktu) | Karşı taraf damga vurunca widget eski kalıyordu. Kip gerçekten kullanıldığı için A-1'e aykırı değil | `src/services/background.ts`, `index.ts`, `enableBackgroundRemoteNotifications` (`app.json`) |
 | Widget: zemin kartın rengi; en çok 12 kart ve 30 damga yazılır; gizli işin başlığı yazılmaz; kilit ekranı widget'ı sabitlenen kartı gösterir | Küçük alan; sürpriz bozulmasın | `src/widgets/summary.ts`, `strings.ts` |
 | Widget alt satırı önceliği: kart doldu → onay bekleyen → karşı tarafın son 24 saatteki damgası → "Sıra sende" → kalan delik | Karşı tarafın yeni hareketi daha güncel bilgi | `lineFor` (`src/widgets/summary.ts`) |
 | Android widget'ında damgalar Unicode karakter; dokununca kart açılmaz | Kütüphane Android'de bağlantı açmayı sunmuyor | `src/widgets/IkimoCard.android.tsx` |
@@ -106,6 +106,28 @@ Yapım sırasında soru sorulmadan verilen kararlar. Her satır: ne karar verild
 | Firebase ayar dosyaları `firebase/` altında ve depoya girmez; iOS dinamik çerçevelerle derlenir | Depo herkese açık; Firebase iOS'ta çerçeve ister | `.gitignore`, `app.json` (`expo-build-properties`) |
 | Firebase, Google girişinin durduğu `ikimo-516915` bulut projesine eklenmedi; ayrı proje açıldı | O projede faturalandırma açık: Firebase eklenince kullandıkça öde planına geçiyor ve geri alınamıyor | Firebase konsolu |
 | Widget düzenleri veri gelmese de çizilir (`props` boş olabilir) | Boş veride düzen hata veriyordu | `src/widgets/*` |
+
+## Başlangıç günü ve bingo (19 Aralık 2026)
+
+| Karar | Neden | Değiştirmek için |
+|---|---|---|
+| Kartın bir başlangıç günü olabilir (`cards.starts_on`). O güne kadar kareler yazılır, damga vurulmaz; geri alma serbesttir | Yeni yıl bingosu yıl başlamadan, Ramazan kartı Ramazan'dan önce doldurulmasın | `src/core/start.ts`, `tapSlot` (`src/screens/actions.ts`) |
+| Yeni yıl bingosu 1 Ocak'ta başlar. Ramazan kartları ve "Paskalya'ya 14 yumurta" `seasons.first_day` gününde başlar (Ramazan 8 Şubat 2027, Paskalya geri sayımı 15 Mart 2027); gün kart oluşturulurken karta kopyalanır | Günler sunucuda durur, uygulama güncellemesi gerekmez | `seasons` tablosu, `Template.starts` (`src/data/templates.ts`) |
+| `seasons.first_day` değişirse o güne bağlı hesap kartları da kayar (tetikleyici). Cihazda duran kartlar oluşturuldukları günde kalır | Ramazan hilale göre bir gün oynayabilir | `private.season_moved()` |
+| Alanı olmayan eski yıl bingosu (ortasında yıl yazan, adı o yılı taşıyan) o yılın 1 Ocak'ında başlar; hesaptakiler göçle dolduruldu | Var olan "2027 Bingo" kartları da kapsansın | `startDay()` |
+| Kilit yalnızca uygulamada uygulanır; sunucu damgayı reddetmez | Saat dilimi farkında giden kutusu sonsuza dek takılmasın | `punches_insert` kuralı |
+| Başlangıç günü bildirimi: hesaptaki kartta sunucu, kullanıcının saatiyle 9'da, kart ve üye başına bir kez; cihazdaki kartta yerel bildirim. İzin "Başlayınca haber ver" düğmesiyle istenir | Tek kişilik kartta bildirim izni başka yerde istenmiyor | `due_reminders()`, `notifications.setStartReminder`, `remindOnStart` |
+| Bingoda yeni bir satır, sütun ya da çapraz tamamlanınca kutlama penceresi açılır; ortak kartta karşı tarafa "Bingo!" bildirimi gider | Tamamlanan çizgi yalnızca küçük bir noktayla belli oluyordu | `lineCount` (`src/core/bingo.ts`), `supabase/functions/notify` |
+| Bingonun orta karesi iş ekranında kendi sayfasını açar: bedava olduğu yazar, sahibi üstündeki yazıyı değiştirir | Orta kareye dokununca "Kart bulunamadı" çıkıyordu | `CenterSquare` (`src/screens/ItemScreen.tsx`) |
+| Mağaza görüntüsündeki bingo sahnesi başlangıç günü beklemez | Görüntüde işaretli kareler var | `src/screens/scenes.ts` |
+| Haftalık kartta (ev işleri) her işin altında haftanın yedi günü durur; damga işin yapıldığı günün dönemine yazılır. Gelmemiş güne damga vurulmaz, geçmiş gün sonradan işaretlenebilir | Hangi gün ne yapıldığı görünsün; ileri tarihe damga atılmasın | `weekDays`, `dayOpen` (`src/core/weekly.ts`), `PunchCard` haftalık dalı |
+| Eski haftalık damgalar (dönemi haftanın Pazartesi günü) Pazartesi sayılır; veri taşınmadı. Denge ve "sıra sende" bütün haftayı sayar | Dönem biçimi aynı (tarih), göç gerekmedi | `counted` (`src/core/balance.ts`), `due_reminders()` |
+| Haftalık kartın sayacı ve "Yaptım" listesi bugünü gösterir | Izgara haftayı zaten gösteriyor | `periodOf` (`src/screens/actions.ts`) |
+| Haftalık kartın başlığında haftanın tarih aralığı ve her günün ayın günü yazar; hafta cihazın bölgesindeki ilk günle başlar (ör. ABD'de Pazar). Sunucudaki "sıra sende" haftayı Pazartesi'den sayar | Günlerin hangi tarih olduğu anlaşılmıyordu | `setWeekFirstDay` (`src/core/weekly.ts`), `app/_layout.tsx` |
+| Başlangıç günü olan delikli kart günleri sayar (Ramazan'ın 30 günü, Paskalya'ya 14 gün): her delikte gün numarası, altında tarihi yazar; bugünün deliği vurgulanır. Günü olmayan eski Ramazan temalı kartta sezonun ilk günü kullanılır | Ramazan kartında hangi deliğin hangi gün olduğu belli değildi | `dayStart` (`PunchCard`, `CardScreen`) |
+| Damga numarası şekle göre yerleşir (hilalde kucağındaki boşluğa) ve arkasına kart rengi serilir | Çizgi rakamın üstünden geçip okunmaz yapıyordu (hilal, şimşek, yıldız) | `LABEL` (`src/components/card/Stamp.tsx`) |
+| Günleri sayan kartta (Ramazan, Paskalya geri sayımı) her delik kendi gününde açılır: gelmemiş günün deliğine damga vurulmaz, geçmiş gün sonradan işaretlenebilir. Kural yalnızca uygulamada | Ramazan kartı gün gelmeden doldurulmasın | `dayStartOf`, `slotDay` (`src/core/start.ts`), `tapSlot` |
+| APNs ortamını sunucu bulur: kayıtlı ortam jetonu reddederse (BadDeviceToken) öteki denenir, tutarsa `device_tokens.sandbox` düzeltilir; ikisi de reddederse jeton silinir. Uygulama `sandbox` alanını yalnızca geliştirme derlemesinde yazar | Xcode'dan kurulan Release derlemesi geliştirme ortamındadır ama `__DEV__` yanlıştır: jetonlar üretime gönderilip siliniyordu, hiçbir bildirim gitmiyordu | `sendApns` (`supabase/functions/_shared/push.ts`), `registerDevice` |
 
 ## Site ve mağaza belgeleri
 

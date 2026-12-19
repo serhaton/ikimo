@@ -77,14 +77,14 @@ isOneToOne: false
                   ]
                 },"cards": {
                   Row: {
-                    "archived": boolean,"center_label": string,"color": string,"completion_rule": string,"created_at": string,"id": string,"kind": string,"max_members": number,"opens_on": string | null,"owner_id": string,"owner_role": string,"reward": string,"slots": number,"stamp": string,"theme": string,"title": string
+                    "archived": boolean,"center_label": string,"color": string,"completion_rule": string,"created_at": string,"id": string,"kind": string,"max_members": number,"opens_on": string | null,"owner_id": string,"owner_role": string,"reward": string,"slots": number,"stamp": string,"starts_on": string | null,"theme": string,"title": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "archived"?: boolean,"center_label"?: string,"color"?: string,"completion_rule": string,"created_at"?: string,"id"?: string,"kind": string,"max_members"?: number,"opens_on"?: string | null,"owner_id": string,"owner_role"?: string,"reward"?: string,"slots": number,"stamp"?: string,"theme"?: string,"title": string
+                    "archived"?: boolean,"center_label"?: string,"color"?: string,"completion_rule": string,"created_at"?: string,"id"?: string,"kind": string,"max_members"?: number,"opens_on"?: string | null,"owner_id": string,"owner_role"?: string,"reward"?: string,"slots": number,"stamp"?: string,"starts_on"?: string | null,"theme"?: string,"title": string
                   }
                   Update: {
-                    "archived"?: boolean,"center_label"?: string,"color"?: string,"completion_rule"?: string,"created_at"?: string,"id"?: string,"kind"?: string,"max_members"?: number,"opens_on"?: string | null,"owner_id"?: string,"owner_role"?: string,"reward"?: string,"slots"?: number,"stamp"?: string,"theme"?: string,"title"?: string
+                    "archived"?: boolean,"center_label"?: string,"color"?: string,"completion_rule"?: string,"created_at"?: string,"id"?: string,"kind"?: string,"max_members"?: number,"opens_on"?: string | null,"owner_id"?: string,"owner_role"?: string,"reward"?: string,"slots"?: number,"stamp"?: string,"starts_on"?: string | null,"theme"?: string,"title"?: string
                   }
                   Relationships: [
                     

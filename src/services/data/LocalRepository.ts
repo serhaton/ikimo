@@ -38,6 +38,7 @@ export function bundleFromDraft(draft: CardDraft, me: Profile, now = Date.now())
       slots: draft.slots,
       reward: draft.reward,
       opensOn: draft.opensOn,
+      startsOn: draft.startsOn ?? null,
       ownerId: me.id,
       maxMembers: draft.maxMembers,
       archived: false,

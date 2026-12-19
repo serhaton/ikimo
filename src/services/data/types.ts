@@ -31,6 +31,8 @@ export interface CardDraft {
   slots: number;
   reward: string;
   opensOn: string | null;
+  /** İşaretlemenin başladığı gün; yoksa hemen. */
+  startsOn?: string | null;
   maxMembers: number;
   centerLabel: string;
   singleDevice?: boolean;
@@ -41,7 +43,7 @@ export interface CardDraft {
   guest?: DraftGuest;
 }
 
-export type CardPatch = Partial<Pick<Card, 'title' | 'reward' | 'archived' | 'opensOn' | 'color' | 'theme' | 'stamp' | 'centerLabel' | 'slots'>>;
+export type CardPatch = Partial<Pick<Card, 'title' | 'reward' | 'archived' | 'opensOn' | 'startsOn' | 'color' | 'theme' | 'stamp' | 'centerLabel' | 'slots'>>;
 
 export type InviteStatus = 'ok' | 'expired' | 'full' | 'member' | 'not_found';
 

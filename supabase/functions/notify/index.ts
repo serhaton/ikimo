@@ -8,6 +8,31 @@ interface Hook {
   record: Record<string, unknown>;
 }
 
+const SIZE = 5;
+const FREE = 12;
+const range = Array.from({ length: SIZE }, (_, i) => i);
+/** 12 çizgi: 5 satır, 5 sütun, 2 çapraz (uygulamadaki src/core/bingo.ts ile aynı). */
+const LINES = [
+  ...range.map((r) => range.map((c) => r * SIZE + c)),
+  ...range.map((c) => range.map((r) => r * SIZE + c)),
+  range.map((i) => i * SIZE + i),
+  range.map((i) => i * SIZE + (SIZE - 1 - i)),
+];
+
+/** `actor`ın `slot` karesindeki damgası yeni bir çizgi tamamladı mı? Kare, `need` ayrı üye vurunca doludur. */
+function completesLine(punches: { slot: number; user_id: string }[], slot: number, actor: string, need: number): boolean {
+  const count = (skipActor: boolean) => {
+    const users = new Map<number, Set<string>>();
+    for (const p of punches) {
+      if (skipActor && p.slot === slot && p.user_id === actor) continue;
+      users.set(p.slot, (users.get(p.slot) ?? new Set()).add(p.user_id));
+    }
+    const full = (s: number) => s === FREE || (users.get(s)?.size ?? 0) >= need;
+    return LINES.filter((line) => line.every(full)).length;
+  };
+  return count(false) > count(true);
+}
+
 Deno.serve(async (req) => {
   const db = admin();
   if (!(await fromDatabase(req, db))) return json({ error: 'forbidden' }, 403);
@@ -41,6 +66,12 @@ Deno.serve(async (req) => {
     else if (card.completion_rule === 'approver') kind = actorRole === 'approver' ? 'done' : 'claimed';
     else if (card.completion_rule === 'rows') kind = count >= members.length ? 'done' : 'punched';
     else kind = 'punched';
+    // Bingo kartında bu damga yeni bir satır, sütun ya da çapraz tamamladıysa haber o olur.
+    if (card.kind === 'bingo' && period === '') {
+      const need = card.completion_rule === 'rows' ? members.length : card.completion_rule === 'pair' || card.completion_rule === 'approver' ? 2 : 1;
+      const { data: all } = await db.from('punches').select('slot, user_id').eq('card_id', cardId).eq('period', '');
+      if (completesLine((all ?? []) as { slot: number; user_id: string }[], slot, actor, need)) kind = 'bingo';
+    }
   }
 
   const { data: fresh } = await db.rpc('claim_notification', { p_key: key });

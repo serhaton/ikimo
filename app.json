@@ -135,7 +135,7 @@
           "color": "#F6D55C",
           "defaultChannel": "default",
           "enableRemoteNotifications": true,
-          "enableBackgroundRemoteNotifications": false
+          "enableBackgroundRemoteNotifications": true
         }
       ],
       [

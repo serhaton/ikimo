@@ -6,13 +6,17 @@ import { router, type Href } from 'expo-router';
 import { useMemo } from 'react';
 import { useWindowDimensions } from 'react-native';
 
+import { lineCount } from '@/core/bingo';
 import { canPunch, canUnpunch, cardProgress, slotStatus } from '@/core/completion';
 import { parentGateQuestion } from '@/core/invite';
+import { daysUntil } from '@/core/seasons';
+import { dayStartOf, notStarted, slotDay, startDay } from '@/core/start';
 import { canCreateCard, canUseTheme, type Entitlements, type LimitCheck, type NewCardRequest } from '@/core/limits';
-import { NO_PERIOD, type CardBundle } from '@/core/types';
-import { localDayKey, weekStart } from '@/core/weekly';
+import { NO_PERIOD, type Card, type CardBundle } from '@/core/types';
+import { dayOpen, localDayKey } from '@/core/weekly';
 import { AD_RULES } from '@/game/adPolicy';
-import { t } from '@/i18n';
+import { getLanguage, t } from '@/i18n';
+import { seasonsData } from '@/services/account';
 import { ads, type RewardedResult } from '@/services/ads';
 import { useAuth } from '@/services/auth';
 import { audio } from '@/services/audio';
@@ -42,30 +46,58 @@ export function useCardWidth(): number {
   return Math.min(width - spacing.md * 2, isTablet ? s(520) : s(440));
 }
 
-/** Kartın dönemi: haftalık kartta bu haftanın Pazartesi günü, diğerlerinde ''. */
+/** Kartın dönemi: haftalık kartta bugün (damga yapıldığı güne yazılır), diğerlerinde ''. */
 export function periodOf(bundle: CardBundle): string {
-  return bundle.card.kind === 'weekly' ? weekStart(localDayKey()) : NO_PERIOD;
+  return bundle.card.kind === 'weekly' ? localDayKey() : NO_PERIOD;
 }
 
 /**
  * Bir deliğe dokunuldu. Vurulabiliyorsa damga vurur (ses + titreşim); kullanıcının kendi
  * damgasıysa geri almayı sorar; değilse "olmaz" sesi. Kart dolduysa ödül ekranı açılır.
+ * `day`: haftalık kartta dokunulan gün (verilmezse bugün).
  */
-export async function tapSlot(bundle: CardBundle, me: string, slot: number, actorId?: string): Promise<void> {
+export async function tapSlot(bundle: CardBundle, me: string, slot: number, actorId?: string, day?: string): Promise<void> {
   const cardId = bundle.card.id;
-  const period = periodOf(bundle);
+  const period = bundle.card.kind === 'weekly' && day ? day : periodOf(bundle);
   const actor = actorId ?? me;
   if (canPunch(bundle, actor, slot, period)) {
+    // Haftalık kartta gelmemiş güne damga vurulmaz.
+    if (bundle.card.kind === 'weekly' && !dayOpen(period, localDayKey())) {
+      haptics.nope();
+      await confirm({ icon: 'calendar', title: t('card.day.future.title'), body: t('card.day.future.body', { date: formatDay(period, getLanguage()) }), confirm: t('common.ok') });
+      return;
+    }
+    // Başlangıç günü gelmeden damga vurulmaz (geri alma serbesttir).
+    if (notStarted(bundle.card, localDayKey())) {
+      haptics.nope();
+      await explainNotStarted(bundle.card);
+      return;
+    }
+    // Günleri sayan kartta (Ramazan, Paskalya geri sayımı) her delik kendi gününde açılır.
+    const dayStart = dayStartOf(bundle.card, seasonsData().ramadan.firstDay);
+    if (dayStart && !dayOpen(slotDay(dayStart, slot), localDayKey())) {
+      haptics.nope();
+      await confirm({ icon: 'calendar', title: t('card.day.future.title'), body: t('card.day.future.body', { date: formatDay(slotDay(dayStart, slot), getLanguage()) }), confirm: t('common.ok') });
+      return;
+    }
     punch(cardId, slot, period, actor);
     const after = useCards.getState().bundles[cardId] ?? bundle;
     const status = slotStatus(after, slot, period);
-    const complete = cardProgress(after, period).complete;
+    const progress = cardProgress(after, period);
+    const complete = progress.complete;
+    const lines = bundle.card.kind === 'bingo' ? lineCount(progress.slots) : 0;
+    const bingo = lines > (bundle.card.kind === 'bingo' ? lineCount(cardProgress(bundle, period).slots) : 0);
     haptics.punch();
-    audio.play(complete ? 'win' : status.state === 'full' ? (bundle.card.rule === 'solo' || bundle.card.rule === 'pool' ? 'punch' : 'full') : 'half');
+    audio.play(complete || bingo ? 'win' : status.state === 'full' ? (bundle.card.rule === 'solo' || bundle.card.rule === 'pool' ? 'punch' : 'full') : 'half');
     if (complete) {
       haptics.success();
       if (bundle.card.kind !== 'weekly') setTimeout(() => go(`/card/${cardId}/reward`), 700);
       return;
+    }
+    if (bingo) {
+      // Yeni bir satır, sütun ya da çapraz tamamlandı: kutlama penceresi.
+      haptics.success();
+      await confirm({ icon: 'star', title: t('bingo.title'), body: lines === 1 ? t('bingo.first') : t('bingo.more', { n: lines }), confirm: t('bingo.ok') });
     }
     void maybeExplainNotifications(after);
     return;
@@ -77,6 +109,34 @@ export async function tapSlot(bundle: CardBundle, me: string, slot: number, acto
   }
   audio.play('nope');
   haptics.nope();
+}
+
+/** "Henüz başlamadı" penceresi: hangi gün başladığını ve kaç gün kaldığını söyler. */
+export function explainNotStarted(card: Card): Promise<boolean> {
+  const day = startDay(card) ?? localDayKey();
+  return confirm({ icon: 'calendar', title: t('card.locked.title'), body: t('card.locked.body', { date: formatDay(day, getLanguage()), n: daysUntil(localDayKey(), day) }), confirm: t('common.ok') });
+}
+
+/**
+ * "Başlayınca haber ver": izin yoksa önce açıklama, sonra sistem penceresi. Cihazdaki kartta
+ * o günün sabahına yerel bildirim kurulur; hesaptaki kartta bildirimi sunucu gönderir (jetonun
+ * kayıtlı olması yeter). `quiet`: izin zaten varsa sessizce kurar, yoksa hiçbir şey sormaz.
+ */
+export async function remindOnStart(bundle: CardBundle, quiet = false): Promise<boolean> {
+  const { card } = bundle;
+  const day = startDay(card);
+  if (!day || !notStarted(card, localDayKey())) return false;
+  if (!(await notifications.granted())) {
+    if (quiet) return false;
+    const ok = await confirm({ icon: 'bell', title: t('notify.explain.title'), body: t('card.locked.explain'), confirm: t('notify.explain.confirm'), cancel: t('common.notNow') });
+    if (!ok || !(await notifications.request())) return false;
+  }
+  const account = useCards.getState().home[card.id] === 'account';
+  if (account) await notifications.registerToken();
+  else if (!(await notifications.setStartReminder(card.id, card.title, day))) return false;
+  const { startReminders, set } = useSettings.getState();
+  set({ startReminders: { ...startReminders, [card.id]: day } });
+  return true;
 }
 
 /**

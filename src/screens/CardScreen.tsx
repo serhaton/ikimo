@@ -14,18 +14,20 @@ import { nextSlotFor, whoseTurn } from '@/core/balance';
 import { canPunch, cardProgress, memberSlotFilled, slotStatus, visibleTitle } from '@/core/completion';
 import { clockIn, ramadanDay, remaining } from '@/core/iftar';
 import { daysUntil } from '@/core/seasons';
+import { dayStartOf, notStarted, startDay } from '@/core/start';
 import type { CardBundle, Item } from '@/core/types';
-import { assigneeFor, localDayKey, pastWeeks, weekStart } from '@/core/weekly';
+import { assigneeFor, inWeekOf, localDayKey, pastWeeks, weekDays, weekStart } from '@/core/weekly';
 import { nextNewYear } from '@/data/packs';
 import { useTranslation } from '@/i18n';
 import { seasonsData } from '@/services/account';
 import { useNow } from '@/services/clock';
 import { useIftar } from '@/services/iftar';
 import { useCards, watchCard } from '@/store/cards';
+import { useSettings } from '@/store/settings';
 import { confirm } from '@/store/prompt';
 import { paletteFor, radius, spacing, useTheme, type Palette } from '@/theme';
 
-import { formatDay, go, goHome, parentGate, periodOf, tapSlot, useCardWidth, useShownCard } from './actions';
+import { explainNotStarted, formatDay, go, goHome, parentGate, periodOf, remindOnStart, tapSlot, useCardWidth, useShownCard } from './actions';
 
 /** İftar sayacı: yalnızca güvenilir bir vakit varken görünür. Kaynağı ve doğrulama notu hep yanında. */
 function IftarLine({ ink }: { ink: string }) {
@@ -74,7 +76,7 @@ function ItemRow({ bundle, item, me, period, palette, assignee }: { bundle: Card
   const title = visibleTitle(bundle, item.position, me);
   const status = slotStatus(bundle, item.position, period);
   const mine = memberSlotFilled(bundle, me, item.position, period);
-  const can = canPunch(bundle, me, item.position, period);
+  const can = canPunch(bundle, me, item.position, period) && !notStarted(bundle.card, localDayKey());
   const done = status.state === 'full';
   const detail = [
     assignee ? t('card.thisWeek', { name: assignee }) : null,
@@ -115,7 +117,16 @@ export function CardScreen() {
 
   useEffect(() => watchCard(id), [id]);
 
+  // Başlangıç günü bekleyen kart: bildirim izni zaten varsa "başlayınca haber ver" sessizce kurulur.
+  const reminded = useSettings((x) => (bundle ? x.startReminders[id] === startDay(bundle.card) : true));
+  const startsOn = bundle ? startDay(bundle.card) : null;
+  useEffect(() => {
+    const current = useCards.getState().bundles[id];
+    if (current && !reminded) void remindOnStart(current, true);
+  }, [id, startsOn, reminded]);
+
   const period = bundle ? periodOf(bundle) : '';
+  const cardPeriod = period;
   const progress = useMemo(() => (bundle ? cardProgress(bundle, period) : null), [bundle, period]);
 
   if (!bundle || !progress) {
@@ -143,32 +154,43 @@ export function CardScreen() {
   const today = localDayKey();
   const week = weekStart(today);
   const firstWeek = weekStart(localDayKey(new Date(card.createdAt)));
-  const turn = shared && !single && members.length > 1 && (card.rule === 'pool' || card.rule === 'pair') && !progress.complete ? whoseTurn(bundle, period) : null;
+  const locked = notStarted(card, today) && !card.archived;
+  // Günleri sayan kart: başlangıç günü olan delikli kart; eski Ramazan kartında sezonun ilk günü.
+  const dayStart = dayStartOf(card, seasonsData().ramadan.firstDay) ?? undefined;
+  const turn = !locked && shared && !single && members.length > 1 && (card.rule === 'pool' || card.rule === 'pair') && !progress.complete ? whoseTurn(bundle, period) : null;
   const pending = card.rule === 'approver' ? progress.slots.filter((x) => x.state === 'pending').length : 0;
   const open = bundle.items.filter((item) => slotStatus(bundle, item.position, period).state !== 'full');
   const closed = bundle.items.filter((item) => slotStatus(bundle, item.position, period).state === 'full');
   const history = card.kind === 'weekly' ? pastWeeks(bundle.punches, week) : [];
   const daysToNewYear = Math.ceil((nextNewYear(new Date(now)).getTime() - now) / 86_400_000);
 
-  const onSlot = async (slot: number) => {
+  const onSlot = async (slot: number, day?: string) => {
+    // Haftalık kartta dokunulan günün dönemi; diğerlerinde kartın dönemi.
+    const period = card.kind === 'weekly' && day ? day : cardPeriod;
     // Boş bingo karesi ya da yazılmamış iş: önce yazılır.
     const item = bundle.items.find((i) => i.position === slot);
     if ((card.kind === 'bingo' || listed) && (!item || (item.kind !== 'secret' && !item.title))) {
       go(`/card/${card.id}/item/${slot}`);
       return;
     }
+    // Henüz başlamadı: yazılı karede iş açılır (değiştirilebilsin), delikli kartta gün söylenir.
+    if (locked && slotStatus(bundle, slot, period).by.length === 0) {
+      if (card.kind === 'bingo' || listed) go(`/card/${card.id}/item/${slot}`);
+      else await explainNotStarted(card);
+      return;
+    }
     if (single && child) {
       const state = slotStatus(bundle, slot, period).state;
       // Çocuk "yaptım" der; onay ve geri alma ebeveyn kapısının arkasındadır.
-      if (state === 'empty') return tapSlot(bundle, me, slot, child.userId);
+      if (state === 'empty') return tapSlot(bundle, me, slot, child.userId, day);
       if (!(await parentGate())) return;
       if (state === 'pending') {
-        if (await confirm({ icon: 'check', title: t('card.approve.title'), body: t('card.approve.body', { name: child.name }), confirm: t('card.approve.confirm'), cancel: t('common.cancel') })) await tapSlot(bundle, me, slot, me);
+        if (await confirm({ icon: 'check', title: t('card.approve.title'), body: t('card.approve.body', { name: child.name }), confirm: t('card.approve.confirm'), cancel: t('common.cancel') })) await tapSlot(bundle, me, slot, me, day);
         return;
       }
-      return tapSlot(bundle, me, slot, me);
+      return tapSlot(bundle, me, slot, me, day);
     }
-    return tapSlot(bundle, me, slot);
+    return tapSlot(bundle, me, slot, undefined, day);
   };
 
   const opensIn = card.opensOn && today < card.opensOn && !progress.complete ? daysUntil(today, card.opensOn) : 0;
@@ -189,8 +211,8 @@ export function CardScreen() {
     ) : undefined;
 
   // Hiç damga yokken ne yapılacağı tek satırla söylenir; ilk damgadan sonra kaybolur.
-  const untouched = (card.kind === 'bingo' ? progress.done - 1 : progress.done) === 0 && bundle.punches.every((p) => p.period !== period) && !card.archived;
-  const hint = !untouched ? null : card.kind === 'bingo' ? t('card.hint.bingo') : listed ? (card.rule === 'pair' ? t('card.hint.pair') : t('card.hint.list')) : single ? null : card.rule === 'pair' ? t('card.hint.pairPunch') : card.rule === 'approver' ? t('card.hint.approver') : t('card.hint.punch');
+  const untouched = (card.kind === 'bingo' ? progress.done - 1 : progress.done) === 0 && bundle.punches.every((p) => (card.kind === 'weekly' ? !inWeekOf(p.period, today) : p.period !== period)) && !card.archived;
+  const hint = !untouched || locked ? null : card.kind === 'bingo' ? t('card.hint.bingo') : card.kind === 'weekly' ? t('card.hint.weekly') : listed ? (card.rule === 'pair' ? t('card.hint.pair') : t('card.hint.list')) : single ? null : card.rule === 'pair' ? t('card.hint.pairPunch') : card.rule === 'approver' ? t('card.hint.approver') : t('card.hint.punch');
 
   return (
     <Screen scroll palette={palette}>
@@ -206,7 +228,7 @@ export function CardScreen() {
         }
       />
       <View style={{ gap: spacing.md, alignItems: 'center' }}>
-        <PunchCard bundle={bundle} me={me} period={period} width={width} onPressSlot={card.archived ? undefined : (slot) => void onSlot(slot)} onLongPressSlot={card.archived || card.kind !== 'bingo' ? undefined : (slot) => go(`/card/${card.id}/item/${slot}`)} footer={footer} testID="card" />
+        <PunchCard bundle={bundle} me={me} period={period} width={width} dayStart={dayStart} onPressSlot={card.archived ? undefined : (slot, day) => void onSlot(slot, day)} onLongPressSlot={card.archived || card.kind !== 'bingo' ? undefined : (slot) => go(`/card/${card.id}/item/${slot}`)} footer={footer} testID="card" />
 
         <View style={{ alignSelf: 'stretch', gap: spacing.md }}>
           {card.archived ? <Notice text={t('card.archived')} /> : null}
@@ -219,6 +241,21 @@ export function CardScreen() {
                 {t('card.waiting.detail')}
               </AppText>
               <BigButton label={t('card.waiting.invite')} icon="share" onPress={() => go(`/card/${card.id}/invite`)} testID="waiting-row" />
+            </View>
+          ) : null}
+          {locked && startsOn ? (
+            <View style={{ gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.primary }} testID="card-locked">
+              <AppText variant="heading">{t('card.locked.title')}</AppText>
+              <AppText variant="body" color={colors.muted}>
+                {t('card.locked.body', { date: formatDay(startsOn, language), n: daysUntil(today, startsOn) })} {card.kind === 'bingo' || listed ? t('card.locked.prepare') : ''}
+              </AppText>
+              {reminded ? (
+                <AppText variant="caption" color={colors.muted}>
+                  {t('card.locked.reminded')}
+                </AppText>
+              ) : (
+                <BigButton label={t('card.locked.remind')} icon="bell" tone="secondary" compact onPress={() => void remindOnStart(bundle)} testID="card-remind" />
+              )}
             </View>
           ) : null}
           {hint ? <Notice text={hint} icon="info" tone={colors.primary} /> : null}
@@ -236,7 +273,7 @@ export function CardScreen() {
           {pending > 0 && !single ? <Notice text={myRole === 'approver' ? t('card.pending.approver', { n: pending }) : t('card.pending.doer', { n: pending })} icon="clock" /> : null}
 
           {listed ? (
-            <Group title={card.kind === 'weekly' ? t('card.week', { date: formatDay(week, language) }) : t('card.next')}>
+            <Group title={card.kind === 'weekly' ? t('card.today', { date: formatDay(today, language) }) : t('card.next')}>
               {open.map((item) => (
                 <ItemRow key={item.id} bundle={bundle} item={item} me={me} period={period} palette={colors} assignee={card.kind === 'weekly' && members.length > 1 ? assigneeFor(members, item.position, week, firstWeek)?.name : undefined} />
               ))}
@@ -244,7 +281,7 @@ export function CardScreen() {
             </Group>
           ) : null}
           {listed && closed.length > 0 ? (
-            <Group title={t('card.done')}>
+            <Group title={card.kind === 'weekly' ? t('card.doneToday') : t('card.done')}>
               {closed.map((item) => (
                 <ItemRow key={item.id} bundle={bundle} item={item} me={me} period={period} palette={colors} />
               ))}
@@ -253,13 +290,13 @@ export function CardScreen() {
           {history.length > 0 ? (
             <Group title={t('card.pastWeeks')}>
               {history.slice(0, 8).map((past) => {
-                const done = cardProgress(bundle, past);
+                const stamps = weekDays(past).reduce((n, day) => n + cardProgress(bundle, day).done, 0);
                 return (
                   <View key={past} style={{ flexDirection: 'row', alignItems: 'center', minHeight: 36 }}>
                     <AppText variant="body" style={{ flex: 1 }}>
-                      {formatDay(past, language)}
+                      {t('card.week', { date: formatDay(past, language) })}
                     </AppText>
-                    <Label>{`${done.done}/${done.total}`}</Label>
+                    <Label>{t('card.weekCount', { n: stamps })}</Label>
                   </View>
                 );
               })}

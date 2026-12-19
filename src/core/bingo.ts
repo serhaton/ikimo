@@ -17,6 +17,11 @@ export function bingoLines(marked: ReadonlySet<number>): number[][] {
   return BINGO_LINES.filter((line) => line.every(has)).map((line) => [...line]);
 }
 
+/** Dolu karelerden (kartın ilerlemesinden) tamamlanan çizgi sayısı. */
+export function lineCount(slots: readonly { slot: number; state: string }[]): number {
+  return bingoLines(new Set(slots.filter((s) => s.state === 'full').map((s) => s.slot))).length;
+}
+
 /** Bu kareyi işaretlemek yeni bir bingo yapar mı? (Kutlama yalnızca yeni çizgide çalar.) */
 export function completesNewLine(marked: ReadonlySet<number>, slot: number): boolean {
   if (marked.has(slot) || slot === BINGO_FREE_SLOT) return false;

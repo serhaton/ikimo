@@ -9,7 +9,7 @@ import { View } from 'react-native';
 import { Avatar, ColorPicker, Field, Group, Row, Toggle } from '@/components/common';
 import { AppText, BigButton, goBack, Header, IconButton, Screen } from '@/components/ui';
 import { visibleTitle } from '@/core/completion';
-import { MAX_SLOTS } from '@/core/types';
+import { BINGO_FREE_SLOT, MAX_SLOTS } from '@/core/types';
 import { useTranslation } from '@/i18n';
 import { notifications } from '@/services/notifications';
 import { deleteCard, leaveCard, updateCard, useCards } from '@/store/cards';
@@ -71,7 +71,10 @@ export function EditScreen() {
 
   const remove = async () => {
     if (!(await confirm({ icon: 'trash', title: t('edit.delete.title'), body: members.length > 1 ? t('edit.delete.bodyShared') : t('edit.delete.body'), confirm: t('edit.delete.confirm'), cancel: t('common.cancel'), danger: true }))) return;
-    if (await run(() => deleteCard(id))) goHome();
+    if (await run(() => deleteCard(id))) {
+      void notifications.setStartReminder(id, '', null);
+      goHome();
+    }
   };
 
   const leave = async () => {
@@ -99,9 +102,14 @@ export function EditScreen() {
 
         {listed || card.kind === 'bingo' ? (
           <Group title={t('new.items')}>
-            {bundle.items.map((item) => (
-              <Row key={item.id} title={visibleTitle(bundle, item.position, me) ?? t('item.hidden')} onPress={() => go(`/card/${id}/item/${item.position}`)} />
-            ))}
+            {bundle.items.map((item) => {
+              // Bingonun ortası iş değil, bedava karedir: kendi satırıyla gösterilir.
+              if (card.kind === 'bingo' && item.position === BINGO_FREE_SLOT) {
+                return <Row key={item.id} title={card.centerLabel || t('item.center.title')} detail={t('item.center.detail')} onPress={() => go(`/card/${id}/item/${item.position}`)} testID="edit-center" />;
+              }
+              const shown = visibleTitle(bundle, item.position, me);
+              return <Row key={item.id} title={shown === null ? t('item.hidden') : shown || t('item.empty', { n: item.position + 1 })} onPress={() => go(`/card/${id}/item/${item.position}`)} />;
+            })}
             {listed && !card.archived && bundle.items.length < MAX_SLOTS ? <BigButton label={t('new.item.add')} icon="plus" tone="ghost" compact onPress={() => go(`/card/${id}/item/${bundle.items.length}`)} testID="edit-add-item" /> : null}
           </Group>
         ) : null}

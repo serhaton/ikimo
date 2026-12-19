@@ -43,6 +43,14 @@ Denetim komutları: `docs/.well-known/README.md`. Bu yapılmadan davet bağlant�
 6. Ücretsiz plan sınırlarını Supabase fiyat sayfasından doğrula; `RELEASE_CHECKLIST.md` bölüm 2'deki sayılar (200 canlı bağlantı, 500.000 fonksiyon çağrısı, 500 MB, 50.000 etkin kullanıcı) yapım sırasında **doğrulanamadı**. Ücretsiz planda proje bir hafta kullanılmazsa duraklatılır.
 7. Her gönderimden önce: `supabase projects list` çıktısında bağlı projenin `uegammcxoqngfvvtyhos` olduğunu gör. `pati-uzat` projesine hiçbir komut çalıştırma.
 
+### 3.8 Başlangıç günleri (19 Aralık 2026)
+
+- **Yapıldı (19 Aralık 2026).** `20261219120000_starts_on.sql` göçü uygulandı; `notify` ve `remind` yeniden yayınlandı (JWT doğrulaması kapalı, önceki gibi).
+- **Yapıldı (19 Aralık 2026).** `20261219130000_weekly_days.sql` göçü uygulandı: haftalık kartta "sıra sende" hatırlatması bütün haftanın damgalarını sayar.
+- Ramazan'ın ilk günü kesinleşince: `update seasons set first_day = '2027-02-0X' where pack = 'ramadan' and feature_from = '2027-01-25';` Bağlı hesap kartları kendiliğinden kayar; cihazda duran kartlar kaymaz.
+- Her yıl: yeni Ramazan ve Paskalya satırlarını `first_day` ve `days` ile ekle (Paskalya'da `first_day` = Paskalya'dan 13 gün önce, `days` = 14). Gömülü yedek: `src/core/seasons.ts`.
+- Cihazda dene: başlangıç günü sabah 9'da bildirim geliyor mu (hesaptaki kartta sunucudan, girişsiz kartta yerel).
+
 ## 4. Google ile giriş
 
 Yapılanlar: Google Cloud projesi **Ikimo** (`ikimo-516915`, `serhaton@gmail.com`), OAuth onay ekranı (External, test modunda) ve iki istemci:

@@ -15,6 +15,7 @@ import { create } from 'zustand';
 import { DEV_BACKEND } from '@/config';
 import { cardProgress } from '@/core/completion';
 import { migrateLocalCards } from '@/core/migration';
+import { startDay } from '@/core/start';
 import { acknowledge, applyOutbox, enqueue, opsForCard, type OutboxOp, type PunchRef } from '@/core/outbox';
 import { NO_PERIOD, type CardBundle, type ItemKind, type Punch } from '@/core/types';
 import { track } from '@/services/analytics';
@@ -222,6 +223,8 @@ export async function createDemoCard(draft: CardDraft, partnerName: string): Pro
       ...draft,
       id: undefined,
       demo: true,
+      // Demo kart hemen denenir: başlangıç günü beklenmez.
+      startsOn: null,
       guest: { id: BOT_ID, name: partnerName, color: me.color === '#9CCBF5' ? '#F7A8C4' : '#9CCBF5', role: draft.rule === 'approver' && draft.ownerRole !== 'approver' ? 'approver' : 'member' },
     },
     me,
@@ -248,6 +251,7 @@ function draftOf(bundle: CardBundle): CardDraft {
     slots: card.slots,
     reward: card.rule === 'solo' ? card.reward : (mine ?? ''),
     opensOn: card.opensOn,
+    startsOn: startDay(card),
     maxMembers: card.maxMembers,
     centerLabel: card.centerLabel,
     ownerRole: bundle.members.find((m) => m.userId === card.ownerId)?.role === 'approver' ? 'approver' : 'owner',

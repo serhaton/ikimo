@@ -1,4 +1,4 @@
-// Zamanlanmış hatırlatmalar: "sıra sende" (günde en çok bir kez) ve "açılışa 7 gün kaldı".
+// Zamanlanmış hatırlatmalar: "sıra sende" (günde en çok bir kez), "açılışa 7 gün kaldı" ve "bugün başlıyor".
 // pg_cron her saat çağırır; kimin ne alacağını veritabanındaki due_reminders() belirler ve kayda geçirir.
 import { admin, fromDatabase, json } from '../_shared/admin.ts';
 import { inQuietHours, pushToUser } from '../_shared/push.ts';
