@@ -9,6 +9,8 @@
  * arka planda başlattığında ekranlar çizilmeden önce hazır olmalıdır.
  */
 const TASK = 'ikimo-background-notification';
+/** Tanı: görev en son ne zaman çalıştı (deneme derlemesinde Ayarlar'da görünür). */
+export const RUN_KEY = 'background.lastRun';
 
 try {
   /* eslint-disable @typescript-eslint/no-require-imports */
@@ -21,7 +23,9 @@ try {
       /* eslint-disable @typescript-eslint/no-require-imports */
       const { refreshCards } = require('@/store/cards') as typeof import('@/store/cards');
       const { syncWidgets } = require('@/services/widgets') as typeof import('@/services/widgets');
+      const { writeJson } = require('@/services/storage') as typeof import('@/services/storage');
       /* eslint-enable @typescript-eslint/no-require-imports */
+      writeJson(RUN_KEY, Date.now());
       await refreshCards();
       // Abonelik 300 ms bekler; sistem uygulamayı ondan önce uyutabilir.
       syncWidgets();
@@ -34,5 +38,3 @@ try {
 } catch {
   // Yerel modül yok (jest, eski derleme): arka plan yenilemesi olmaz, uygulama aynı çalışır.
 }
-
-export {};

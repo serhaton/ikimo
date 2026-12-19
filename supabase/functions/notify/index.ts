@@ -58,7 +58,9 @@ Deno.serve(async (req) => {
   } else {
     const slot = Number(record.slot);
     const period = String(record.period ?? '');
-    key = `punch:${cardId}:${slot}:${actor}:${period}`;
+    // Aynı deliğe art arda vur-kaldır yapılırsa tek bildirim; ama kilit kalıcı değil: beş
+    // dakikalık dilim geçince aynı delik yeniden haber verir (damga kaldırılıp sonra vurulabilir).
+    key = `punch:${cardId}:${slot}:${actor}:${period}:${Math.floor(Date.now() / 300_000)}`;
     const { data: here } = await db.from('punches').select('user_id').eq('card_id', cardId).eq('slot', slot).eq('period', period);
     const count = new Set((here ?? []).map((p) => p.user_id)).size;
     const actorRole = members.find((m) => m.user_id === actor)?.role;

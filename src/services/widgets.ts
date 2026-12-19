@@ -4,7 +4,7 @@
  *
  * Yerel modül yoksa (jest, widget'sız eski bir derleme, web) hiçbir şey yapmaz.
  */
-import { Platform } from 'react-native';
+import { AppState, Platform } from 'react-native';
 
 import { clockIn, iftarSchedule } from '@/core/iftar';
 import { getLanguage } from '@/i18n';
@@ -15,6 +15,7 @@ import { buildWidgetProps, type WidgetInput, type WidgetProps } from '@/widgets/
 
 import { seasonsData } from './account';
 import { currentIftar } from './iftar';
+import { readJson, writeJson } from './storage';
 
 type WidgetHandle = {
   updateSnapshot(props: WidgetProps): void;
@@ -92,6 +93,16 @@ function timeline(now: number, first: WidgetProps, iftar: WidgetInput['iftar']):
   return entries;
 }
 
+const SYNC_KEY = 'widgets.lastSync';
+/** Tanı: widget'a en son ne zaman ve hangi durumda yazıldı (deneme derlemesinde Ayarlar'da görünür). */
+export interface WidgetSyncMark { at: number; background: boolean }
+export const lastWidgetSync = (): WidgetSyncMark | null => readJson<WidgetSyncMark | null>(SYNC_KEY, null);
+
+/** Aynı içerik bu süre içinde yeniden yazılmaz: arka planda her yenileme sistemin günlük payından düşer. */
+const SAME_CONTENT_MS = 10 * 60 * 1000;
+let lastWritten: { json: string; at: number } | null = null;
+let lastOptions: string | null = null;
+
 /** Özetleri şimdi yazar. Hata olursa sessizce geçer: widget uygulamayı asla düşürmemeli. */
 export function syncWidgets(): void {
   const widgets = load();
@@ -100,12 +111,22 @@ export function syncWidgets(): void {
     const now = new Date();
     const iftar = iftarInput(now);
     const current = propsAt(now.getTime(), iftar);
+    const json = JSON.stringify(current);
+    if (lastWritten && lastWritten.json === json && now.getTime() - lastWritten.at < SAME_CONTENT_MS) return;
+    lastWritten = { json, at: now.getTime() };
+    writeJson(SYNC_KEY, { at: now.getTime(), background: AppState.currentState !== 'active' } satisfies WidgetSyncMark);
     if (Platform.OS === 'ios') {
       const entries = timeline(now.getTime(), current, iftar);
       widgets.card?.updateTimeline(entries);
       widgets.lock?.updateTimeline(entries);
       const s = widgetStrings[getLanguage()];
-      widgets.card?.setConfigurationParameterEnum?.('card', [{ name: s.pinned, value: 'pinned' }, ...current.cards.map((c) => ({ name: c.title, value: c.id }))]);
+      // Seçenek listesi yalnızca değişince yazılır: her yazış ayrı bir widget yenilemesidir.
+      const options = [{ name: s.pinned, value: 'pinned' }, ...current.cards.map((c) => ({ name: c.title, value: c.id }))];
+      const optionsJson = JSON.stringify(options);
+      if (optionsJson !== lastOptions) {
+        lastOptions = optionsJson;
+        widgets.card?.setConfigurationParameterEnum?.('card', options);
+      }
     } else {
       widgets.card?.updateSnapshot(current);
     }

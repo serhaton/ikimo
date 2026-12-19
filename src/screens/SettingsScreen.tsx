@@ -24,6 +24,17 @@ import { spacing, useTheme } from '@/theme';
 
 import { go } from './actions';
 import { usePurchase } from './PacksScreen';
+import { RUN_KEY } from '@/services/background';
+import { readJson } from '@/services/storage';
+import { lastWidgetSync } from '@/services/widgets';
+
+/** Deneme derlemelerinde: arka plan görevi ve widget en son ne zaman çalıştı. Mağaza derlemesinde görünmez. */
+const DIAGNOSTICS = __DEV__ || process.env.EXPO_PUBLIC_TEST_ADS === '1';
+const clock = (at: number | null | undefined): string => (at ? new Date(at).toLocaleTimeString() : '–');
+function diagnostics(): string {
+  const sync = lastWidgetSync();
+  return `bg task ${clock(readJson<number | null>(RUN_KEY, null))} · widget ${clock(sync?.at)}${sync?.background ? ' (bg)' : ''}`;
+}
 
 export function SettingsScreen() {
   const { t, language } = useTranslation();
@@ -131,6 +142,11 @@ export function SettingsScreen() {
         <AppText variant="caption" color={colors.muted} center>
           {APP_NAME} {appVersion}
         </AppText>
+        {DIAGNOSTICS ? (
+          <AppText variant="caption" color={colors.muted} center testID="diagnostics">
+            {diagnostics()}
+          </AppText>
+        ) : null}
       </View>
     </Screen>
   );

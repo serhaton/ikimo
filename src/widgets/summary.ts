@@ -6,7 +6,7 @@
 import { nextSlotFor, whoseTurn } from '@/core/balance';
 import { cardProgress, slotStatus, visibleTitle } from '@/core/completion';
 import { NO_PERIOD, type CardBundle, type StampShape, type ThemeId } from '@/core/types';
-import { localDayKey, weekStart } from '@/core/weekly';
+import { localDayKey } from '@/core/weekly';
 import { paletteFor } from '@/theme/colors';
 
 import { widgetStrings, type WidgetLanguage } from './strings';
@@ -117,7 +117,8 @@ function lineFor(bundle: CardBundle, me: string, period: string, language: Widge
 
 export function summarize(bundle: CardBundle, me: string, language: WidgetLanguage, now: number): WidgetCard {
   const { card } = bundle;
-  const period = card.kind === 'weekly' ? weekStart(localDayKey(new Date(now))) : NO_PERIOD;
+  // Haftalık kartta damganın dönemi gündür: widget bugünün işlerini gösterir (sıra hesabı haftayı sayar).
+  const period = card.kind === 'weekly' ? localDayKey(new Date(now)) : NO_PERIOD;
   const progress = cardProgress(bundle, period);
   const palette = paletteFor(card.theme, card.color);
   return {
