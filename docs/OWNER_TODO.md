@@ -52,15 +52,11 @@ Denetim komutları: `docs/.well-known/README.md`. Bu dosyalar yayında değilse 
 - Her yıl: yeni Ramazan ve Paskalya satırlarını `first_day` ve `days` ile ekle (Paskalya'da `first_day` = Paskalya'dan 13 gün önce, `days` = 14). Gömülü yedek: `src/core/seasons.ts`.
 - Cihazda dene: başlangıç günü sabah 9'da bildirim geliyor mu (hesaptaki kartta sunucudan, girişsiz kartta yerel).
 
-### 3.9 Güvenlik sıkılaştırması (20 Aralık 2026) — yeni sürümle birlikte
+### 3.9 Güvenlik sıkılaştırması (20 Aralık 2026)
 
-- **Bekliyor.** `supabase/migrations/20261220120000_security_hardening.sql`:
-  davet kodu 8 karaktere çıkar (eski 6 karakterli davetler silinir), davet önizlemesi gerçek kullanıcı kimliklerini göstermez, kart sahibi gizli işin yazarını değiştirip erken okuyamaz, yardımcı fonksiyonlar anonim çağrıya kapanır, süresi geçmiş davetler her gece silinir.
-- **Sıra önemli:** eski derleme 6 karakterli kod üretir; göç uygulanınca eski derlemede davet oluşturma hata verir. Göçü, 8 karakterli kod üreten derlemeyi mağazaya gönderdiğin gün uygula (henüz yayında sürüm yok, kullanıcı etkilenmez; yalnızca telefonundaki eski derleme etkilenir).
-  ```bash
-  npx supabase projects list            # bağlı proje uegammcxoqngfvvtyhos mu?
-  npx supabase db push --linked
-  ```
+- **Yapıldı.** `supabase/migrations/20261220120000_security_hardening.sql` uzak veritabanında uygulandı (uzak göç listesinde var; `invites_code_check` 8 karakter kısıtı ve gece çalışan `ikimo-invite-cleanup` işi yerinde): davet kodu 8 karakter, davet önizlemesi gerçek kullanıcı kimliklerini göstermez, kart sahibi gizli işin yazarını değiştirip erken okuyamaz, yardımcı fonksiyonlar anonim çağrıya kapalı, süresi geçmiş davetler her gece silinir.
+- **Yapıldı.** `notify` (v10) ve `remind` (v9) güncel `_shared/push.ts` ile yeniden gönderildi (iOS bildiriminde `body.url`).
+- **Dikkat:** telefonundaki eski derleme 6 karakterli kod ürettiği için onunla davet oluşturmak artık hata verir; 8 karakterli kod üreten yeni derlemeyi kullan.
 - **Fonksiyon gönderme kuralı:** `notify` ve `remind` her zaman `--no-verify-jwt` ile gönderilir (veritabanı tetikleyicisi JWT'siz, `x-ikimo-hook` gizli başlığıyla çağırır). Bayrak unutulursa bildirimler sessizce durur:
   ```bash
   npx supabase functions deploy notify remind --remote=uegammcxoqngfvvtyhos --no-verify-jwt
