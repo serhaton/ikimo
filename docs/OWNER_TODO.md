@@ -22,7 +22,7 @@ Site `ikimo-app.com` kökünde yayınlandığı için üçü de bu depodan (`doc
 
 1. `docs/.well-known/apple-app-site-association` → https://ikimo-app.com/.well-known/apple-app-site-association yayında. Takım kimliği `UL2V6DD422`; uygulamayı başka bir takımla yayınlayacaksan bu dosyada değiştir.
 2. `docs/.well-known/assetlinks.json` → https://ikimo-app.com/.well-known/assetlinks.json. Parmak izini Play Console → Setup → App signing → SHA-256 değeriyle değiştir.
-3. `docs/app-ads.txt` → https://ikimo-app.com/app-ads.txt. Yer tutucu `pub-XXXXXXXXXXXXXXXX` yerine AdMob yayıncı kimliğini yaz. Mağaza kayıtlarındaki geliştirici sitesi `https://ikimo-app.com/` olmalı; AdMob dosyayı o alan adında arar.
+3. **Yapıldı.** `docs/app-ads.txt` → https://ikimo-app.com/app-ads.txt, yayıncı `pub-4475107857161348`. Mağaza kayıtlarındaki geliştirici sitesi `https://ikimo-app.com/` olmalı; AdMob dosyayı o alan adında arar.
 4. Yeni derleme mağazada yayına girdikten sonra: `serhaton/serhaton.github.io` deposundaki `.well-known/apple-app-site-association` içinde yalnızca Ikimo'nun kaydı var (eski `serhaton.com/ikimo/k` davetleri için). Eski derleme kullanılmaz olunca Ikimo kaydını çıkar; o dosyada başka uygulamanın kaydı varsa dosyayı silme.
 
 Denetim komutları: `docs/.well-known/README.md`. Bu dosyalar yayında değilse davet bağlantısı uygulamayı doğrudan açmaz (sayfa açılır, oradan "Uygulamada aç" çalışır).
@@ -107,9 +107,9 @@ Kalanlar:
 
 ## 7. AdMob
 
-1. iOS ve Android için uygulama kaydı; her biri için bir banner ve bir ödüllü birim.
-2. `app.json` → `react-native-google-mobile-ads` → `iosAppId` / `androidAppId` (şu an Google'ın örnek kimlikleri).
-3. `src/services/ads.config.ts` → dört birim kimliği (şu an boş: reklam çıkmaz).
+1. **Yapıldı.** Yayıncı `pub-4475107857161348`. iOS uygulaması `ca-app-pub-4475107857161348~3789385273`, Android uygulaması `ca-app-pub-4475107857161348~9494981400`; her birinde bir banner ve bir ödüllü birim.
+2. **Yapıldı.** `app.json` → `react-native-google-mobile-ads` → `iosAppId` / `androidAppId` gerçek kimlikler.
+3. **Yapıldı.** `src/services/ads.config.ts` → dört birim kimliği. Bundan sonra test bayrağı olmadan yapılan her derleme **gerçek reklam** ister: kendi cihazına kurduğun derlemeleri `EXPO_PUBLIC_TEST_ADS=1` ile derle (gerçek reklama kendin tıklamak geçersiz trafik sayılır).
 4. Rıza formu (UMP) mesajını AdMob → Privacy & messaging altında yayınla; `app-ads.txt` → madde 2.3.
 5. Test sürümleri (`development`, `preview` profilleri) `EXPO_PUBLIC_TEST_ADS=1` ile derlenir (`eas.json`); kapalı test için üretim profiliyle derliyorsan bu değişkeni elle ekle (gerçek reklam = geçersiz trafik).
 
