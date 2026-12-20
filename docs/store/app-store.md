@@ -113,7 +113,7 @@ Abonelik koşulları ve iki bağlantı (kullanım koşulları, gizlilik) açıkl
 **English (U.S.)**
 
 <!-- meta:en.description -->
-(3204/4000)
+(3194/4000)
 
 ```
 Ikimo turns a goal or a to-do list into a punch card. Every finished task is a punch or a stamp. Fill the card and the reward opens.
@@ -166,7 +166,7 @@ Privacy policy: https://ikimo-app.com/en/privacy.html
 **Türkçe**
 
 <!-- meta:tr.description -->
-(3200/4000)
+(3190/4000)
 
 ```
 Ikimo, bir hedefi ya da yapılacaklar listesini delgi kartına çevirir. Biten her iş kartta bir delik ya da damga olur. Kart dolunca ödül açılır.
@@ -834,7 +834,7 @@ The Plus screen shows price, period, renewal terms, links to the Terms of Use an
 **Notes** (rehberdeki dokuz başlık sırasıyla)
 
 <!-- meta:review.notes -->
-(3974/4000)
+(3969/4000)
 
 ```
 Ikimo turns a goal or to-do list into a punch card; a full card opens a reward. Alone or shared.

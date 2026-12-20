@@ -51,7 +51,7 @@ Punch cards for goals and chores. Fill them alone or half-and-half with someone.
 **Full description**
 
 <!-- meta:en.playFull -->
-(3204/4000)
+(3194/4000)
 
 ```
 Ikimo turns a goal or a to-do list into a punch card. Every finished task is a punch or a stamp. Fill the card and the reward opens.
@@ -126,7 +126,7 @@ Hedefler ve ev işleri için delgi kartları. Tek başına ya da yarı yarıya d
 **Tam açıklama**
 
 <!-- meta:tr.playFull -->
-(3200/4000)
+(3190/4000)
 
 ```
 Ikimo, bir hedefi ya da yapılacaklar listesini delgi kartına çevirir. Biten her iş kartta bir delik ya da damga olur. Kart dolunca ödül açılır.
