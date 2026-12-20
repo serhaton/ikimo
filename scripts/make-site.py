@@ -34,14 +34,14 @@ FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">\n'
 
 T = {
     'tr': {
-        'locale': 'tr_TR', 'other': 'en', 'otherName': 'English', 'skip': 'İçeriğe geç', 'navLabel': 'Site gezinmesi',
+        'locale': 'tr_TR', 'other': 'en', 'otherName': 'English', 'skip': 'İçeriğe geç', 'langLabel': 'Dil', 'navLabel': 'Site gezinmesi',
         'nav': {'index': 'Ana sayfa', 'support': 'Destek', 'privacy': 'Gizlilik', 'terms': 'Koşullar'},
         'footer': 'Ikimo, bağımsız geliştirici Serhat Önal tarafından yapılıyor.',
         'deletion': 'Hesap silme', 'soon': 'Çok yakında', 'appStore': "App Store'dan indir", 'play': "Google Play'den al",
         'updated': 'Ikimo (iPhone, iPad ve Android) · Yürürlük tarihi: ',
     },
     'en': {
-        'locale': 'en_US', 'other': 'tr', 'otherName': 'Türkçe', 'skip': 'Skip to content', 'navLabel': 'Site navigation',
+        'locale': 'en_US', 'other': 'tr', 'otherName': 'Türkçe', 'skip': 'Skip to content', 'langLabel': 'Language', 'navLabel': 'Site navigation',
         'nav': {'index': 'Home', 'support': 'Support', 'privacy': 'Privacy', 'terms': 'Terms'},
         'footer': 'Ikimo is made by independent developer Serhat Önal.',
         'deletion': 'Account deletion', 'soon': 'Coming soon', 'appStore': 'Download on the App Store', 'play': 'Get it on Google Play',
@@ -72,7 +72,8 @@ def page(lang, name, title, description, body):
     nav = ''.join(f'<a href="{link(k)}"{current if k == name else ""}>{v}</a>' for k, v in t['nav'].items())
     alternates = ALL_LANGS if name == 'index' else ('tr', 'en')
     hreflang = '\n'.join(f'<link rel="alternate" hreflang="{l}" href="{alt(l)}">' for l in alternates)
-    langs = ' · '.join(f'<a href="../{l}/{file if l in ("tr", "en") else "index.html"}" lang="{l}" hreflang="{l}">{T[l]["langName"]}</a>' for l in ALL_LANGS)
+    # Dil menüsü: aynı sayfanın diğer dili (yasal sayfalar yalnızca TR/EN; diğer diller ana sayfaya gider).
+    langs = ''.join(f'<a href="../{l}/{file if l in ("tr", "en") else "index.html"}" lang="{l}" hreflang="{l}"' + (' aria-current="true"' if l == lang else '') + f'>{T[l]["langName"]}</a>' for l in ALL_LANGS)
     full_title = 'Ikimo' if name == 'index' else f'{title} — Ikimo'
     return f'''<!DOCTYPE html>
 <html lang="{lang}">
@@ -104,7 +105,7 @@ def page(lang, name, title, description, body):
   <a class="brand" href="index.html"><img src="../assets/icon.png" alt="" width="44" height="44"><span>Ikimo</span></a>
   <nav class="nav" aria-label="{t['navLabel']}">
     {nav}
-    <a class="lang" href="#langs">{t['langName']}</a>
+    <details class="langs"><summary aria-label="{t['langLabel']}: {t['langName']}">{t['langName']}</summary><div class="langs-menu">{langs}</div></details>
   </nav>
 </header>
 <main id="main">
@@ -113,8 +114,15 @@ def page(lang, name, title, description, body):
 <footer class="wrap foot">
   <p>{t['footer']} <a href="mailto:{EMAIL}">{EMAIL}</a></p>
   <p><a href="{link('privacy')}">{t['nav']['privacy']}</a> · <a href="{link('terms')}">{t['nav']['terms']}</a> · <a href="{link('support')}">{t['nav']['support']}</a> · <a href="{link('account-deletion')}">{t['deletion']}</a></p>
-  <p id="langs" class="langs">{langs}</p>
 </footer>
+<script>
+(function () {{
+  var menu = document.querySelector('details.langs');
+  if (!menu) return;
+  document.addEventListener('click', function (e) {{ if (menu.open && !menu.contains(e.target)) menu.open = false; }});
+  document.addEventListener('keydown', function (e) {{ if (e.key === 'Escape' && menu.open) {{ menu.open = false; menu.querySelector('summary').focus(); }} }});
+}})();
+</script>
 </body>
 </html>
 '''
@@ -198,13 +206,15 @@ SHOT_DIR = 'assets/shots'
 # Yalnızca ana sayfası olan ek diller (uygulama İngilizce ve Türkçe; destek ve yasal sayfalar
 # İngilizceye bağlanır). Metinler scripts/site-i18n/<dil>.json.
 EXTRA_LANGS = ('es', 'pt', 'it', 'fr', 'de', 'ru', 'ja', 'ko')
+# Dil menüsü düğmesinin ekran okuyucu etiketi.
+LANG_LABEL = {'es': 'Idioma', 'pt': 'Idioma', 'it': 'Lingua', 'fr': 'Langue', 'de': 'Sprache', 'ru': 'Язык', 'ja': '言語', 'ko': '언어'}
 for _lang in EXTRA_LANGS:
     with open(os.path.join(ROOT, 'scripts', 'site-i18n', _lang + '.json'), encoding='utf-8') as _f:
         _m = json.load(_f)
     _ui = _m.pop('ui')
     HOME[_lang] = _m
     T[_lang] = {
-        'locale': _ui['locale'], 'other': 'en', 'otherName': 'English', 'skip': _ui['skip'], 'navLabel': _ui['navLabel'],
+        'locale': _ui['locale'], 'other': 'en', 'otherName': 'English', 'skip': _ui['skip'], 'langLabel': LANG_LABEL[_lang], 'navLabel': _ui['navLabel'],
         'nav': {'index': _ui['navHome'], 'support': _ui['navSupport'], 'privacy': _ui['navPrivacy'], 'terms': _ui['navTerms']},
         'footer': _ui['footer'], 'deletion': T['en']['deletion'], 'soon': _ui['soon'], 'appStore': _ui['appStore'], 'play': _ui['play'],
         'langName': _ui['langName'], 'uiNote': _ui['uiNote'],
@@ -840,14 +850,23 @@ h3 { font-weight: 700; font-size: 1.1rem; margin: 0 0 .3em; }
 .center { text-align: center; padding-block: 12vh 8vh; }
 .skip { position: absolute; left: -999px; }
 .skip:focus { left: 12px; top: 12px; background: var(--accent); color: var(--ink); padding: 8px 12px; border-radius: 10px; z-index: 5; }
-.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-block: 18px; }
+.top { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-block: 18px; }
 .brand { display: inline-flex; align-items: center; gap: 12px; color: var(--text); text-decoration: none; font-weight: 800; font-size: 1.35rem; }
 .brand img, .app-icon { border-radius: 22%; }
 .nav { display: flex; gap: 4px 18px; flex-wrap: wrap; align-items: center; }
 .nav a { color: var(--muted); text-decoration: none; padding: 10px 2px; min-height: 44px; display: inline-flex; align-items: center; }
 .nav a:hover, .nav a[aria-current="page"] { color: var(--text); }
 .nav a[aria-current="page"] { box-shadow: inset 0 -2px 0 var(--accent); }
-.nav .lang { font-family: var(--mono); font-size: .85rem; border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; }
+/* Dil menüsü üst şeride (.top) göre konumlanır: sağ kenara yaslanır ve şeritten taşmaz, dar ekranda kesilmez. */
+.langs summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font: 500 .85rem var(--mono); color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; }
+.langs summary::-webkit-details-marker { display: none; }
+.langs summary::after { content: ""; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); }
+.langs[open] summary, .langs summary:hover { color: var(--text); border-color: var(--muted); }
+.langs[open] summary::after { transform: translateY(2px) rotate(225deg); }
+.langs-menu { position: absolute; right: 0; top: calc(100% - 8px); z-index: 10; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 6px; width: min(340px, 100%); padding: 8px; background: var(--raise); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 18px 40px rgba(0, 0, 0, .5); }
+.langs-menu a { min-height: 44px; padding: 8px 12px; border-radius: 10px; color: var(--text); }
+.langs-menu a:hover { background: rgba(255, 255, 255, .06); }
+.langs-menu a[aria-current="true"] { color: var(--accent); box-shadow: none; }
 .hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 48px; align-items: center; padding-block: 6vh 8vh; }
 .eyebrow { font: 500 .8rem var(--mono); text-transform: uppercase; letter-spacing: .12em; color: var(--accent); margin: 0 0 8px; }
 .shot { display: block; width: 100%; height: auto; border-radius: 28px; border: 1px solid var(--line); background: var(--raise); }
@@ -864,7 +883,6 @@ h3 { font-weight: 700; font-size: 1.1rem; margin: 0 0 .3em; }
 .cta h2 { font-size: clamp(1.8rem, 5vw, 2.8rem); margin-bottom: 4px; }
 .cta .lead { margin-inline: auto; }
 .cta .stores { justify-content: center; }
-.langs { font-size: .85rem; line-height: 2; }
 .lead { color: var(--muted); font-size: 1.15rem; max-width: 34em; }
 .center .lead { margin-inline: auto; }
 .stores { display: flex; gap: 12px; flex-wrap: wrap; margin-block: 24px 12px; }
@@ -904,6 +922,10 @@ td:first-child { font-weight: 700; min-width: 9em; }
 @media (max-width: 760px) {
   .hero { grid-template-columns: 1fr; gap: 28px; padding-top: 2vh; }
   .hero-phone { max-width: 240px; }
+  /* Dar ekranda dil düğmesi logonun karşısına, sağ üste çıkar; menü hemen altında açılır. */
+  .nav { flex-basis: 100%; }
+  .langs summary { position: absolute; right: 0; top: 18px; }
+  .langs-menu { top: 70px; }
 }
 @media (prefers-reduced-motion: no-preference) { .btn { transition: background .15s, color .15s; } }
 '''
