@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """
-Ikimo sitesini üretir (yalnızca stdlib): docs/index.html, docs/tr/*, docs/en/*, docs/k/index.html.
+Ikimo sitesini üretir (yalnızca stdlib): docs/index.html, docs/<dil>/* (10 dil), docs/k/index.html.
 
   python3 scripts/make-site.py
   python3 scripts/make-site.py --shots build/shots   # ekran görüntülerini de kopyalar (Pillow)
+  python3 scripts/make-site.py --export-pages        # çeviri için İngilizce destek/yasal metin (JSON)
 
 Site GitHub Pages ile docs/ klasöründen, https://ikimo-app.com adresinde
 yayınlanır. Sayfaları elle düzenleme; metni burada değiştir ve betiği yeniden
@@ -15,6 +16,7 @@ Yayın günü: aşağıdaki APP_STORE_URL değerini yaz ve LIVE bayraklarını T
 import html
 import json
 import os
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -67,13 +69,11 @@ def page(lang, name, title, description, body):
     url = f'{SITE}/{lang}/' + ('' if name == 'index' else file)
     alt = lambda l: f'{SITE}/{l}/' + ('' if name == 'index' else file)
     current = ' aria-current="page"'
-    full = lang in ('tr', 'en')
-    link = lambda k: f'{k}.html' if full or k == 'index' else f'../en/{k}.html'
+    link = lambda k: f'{k}.html'
     nav = ''.join(f'<a href="{link(k)}"{current if k == name else ""}>{v}</a>' for k, v in t['nav'].items())
-    alternates = ALL_LANGS if name == 'index' else ('tr', 'en')
-    hreflang = '\n'.join(f'<link rel="alternate" hreflang="{l}" href="{alt(l)}">' for l in alternates)
-    # Dil menüsü: aynı sayfanın diğer dili (yasal sayfalar yalnızca TR/EN; diğer diller ana sayfaya gider).
-    langs = ''.join(f'<a href="../{l}/{file if l in ("tr", "en") else "index.html"}" lang="{l}" hreflang="{l}"' + (' aria-current="true"' if l == lang else '') + f'>{T[l]["langName"]}</a>' for l in ALL_LANGS)
+    hreflang = '\n'.join(f'<link rel="alternate" hreflang="{l}" href="{alt(l)}">' for l in ALL_LANGS)
+    # Dil menüsü: aynı sayfanın diğer dili. Her sayfa her dilde vardır.
+    langs = ''.join(f'<a href="../{l}/{file}" lang="{l}" hreflang="{l}"' + (' aria-current="true"' if l == lang else '') + f'>{T[l]["langName"]}</a>' for l in ALL_LANGS)
     full_title = 'Ikimo' if name == 'index' else f'{title} — Ikimo'
     return f'''<!DOCTYPE html>
 <html lang="{lang}">
@@ -128,10 +128,15 @@ def page(lang, name, title, description, body):
 '''
 
 
+def translation_note(lang):
+    note = T[lang].get('translationNote')
+    return f'\n  <p class="updated">{html.escape(note)}</p>' if note else ''
+
+
 def doc(lang, title, inner):
     return f'''<article class="wrap narrow doc">
   <h1>{title}</h1>
-  <p class="updated">{T[lang]['updated']}{EFFECTIVE[lang]}</p>
+  <p class="updated">{T[lang]['updated']}{EFFECTIVE[lang]}</p>{translation_note(lang)}
 {inner}
 </article>'''
 
@@ -203,8 +208,8 @@ HOME = {
 
 SHOT_DIR = 'assets/shots'
 
-# Yalnızca ana sayfası olan ek diller (uygulama İngilizce ve Türkçe; destek ve yasal sayfalar
-# İngilizceye bağlanır). Metinler scripts/site-i18n/<dil>.json.
+# Ek diller (uygulamanın kendisi İngilizce ve Türkçe). Ana sayfa metinleri scripts/site-i18n/<dil>.json,
+# destek ve yasal sayfaların çevirileri scripts/site-i18n/pages/<dil>.json.
 EXTRA_LANGS = ('es', 'pt', 'it', 'fr', 'de', 'ru', 'ja', 'ko')
 # Dil menüsü düğmesinin ekran okuyucu etiketi.
 LANG_LABEL = {'es': 'Idioma', 'pt': 'Idioma', 'it': 'Lingua', 'fr': 'Langue', 'de': 'Sprache', 'ru': 'Язык', 'ja': '言語', 'ko': '언어'}
@@ -490,7 +495,7 @@ def support(lang):
     title, description, faq, contact_title, contact = SUPPORT[lang]
     items = ''.join(f'<details><summary>{html.escape(q)}</summary><p>{a}</p></details>' for q, a in faq)
     body = f'''<article class="wrap narrow doc">
-  <h1>{title}</h1>
+  <h1>{title}</h1>{translation_note(lang)}
   <div class="faq">{items}</div>
   <h2>{contact_title}</h2>
   <p>{contact}</p>
@@ -668,6 +673,42 @@ DELETION = {
   <p>You can delete individual cards and stamps in the app, or leave a card. Signing out does not delete your account.</p>
 '''),
 }
+
+
+# Ek dillerin destek ve yasal sayfaları. Çeviri, İngilizce kaynakla aynı HTML iskeletini taşımalıdır;
+# kaynak değişip çeviri güncellenmezse üretim burada durur.
+def _tags(markup):
+    return re.findall(r'</?[a-z0-9]+', markup)
+
+
+def export_pages_source():
+    fx = lambda text: text.replace(EMAIL, '{EMAIL}')
+    title, description, faq, contact_title, contact = SUPPORT['en']
+    out = {'effective': EFFECTIVE['en'], 'updated': T['en']['updated'], 'deletionLabel': T['en']['deletion'],
+           'translationNote': 'This page is a translation. If it differs from the English version, the English version applies. '
+                              'The app itself is in English and Turkish, so button names are shown as they appear in the app.'}
+    for key, source in (('privacy', PRIVACY), ('terms', TERMS), ('deletion', DELETION)):
+        t, d, inner = source['en']
+        out[key] = {'title': t, 'description': d, 'html': fx(inner)}
+    out['support'] = {'title': title, 'description': description, 'faq': [[q, fx(a)] for q, a in faq],
+                      'contactTitle': contact_title, 'contact': contact}
+    return out
+
+
+for _lang in EXTRA_LANGS:
+    with open(os.path.join(ROOT, 'scripts', 'site-i18n', 'pages', _lang + '.json'), encoding='utf-8') as _f:
+        _p = json.load(_f)
+    EFFECTIVE[_lang] = _p['effective']
+    T[_lang].update(updated=_p['updated'], deletion=_p['deletionLabel'], translationNote=_p['translationNote'])
+    for _key, _source in (('privacy', PRIVACY), ('terms', TERMS), ('deletion', DELETION)):
+        _inner = _p[_key]['html'].replace('{EMAIL}', EMAIL)
+        if _tags(_inner) != _tags(_source['en'][2]):
+            sys.exit(f'site-i18n/pages/{_lang}.json: "{_key}" İngilizce kaynakla aynı HTML yapısında değil; çeviriyi güncelle.')
+        _source[_lang] = (_p[_key]['title'], _p[_key]['description'], _inner)
+    _s = _p['support']
+    if len(_s['faq']) != len(SUPPORT['en'][2]):
+        sys.exit(f'site-i18n/pages/{_lang}.json: destek soruları İngilizce kaynakla aynı sayıda değil; çeviriyi güncelle.')
+    SUPPORT[_lang] = (_s['title'], _s['description'], [(q, a.replace('{EMAIL}', EMAIL)) for q, a in _s['faq']], _s['contactTitle'], _s['contact'])
 
 
 def simple(lang, name, source):
@@ -940,19 +981,21 @@ def write(rel, text):
 
 
 def main():
+    if '--export-pages' in sys.argv:
+        # Çevirmen için İngilizce kaynak (destek ve yasal sayfalar), site-i18n/pages/<dil>.json ile aynı biçimde.
+        json.dump(export_pages_source(), sys.stdout, ensure_ascii=False, indent=1)
+        return
     if '--shots' in sys.argv:
         copy_shots(sys.argv[sys.argv.index('--shots') + 1])
     write('style.css', CSS)
     write('index.html', ROOT_INDEX)
     write('k/index.html', invite_page())
-    for lang in ('tr', 'en'):
+    for lang in ALL_LANGS:
         write(f'{lang}/index.html', home(lang))
         write(f'{lang}/privacy.html', simple(lang, 'privacy', PRIVACY))
         write(f'{lang}/support.html', support(lang))
         write(f'{lang}/terms.html', simple(lang, 'terms', TERMS))
         write(f'{lang}/account-deletion.html', simple(lang, 'account-deletion', DELETION))
-    for lang in EXTRA_LANGS:
-        write(f'{lang}/index.html', home(lang))
 
 
 if __name__ == '__main__':

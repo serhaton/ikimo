@@ -789,8 +789,8 @@ Yapıştırmadan önce:
 Uygulama İngilizce ve Türkçe. Mağaza sayfası 11 yerelde: en-US, tr, es-ES, es-MX, de-DE, fr-FR, it, pt-BR, ru, ja, ko.
 Ek dillerin metinleri `scripts/appstore/metadata/<dil>.json`; her açıklama uygulamanın İngilizce ve Türkçe olduğunu söyler.
 es-MX alanının anahtar kelimeleri bilerek İngilizce (ABD mağazası o alanı da tarar). Ek dillerde ekran görüntüsü yüklenmedi;
-App Store bu dillerde en-US görüntülerini gösterir. Site: her dilin bir ana sayfası var (`scripts/site-i18n/`), destek ve
-yasal sayfalar İngilizceye bağlanır.
+App Store bu dillerde en-US görüntülerini gösterir. Site: her dilde ana sayfa (`scripts/site-i18n/`) ile destek, gizlilik,
+koşullar ve hesap silme sayfaları var (`scripts/site-i18n/pages/`); çevirilerde İngilizce sürümün geçerli olduğu yazar.
 
 Yükleme (derleme ve inceleme gönderimi yapmaz):
 
