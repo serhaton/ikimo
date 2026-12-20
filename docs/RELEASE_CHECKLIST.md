@@ -2,7 +2,7 @@
 
 App Store ve Google Play'e gönderimden önce adım adım yapılacaklar. Her maddenin yanındaki kod (A-1, C-4…) önceki uygulamaların inceleme derslerini gösterir; Ikimo'da nasıl uygulandıkları [REVIEW_LESSONS_APPLIED.md](REVIEW_LESSONS_APPLIED.md) içindedir. Komutlar depo kökünden çalıştırılır. Sahibin hesap ve kimlik işleri sırasıyla [OWNER_TODO.md](OWNER_TODO.md) içindedir.
 
-Yerel derleme tarifleri önceki uygulamalarda çalışan tariflerin Ikimo'ya uyarlanmış hâlidir; Ikimo'da henüz çalıştırılmadı. İlk çalıştırmada bir adım farklı davranırsa bu belge düzeltilir.
+Yerel derleme tarifleri önceki uygulamalarda çalışan tariflerin Ikimo'ya uyarlanmış hâlidir. iOS bölümü (4) ilk mağaza derlemesinde (20 Aralık 2026, 1.0.0 (1)) çalıştırıldı ve buna göre düzeltildi; Android bölümü henüz çalıştırılmadı. Bir adım farklı davranırsa bu belge düzeltilir.
 
 ## 0. Bir kez yapılacaklar (hesap ve kimlikler)
 
@@ -118,9 +118,12 @@ scripts/secret-scan.sh
 ```bash
 env | grep EXPO_PUBLIC_          # yalnızca .env içindeki Supabase ve Google değerleri; DEV_BACKEND, DEV_TOOLS, SCREENSHOT_MODE, TEST_ADS YOK (B-9)
 ls -a | grep -E '^\.env'         # içine bak
+export IKIMO_RELEASE=1           # mağaza derlemesi: dev-client'ın "yerel ağ" metni ve Bonjour çıkarılır (plugins/withStorePermissions.js)
 npx expo prebuild --platform ios --clean
 git diff --stat package.json     # prebuild betikleri değiştirdiyse geri al (H-2)
 ```
+
+`IKIMO_RELEASE=1` aynı kabukta arşiv bitene kadar açık kalır. Unutulursa Info.plist'te `NSLocalNetworkUsageDescription` kalır.
 
 iOS ve Android `prebuild` aynı anda çalıştırılmaz; biri bitince diğeri başlar. (H-1)
 
@@ -128,7 +131,8 @@ iOS ve Android `prebuild` aynı anda çalıştırılmaz; biri bitince diğeri ba
 
 ```bash
 PL=ios/Ikimo/Info.plist
-grep -c UIBackgroundModes "$PL"                                   # 0 (A-1)
+/usr/libexec/PlistBuddy -c "Print :UIBackgroundModes" "$PL"      # yalnızca remote-notification (A-1; src/services/background.ts)
+grep -c -E "NSLocalNetworkUsageDescription|NSBonjourServices" "$PL"   # 0 (IKIMO_RELEASE=1)
 grep -E "NSMicrophone|NSFaceID|NSCamera|NSPhotoLibrary|NSContacts|NSMotion|NSBluetooth|NSLocationAlways" "$PL"   # boş (A-2)
 /usr/libexec/PlistBuddy -c "Print :NSLocationWhenInUseUsageDescription" "$PL"   # iftar vaktine özel metin
 /usr/libexec/PlistBuddy -c "Print :NSUserTrackingUsageDescription" "$PL"        # amaca özel metin
@@ -154,44 +158,55 @@ xcodebuild -workspace ios/Ikimo.xcworkspace -scheme Ikimo -configuration Release
 
 "Scanning for @ExpoModule classes didn't complete" hatası geçicidir; yeniden çalıştır. (H-5)
 
-### 4.4 Dışa aktarım (yerel sertifika; bulut imzası kullanılmaz)
+### 4.4 Dışa aktarım (yerel sertifika, elle profil; bulut imzası kullanılmaz)
 
-`build/exportOptions-local.plist` (`build/` git dışında):
+Komut satırındaki `xcodebuild` Xcode hesabını görmez ("No Accounts"); `asc` API anahtarı da bulut imzasına yetkili değil ("Cloud signing permission error"). Bu yüzden iki App Store profili `asc` ile bir kez oluşturulur ve elle imzalanır. Profiller dağıtım sertifikasıyla birlikte (2027-08-10) sona erer.
+
+Bir kez (20 Aralık 2026'da yapıldı; profiller "Ikimo App Store" ve "Ikimo Widgets App Store"):
+
+```bash
+asc bundle-ids list --output table | grep -i ikimo        # uygulama ve widget kimlikleri
+asc certificates list --output table                      # IOS_DISTRIBUTION kimliği
+asc profiles create --name "Ikimo App Store" --profile-type IOS_APP_STORE --bundle <uygulama-id> --certificate <sertifika-id>
+asc profiles create --name "Ikimo Widgets App Store" --profile-type IOS_APP_STORE --bundle <widget-id> --certificate <sertifika-id>
+asc profiles download --id <profil-id> --output build/profiles/app.mobileprovision      # widget için de
+security cms -D -i build/profiles/app.mobileprovision | plutil -extract UUID raw -      # UUID
+cp build/profiles/app.mobileprovision ~/Library/MobileDevice/Provisioning\ Profiles/<UUID>.mobileprovision
+```
+
+`build/exportOptions-manual.plist` (`build/` git dışında):
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <key>method</key>
-  <string>app-store-connect</string>
-  <key>destination</key>
-  <string>export</string>
-  <key>teamID</key>
-  <string>UL2V6DD422</string>
-  <key>signingStyle</key>
-  <string>automatic</string>
-  <key>uploadSymbols</key>
-  <true/>
-  <key>manageAppVersionAndBuildNumber</key>
-  <false/>
+  <key>method</key><string>app-store-connect</string>
+  <key>destination</key><string>export</string>
+  <key>teamID</key><string>UL2V6DD422</string>
+  <key>signingStyle</key><string>manual</string>
+  <key>signingCertificate</key><string><!-- security find-identity -v -p codesigning: iPhone Distribution SHA-1 --></string>
+  <key>provisioningProfiles</key>
+  <dict>
+    <key>com.serhatonal.ikimo</key><string><!-- uygulama profili UUID --></string>
+    <key>com.serhatonal.ikimo.ExpoWidgetsTarget</key><string><!-- widget profili UUID --></string>
+  </dict>
+  <key>uploadSymbols</key><true/>
+  <key>manageAppVersionAndBuildNumber</key><false/>
 </dict>
 </plist>
 ```
 
-Yerel dağıtım sertifikasını zorlamak için `signingCertificate` anahtarına sertifikanın SHA-1 değerini yaz (`security find-identity -v -p codesigning` çıktısından).
-
 ```bash
 xcodebuild -exportArchive -archivePath build/Ikimo.xcarchive -exportPath build/export \
-  -exportOptionsPlist build/exportOptions-local.plist -allowProvisioningUpdates
+  -exportOptionsPlist build/exportOptions-manual.plist
 ```
 
 - Bulut imzası addaki "Ö" harfi yüzünden 409 "Invalid Signature" verebilir; yerel "iPhone Distribution" sertifikası kullanılır. (B-3)
 - İlk çalıştırmada anahtar zinciri onayı gerekebilir: komutu kendi Terminal'inde çalıştır, "Always Allow" de. (B-7)
 - Xcode'dan yeni dağıtım sertifikası üretme; hesap sınırda. (B-8)
-- Widget uzantısı ayrı bir hedef olduğu için kendi sağlama profiline ihtiyaç duyar; `-allowProvisioningUpdates` onu da üretir.
 
-### 4.5 IPA doğrulama (Transporter'dan önce)
+### 4.5 IPA doğrulama ve yükleme
 
 ```bash
 rm -rf build/ipa-check && mkdir -p build/ipa-check
@@ -213,7 +228,13 @@ plutil -p "$APP/Info.plist" | grep -E "CFBundleShortVersionString|CFBundleVersio
 - [ ] İmza doğrulandı. (B-3)
 - [ ] `UIBackgroundModes`, mikrofon, kamera, Face ID, "her zaman" konum metni yok. (A-1, A-2)
 - [ ] Sürüm ve derleme numarası beklenen değerde; görünen ad "Ikimo".
-- [ ] Transporter ile yüklendi; "Missing Compliance" çıkmadı; ITMS e-postası gelmedi. (B-1, B-4)
+- [ ] JS paketinde gerçek iOS reklam birimleri var: `strings -n 8 "$APP/main.jsbundle" | grep -o "ca-app-pub-4475107857161348/[0-9]*" | sort -u`. (Google'ın test kimlikleri de görünür; kütüphanenin sabit tablosudur, `testAds` kapalıyken kullanılmaz.)
+- [ ] Yüklendi; "Missing Compliance" çıkmadı; ITMS e-postası gelmedi. (B-1, B-4)
+
+```bash
+ASC_UPLOAD_TIMEOUT=45m asc builds upload --app 6843742179 --ipa build/export/Ikimo.ipa   # varsayılan süre yetmiyor
+asc builds wait --app 6843742179 --latest
+```
 
 ### 4.6 Simülatör için Release derlemesi (iPad denemesi ve ekran görüntüleri)
 

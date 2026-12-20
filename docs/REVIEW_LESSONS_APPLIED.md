@@ -8,7 +8,7 @@ Komutlar depo kökünden çalışır. "Mağaza prebuild'i": `IKIMO_RELEASE=1 npx
 
 | Ders | Ikimo'da | Denetim |
 |---|---|---|
-| A-1 Arka plan kipi | Hiç arka plan kipi yok (ses, konum, uzak bildirim). | `grep -c UIBackgroundModes ios/Ikimo/Info.plist` → `0` |
+| A-1 Arka plan kipi | Ses, konum ve `fetch` kipi yok; yalnızca `remote-notification` (uygulama bildirimle uyanır, `src/services/background.ts`). | `/usr/libexec/PlistBuddy -c "Print :UIBackgroundModes" ios/Ikimo/Info.plist` → yalnızca `remote-notification` |
 | A-2 İzin metinleri | Yalnızca iki metin: uygulama açıkken konum (iftar) ve izleme (reklam). Geliştirme istemcisinin "yerel ağ" metni mağaza derlemesinde çıkarılır. | Mağaza prebuild'i, sonra `grep UsageDescription ios/Ikimo/Info.plist` → iki satır |
 | A-2 İki dilde | İzin metinleri TR ve EN. | `cat ios/Ikimo/Supporting/tr.lproj/InfoPlist.strings` |
 | A-3 Ad uyumu | Cihazdaki ad "Ikimo"; mağaza adı "Ikimo: …" ile başlar. | `grep -n '"name"' app.json`; `python3 scripts/appstore/metadata.py --check` |
