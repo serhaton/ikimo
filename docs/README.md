@@ -1,6 +1,6 @@
 # docs/
 
-Ikimo'nun yazılı belgeleri, mağaza metinleri ve web sitesi. Site ve mağaza metinleri iki dilde (Türkçe, İngilizce). Bu klasör GitHub Pages ile `https://serhaton.com/ikimo/` adresinde yayınlanır.
+Ikimo'nun yazılı belgeleri, mağaza metinleri ve web sitesi. Site ve mağaza metinleri iki dilde (Türkçe, İngilizce). Bu klasör GitHub Pages ile `https://ikimo-app.com/` adresinde yayınlanır.
 
 ## İçinde ne var
 
@@ -18,7 +18,7 @@ Ikimo'nun yazılı belgeleri, mağaza metinleri ve web sitesi. Site ve mağaza m
 | `store/icon-*.png`, `store/feature-graphic-*.png` | Mağaza ikonları ve Play feature graphic (`scripts/make-assets.py` üretir). |
 | `index.html` | Dil seçici: tarayıcı dili Türkçeyse `tr/`, değilse `en/`. |
 | `tr/`, `en/` | Site sayfaları: `index.html` (tanıtım), `support.html`, `privacy.html`, `terms.html`, `account-deletion.html`. |
-| `k/index.html` | Davet karşılama sayfası: `https://serhaton.com/ikimo/k/?c=KOD`. Kodu büyük harflerle gösterir, uygulamayı açmayı dener, mağaza düğmelerini sunar. |
+| `k/index.html` | Davet karşılama sayfası: `https://ikimo-app.com/k/?c=KOD`. Kodu büyük harflerle gösterir, uygulamayı açmayı dener, mağaza düğmelerini sunar. |
 | `style.css` | Sitenin tek stil dosyası. |
 | `assets/` | Site ikonu ve paylaşım görselleri (`icon.png`, `og-tr.png`, `og-en.png`). |
 | `.well-known/` | Evrensel bağlantı dosyalarının **şablonları**; asılları alan adının kökünde durmalı (içindeki README'ye bak). |
@@ -45,16 +45,16 @@ Ikimo'nun yazılı belgeleri, mağaza metinleri ve web sitesi. Site ve mağaza m
 
 ## Nasıl yayınlanır
 
-GitHub Pages, `main` dalının `docs/` klasöründen yayınlar (depo ayarı: Pages → Source: Deploy from a branch → `main` / `docs`). Depo adı `ikimo` olduğu için adres `serhaton.com/ikimo` olur. Push'tan birkaç dakika sonra site güncellenir.
+GitHub Pages, `main` dalının `docs/` klasöründen yayınlar (depo ayarı: Pages → Source: Deploy from a branch → `main` / `docs`). Özel alan adı `ikimo-app.com` (depo ayarı: Pages → Custom domain; `CNAME` dosyası bunu tutar, silinmez). Eski `serhaton.com/ikimo/...` adresleri GitHub tarafından buraya yönlendirilir. Push'tan birkaç dakika sonra site güncellenir.
 
 Yayın günü `scripts/make-site.py` içinde `APP_STORE_URL` yazılır ve `LIVE` bayrakları açılır; o zamana kadar mağaza düğmeleri "Çok yakında" notuyla, davet sayfasında gizli durur.
 
 ## Kök alan adında durması gerekenler
 
-Bu depo `serhaton.com/ikimo/` altında yayınlandığı için şu üç dosya buradan **sunulamaz**; `serhaton.com` kökünü yayınlayan yere kopyalanmalıdır:
+Site alan adının kökünde yayınlandığı için şu üç dosya doğrudan bu klasörden sunulur (`.nojekyll` sayesinde nokta ile başlayan klasör de yayınlanır):
 
-| Adres | Şablon |
+| Adres | Dosya |
 |---|---|
-| `https://serhaton.com/.well-known/apple-app-site-association` | `.well-known/apple-app-site-association` |
-| `https://serhaton.com/.well-known/assetlinks.json` | `.well-known/assetlinks.json` |
-| `https://serhaton.com/app-ads.txt` | `app-ads.txt` |
+| `https://ikimo-app.com/.well-known/apple-app-site-association` | `.well-known/apple-app-site-association` |
+| `https://ikimo-app.com/.well-known/assetlinks.json` | `.well-known/assetlinks.json` |
+| `https://ikimo-app.com/app-ads.txt` | `app-ads.txt` |

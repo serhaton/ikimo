@@ -7,12 +7,12 @@
         ],
         "components": [
           {
-            "/": "/ikimo/k",
+            "/": "/k",
             "comment": "Davet karşılama (eğik çizgisiz)"
           },
           {
-            "/": "/ikimo/k/*",
-            "comment": "Davet: /ikimo/k/?c=KOD ve /ikimo/k/KOD"
+            "/": "/k/*",
+            "comment": "Davet: /k/?c=KOD ve /k/KOD"
           }
         ]
       }

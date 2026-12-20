@@ -12,14 +12,14 @@ Yerel derleme tarifleri önceki uygulamalarda çalışan tariflerin Ikimo'ya uya
 - [ ] **Supabase:** proje `ikimo` (Frankfurt); göçler gönderildi, fonksiyonlar dağıtıldı; Auth → Providers altında Apple (Client IDs: `com.serhatonal.ikimo`) ve Google (web ve iOS istemci kimlikleri) açık. E-posta/şifre girişi kapalı.
 - [ ] **Google istemci kimlikleri:** Google Cloud'da Web, iOS ve Android (paket adı + imza SHA-1; hem yükleme anahtarı hem Play imzalama anahtarı) OAuth istemcileri oluşturuldu; `.env` içinde `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` ve `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`; `app.json` → Google giriş eklentisindeki `iosUrlScheme` gerçek değerle değişti.
 - [ ] **Bildirim:** APNs anahtarı (.p8) ve FCM hizmet hesabı Supabase gizli değerlerine yazıldı (`supabase secrets set`); `google-services.json` depo dışında ve derlemede yerinde. Anahtarlar depoda yok. (H-7)
-- [ ] **Evrensel bağlantı:** `https://serhaton.com/.well-known/apple-app-site-association` ve `assetlinks.json` alan adının kökünde ([.well-known/README.md](.well-known/README.md)).
+- [ ] **Evrensel bağlantı:** `https://ikimo-app.com/.well-known/apple-app-site-association` ve `assetlinks.json` yayında ([.well-known/README.md](.well-known/README.md)).
 - [ ] **AdMob:** iki uygulama (iOS, Android) ve her biri için iki birim (banner, rewarded) oluşturuldu. Uygulama kimlikleri `app.json` → reklam eklentisi → `iosAppId` / `androidAppId`; birimler `src/services/ads.config.ts`. `app.json` içindeki Google örnek kimlikleri gerçekleriyle değişti; başka uygulamaya ait kimlik yok. (D-12)
 - [ ] **AdMob içerik sınırı:** iki uygulamada da Ad content rating = G. (A-13)
 - [ ] **AdMob izin mesajı:** Privacy & messaging → European regulations mesajı iki uygulama için oluşturuldu ve yayınlandı. (D-9)
 - [ ] **Satın alma:** altı tek seferlik ürün ve `Ikimo Plus` abonelik grubu (aylık, yıllık) iki mağazada oluşturuldu; fiyat, iki dilde ad ve açıklama, inceleme görseli ve notu girildi ([store/app-store.md](store/app-store.md) bölüm 11). (E-1)
 - [ ] **Android yükleme anahtarı:** `~/.android-keys/ikimo-upload.jks` üretildi ve yedeklendi; `~/.gradle/gradle.properties` içinde dört satır var (aşağıda). (H-7)
 - [ ] **Play testçileri:** 12 testçi kapalı test listesinde ve License testing listesinde; 14 günün başlangıcı takvimde. (C-1, C-6)
-- [ ] **Site:** `https://serhaton.com/ikimo/` açılıyor; `https://serhaton.com/app-ads.txt` içinde AdMob yayıncı satırı var. (D-3)
+- [ ] **Site:** `https://ikimo-app.com/` açılıyor; `https://ikimo-app.com/app-ads.txt` içinde gerçek AdMob yayıncı satırı var. (D-3)
 - [ ] **Diyanet erişimi** (isteğe bağlı): kimlik bilgileri Supabase gizli değerlerinde; yoksa Türkiye'de de cihazda hesap kullanılır ve inceleme notundan Diyanet satırı silinir.
 - [ ] **Git:** `git config user.email` → `serhaton@gmail.com`; `git log --format=%ae | sort -u` tek satır. (H-8)
 
@@ -49,7 +49,7 @@ keytool -genkeypair -v -storetype JKS -keystore ~/.android-keys/ikimo-upload.jks
   - `name: "Ikimo"`, `orientation: "portrait"`, `userInterfaceStyle: "dark"`, `ios.supportsTablet: true`
   - `ios.bundleIdentifier` ve `android.package`: `com.serhatonal.ikimo`; `ios.appleTeamId: "UL2V6DD422"`
   - `ios.infoPlist.ITSAppUsesNonExemptEncryption: false` (B-4), `CFBundleAllowMixedLocalizations: true`
-  - `ios.usesAppleSignIn: true`, `ios.associatedDomains: ["applinks:serhaton.com"]`
+  - `ios.usesAppleSignIn: true`, `ios.associatedDomains: ["applinks:ikimo-app.com"]`
   - `["expo-audio", { "microphonePermission": false, "enableBackgroundPlayback": false }]` (A-1, A-2)
   - `expo-location`: yalnızca "kullanırken" metni; arka plan konumu kapalı (A-1, A-2)
   - `expo-notifications`: arka plan uzak bildirimi kapalı (A-1)
@@ -73,7 +73,7 @@ grep -rn "c[a]-app-pub-" src app.json    # src: boş; app.json: yalnızca Ikimo'
 grep -rniE "yakında|coming soon" src app locales
 ```
 
-- [ ] `src/services/links.ts` → `https://serhaton.com/ikimo/<dil>/privacy.html`, `terms.html`, `support.html`. (A-10, H-9)
+- [ ] `src/services/links.ts` → `https://ikimo-app.com/<dil>/privacy.html`, `terms.html`, `support.html`. (A-10, H-9)
 - [ ] Reklam kuralı sayıları (`src/game/adPolicy.ts`) inceleme notu, destek ve gizlilik sayfalarıyla aynı: banner yalnızca "Kartlarım"ın altında, ilk 3 oturumda yok, en az 2 kart; ek yuva 7 gün; tema denemesi 48 saat; tam ekran reklam yok. (D-8)
 - [ ] Hizmet anahtarı (service role) uygulamada ve depoda yok: (H-7)
 
@@ -199,7 +199,7 @@ unzip -q build/export/Ikimo.ipa -d build/ipa-check
 APP=build/ipa-check/Payload/Ikimo.app
 
 codesign -d --entitlements - "$APP"
-# OLMALI: com.apple.developer.applesignin, com.apple.developer.associated-domains (applinks:serhaton.com),
+# OLMALI: com.apple.developer.applesignin, com.apple.developer.associated-domains (applinks:ikimo-app.com),
 #         aps-environment = production, com.apple.security.application-groups
 # OLMAMALI: icloud, healthkit, başka bir yetki
 
@@ -244,7 +244,7 @@ grep -c 'android:allowBackup="false"' "$M"                # 1 (C-13)
 grep -E "RECORD_AUDIO|EXTERNAL_STORAGE|SYSTEM_ALERT_WINDOW|ACCESS_FINE_LOCATION|ACCESS_BACKGROUND_LOCATION|FOREGROUND_SERVICE|ACTIVITY_RECOGNITION" "$M"   # yalnızca tools:node="remove" satırları
 grep -n "ACCESS_COARSE_LOCATION\|POST_NOTIFICATIONS" "$M"  # ikisi de var (yaklaşık konum, bildirim)
 grep -n "com.google.android.gms.ads.APPLICATION_ID" -A1 "$M"       # Ikimo'nun Android AdMob kimliği
-grep -n 'android:autoVerify="true"' -A8 "$M"               # https serhaton.com /ikimo/k
+grep -n 'android:autoVerify="true"' -A8 "$M"               # https ikimo-app.com /k
 grep -n "ikimo-release-signing" android/app/build.gradle   # imza eklentisi çalıştı (H-7)
 grep -n "RoomDatabase" android/app/proguard-rules.pro      # keep kuralı (C-4)
 grep -n "versionCode\|versionName" android/app/build.gradle
@@ -271,7 +271,7 @@ keytool -list -v -keystore ~/.android-keys/ikimo-upload.jks -alias ikimo-upload 
 
 ~/Library/Android/sdk/platform-tools/adb install -r android/app/build/outputs/apk/release/app-release.apk
 ~/Library/Android/sdk/platform-tools/adb logcat -s AndroidRuntime ReactNativeJS
-~/Library/Android/sdk/platform-tools/adb shell pm get-app-links com.serhatonal.ikimo    # serhaton.com: verified
+~/Library/Android/sdk/platform-tools/adb shell pm get-app-links com.serhatonal.ikimo    # ikimo-app.com: verified
 ```
 
 - [ ] Release APK gerçek cihazda açıldı, çökme yok; bir kart delindi. (C-4, C-10)

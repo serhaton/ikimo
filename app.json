@@ -19,7 +19,7 @@
       "supportsTablet": true,
       "requireFullScreen": true,
       "usesAppleSignIn": true,
-      "associatedDomains": ["applinks:serhaton.com"],
+      "associatedDomains": ["applinks:ikimo-app.com"],
       "infoPlist": {
         "CFBundleDevelopmentRegion": "en",
         "CFBundleAllowMixedLocalizations": true,
@@ -53,7 +53,7 @@
         {
           "action": "VIEW",
           "autoVerify": true,
-          "data": [{ "scheme": "https", "host": "serhaton.com", "pathPrefix": "/ikimo/k" }],
+          "data": [{ "scheme": "https", "host": "ikimo-app.com", "pathPrefix": "/k" }],
           "category": ["BROWSABLE", "DEFAULT"]
         }
       ]

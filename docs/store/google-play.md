@@ -19,8 +19,8 @@ Mağazaya yapıştırılan metinler `scripts/appstore/metadata.py` içinde durur
 | Alan | Değer |
 |---|---|
 | E-posta | `serhaton@gmail.com` |
-| Web sitesi | `https://serhaton.com/ikimo/` |
-| Gizlilik politikası | `https://serhaton.com/ikimo/en/privacy.html` |
+| Web sitesi | `https://ikimo-app.com/` |
+| Gizlilik politikası | `https://ikimo-app.com/en/privacy.html` |
 
 ## 3. Mağaza girişi
 
@@ -96,8 +96,8 @@ GOOD TO KNOW
 IKIMO PLUS
 Ikimo Plus is an optional auto-renewable subscription, monthly or yearly: unlimited cards, unlimited shared and weekly cards, groups larger than two, and every theme pack while the subscription is active. Payment is charged to your store account at confirmation. The subscription renews automatically unless it is cancelled at least 24 hours before the end of the current period. You can manage or cancel it in your store account settings.
 
-Terms of use: https://serhaton.com/ikimo/en/terms.html
-Privacy policy: https://serhaton.com/ikimo/en/privacy.html
+Terms of use: https://ikimo-app.com/en/terms.html
+Privacy policy: https://ikimo-app.com/en/privacy.html
 ```
 <!-- /meta -->
 
@@ -171,8 +171,8 @@ BİLMEN GEREKENLER
 IKIMO PLUS
 Ikimo Plus isteğe bağlı, kendiliğinden yenilenen bir aboneliktir (aylık ya da yıllık): sınırsız kart, sınırsız ortak ve haftalık kart, ikiden büyük gruplar ve abonelik sürdükçe bütün tema paketleri. Ödeme, onayladığında mağaza hesabından alınır. Abonelik, dönem bitmeden en az 24 saat önce iptal edilmezse kendiliğinden yenilenir. Mağaza hesabının ayarlarından yönetebilir ya da iptal edebilirsin.
 
-Kullanım koşulları: https://serhaton.com/ikimo/tr/terms.html
-Gizlilik politikası: https://serhaton.com/ikimo/tr/privacy.html
+Kullanım koşulları: https://ikimo-app.com/tr/terms.html
+Gizlilik politikası: https://ikimo-app.com/tr/privacy.html
 ```
 <!-- /meta -->
 
@@ -531,7 +531,7 @@ Hepsi dolmadan sürüm incelemeye gönderilemez; Console'dan elle girilir.
 
 ### 5.1 Privacy policy
 
-`https://serhaton.com/ikimo/en/privacy.html`
+`https://ikimo-app.com/en/privacy.html`
 
 ### 5.2 App access
 
@@ -597,7 +597,7 @@ Kaynak: Google'ın AdMob SDK'sı için yayımladığı veri listesi (`developers
 | Does your app collect or share any of the required user data types? | **Yes** |
 | Is all of the user data collected by your app encrypted in transit? | **Yes** |
 | Which methods of account creation does your app support? | **OAuth** (Google ile giriş; iOS'ta ayrıca Apple). Kullanıcı adı/şifre yok. |
-| Delete account URL | `https://serhaton.com/ikimo/en/account-deletion.html` |
+| Delete account URL | `https://ikimo-app.com/en/account-deletion.html` |
 | Do you provide a way for users to request that some or all of their data is deleted without deleting the account? | **Yes**: kullanıcı kartlarını ve damgalarını uygulamadan tek tek siler. |
 
 **İşaretlenecek veri türleri**
@@ -629,4 +629,4 @@ Kişisel geliştirici hesabı: üretime geçmeden önce **en az 12 testçiyle ke
 
 ## 7. Uygulama bağlantıları (App Links)
 
-Davet bağlantısı `https://serhaton.com/ikimo/k/?c=KOD` uygulamayı doğrudan açsın diye `https://serhaton.com/.well-known/assetlinks.json` dosyası alan adının kökünde durmalıdır. Şablon: `docs/.well-known/assetlinks.json`. SHA-256 değeri Play Console → Setup → App signing → "App signing key certificate" altındadır (yükleme anahtarının değil, Play'in imzalama anahtarının parmak izi; yerel denemeler için yükleme anahtarınınki de eklenebilir).
+Davet bağlantısı `https://ikimo-app.com/k/?c=KOD` uygulamayı doğrudan açsın diye `https://ikimo-app.com/.well-known/assetlinks.json` yayında olmalıdır. Şablon: `docs/.well-known/assetlinks.json`. SHA-256 değeri Play Console → Setup → App signing → "App signing key certificate" altındadır (yükleme anahtarının değil, Play'in imzalama anahtarının parmak izi; yerel denemeler için yükleme anahtarınınki de eklenebilir).

@@ -4,7 +4,7 @@ Sırayla. Her maddede ne yapılacağı, nerede yapılacağı ve bittiğini nası
 
 ## 1. GitHub deposu ve site (yapıldı)
 
-Depo açıldı: https://github.com/serhaton/ikimo (herkese açık, `main`). GitHub Pages `main` dalının `/docs` klasöründen yayında: https://serhaton.com/ikimo/
+Depo açıldı: https://github.com/serhaton/ikimo (herkese açık, `main`). GitHub Pages `main` dalının `/docs` klasöründen, özel alan adıyla yayında: https://ikimo-app.com/ (alan adı GoDaddy'de; DNS: dört A, dört AAAA, `www` → `serhaton.github.io`; hesap düzeyinde doğrulandı; HTTPS zorunlu). Eski `serhaton.com/ikimo/...` adresleri buraya yönlenir.
 
 Bu klasördeki depo kişisel hesaba ayarlı (`.git/config`, depoya girmez): commit'ler `serhaton@gmail.com` ile atılır, düz `git push` kişisel hesabın jetonunu kullanır. Depoyu başka bir yere yeniden klonlarsan iki ayarı tekrar yap:
 
@@ -18,13 +18,14 @@ Her push'tan önce: `sh scripts/secret-scan.sh`
 
 ## 2. Alan adının kökündeki üç dosya
 
-GitHub Pages bu depoyu `serhaton.com/ikimo/` altında yayınlar; aşağıdakiler ise alan adının **kökünde** aranır. `serhaton.com` kökünü yayınlayan depoya kopyala (başka uygulamaların kayıtları varsa Ikimo'nunkini listeye **ekle**):
+Site `ikimo-app.com` kökünde yayınlandığı için üçü de bu depodan (`docs/`) sunulur; başka depoya kopyalamak gerekmez.
 
-1. **Yapıldı.** `apple-app-site-association` `serhaton/serhaton.github.io` deposuna eklendi (`.nojekyll` ile birlikte) ve yayında; Apple'ın CDN'i de dosyayı görüyor. İçindeki takım kimliği `UL2V6DD422` (bu makinedeki Xcode imza takımı); uygulamayı başka bir takımla yayınlayacaksan o depodaki dosyada değiştir.
-2. `docs/.well-known/assetlinks.json` → `https://serhaton.com/.well-known/assetlinks.json`. Parmak izini Play Console → Setup → App signing → SHA-256 değeriyle değiştir.
-3. `app-ads.txt` kökte zaten var. AdMob'da Ikimo için ayrı bir yayıncı kimliği kullanılmayacaksa bir şey yapma; kullanılacaksa satırını o dosyaya ekle.
+1. `docs/.well-known/apple-app-site-association` → https://ikimo-app.com/.well-known/apple-app-site-association yayında. Takım kimliği `UL2V6DD422`; uygulamayı başka bir takımla yayınlayacaksan bu dosyada değiştir.
+2. `docs/.well-known/assetlinks.json` → https://ikimo-app.com/.well-known/assetlinks.json. Parmak izini Play Console → Setup → App signing → SHA-256 değeriyle değiştir.
+3. `docs/app-ads.txt` → https://ikimo-app.com/app-ads.txt. Yer tutucu `pub-XXXXXXXXXXXXXXXX` yerine AdMob yayıncı kimliğini yaz. Mağaza kayıtlarındaki geliştirici sitesi `https://ikimo-app.com/` olmalı; AdMob dosyayı o alan adında arar.
+4. Yeni derleme mağazada yayına girdikten sonra: `serhaton/serhaton.github.io` deposundaki `.well-known/apple-app-site-association` içinde yalnızca Ikimo'nun kaydı var (eski `serhaton.com/ikimo/k` davetleri için). Eski derleme kullanılmaz olunca Ikimo kaydını çıkar; o dosyada başka uygulamanın kaydı varsa dosyayı silme.
 
-Denetim komutları: `docs/.well-known/README.md`. Bu yapılmadan davet bağlantısı uygulamayı doğrudan açmaz (sayfa açılır, oradan "Uygulamada aç" çalışır).
+Denetim komutları: `docs/.well-known/README.md`. Bu dosyalar yayında değilse davet bağlantısı uygulamayı doğrudan açmaz (sayfa açılır, oradan "Uygulamada aç" çalışır).
 
 ## 3. Supabase (proje: `ikimo`, kimlik `uegammcxoqngfvvtyhos`)
 
@@ -134,7 +135,7 @@ npx eas-cli@latest build --profile production --platform all
 - Widget'lar: iOS küçük, orta ve iki kilit ekranı boyutu; Android 4×2; kart seçimi; 30 delikli kartın sığması.
 - Gerçek satın alma (sandbox) ve "Satın alımları geri yükle"; gerçek reklam (test kimlikleriyle) ve rıza formu.
   - Sandbox satın alması için telefonda bir **sandbox test hesabı** açık olmalı: Ayarlar → Geliştirici → Sandbox Apple Hesabı. Kendi Apple hesabınla denersen "You are not authorised to make purchases of this InApp in Sandbox" hatası çıkar. Test hesabı App Store Connect → Kullanıcılar ve Erişim → Sandbox altında (bir tane kayıtlı).
-- Evrensel bağlantı: `https://serhaton.com/ikimo/k/?c=KOD` uygulamayı açıyor mu (madde 2'den sonra).
+- Evrensel bağlantı: `https://ikimo-app.com/k/?c=KOD` uygulamayı açıyor mu (madde 2'den sonra).
 - iPad'de bütün ekranlar (Apple iPad'de de inceler).
 - Mağaza ekran görüntüleri: `python3 scripts/store-shots.py --tour` (ekran görüntüsü kipinde Release derleme; komut dosyanın başında). Uygulama sahneleri kendisi açar, "Open in Ikimo?" sorusu çıkmaz. Siteye kopyalamak için: `python3 scripts/make-site.py --shots build/shots`.
 - Kart sıralama (basılı tut + sürükle; kenara gelince liste kendiliğinden kayar), ilk açılış tanıtımı ve Ayarlar → "Tanıtımı izle", Paskalya kartının koyu teması.

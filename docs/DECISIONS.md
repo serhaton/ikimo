@@ -133,7 +133,7 @@ Yapım sırasında soru sorulmadan verilen kararlar. Her satır: ne karar verild
 
 | Karar | Neden | Değiştirmek için |
 |---|---|---|
-| Site `docs/` altında, GitHub Pages ile `https://serhaton.com/ikimo/`; sayfalar `scripts/make-site.py` ile üretilir | Tek kaynak, iki dil | `scripts/make-site.py` |
+| Site `docs/` altında, GitHub Pages ile `https://ikimo-app.com/`; sayfalar `scripts/make-site.py` ile üretilir | Tek kaynak, iki dil | `scripts/make-site.py` |
 | Davet sayfası `docs/k/index.html`: uygulama yüklüyse açar, değilse mağazaya yönlendirir; mağaza bağlantıları yayına kadar kapalı | Bağlantı yayından önce ölü mağaza sayfasına gitmesin | `APP_STORE_URL`, `LIVE` (`scripts/make-site.py`) |
 | Mağaza metinleri depoda ve uzunlukları betikle denetlenir; inceleme notundaki İngilizce arayüz yazıları uygulamadakiyle birebir | A-16, A-18, I-11 | `scripts/appstore/metadata.py`, `docs/store/*` |
 | Sezonluk anahtar kelime takvimi: 8 Oca, 8 Şub, 22 Şub, 6 Mar, 22 Mar 2027 | Yılbaşı → 14 Şubat → Ramazan → Paskalya sırası | `docs/store/seasonal-keywords.md` |

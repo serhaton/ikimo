@@ -36,7 +36,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DOCS = [os.path.join(ROOT, 'docs', 'store', name) for name in ('app-store.md', 'google-play.md', 'seasonal-keywords.md')]
 
-SITE = 'https://serhaton.com/ikimo'
+SITE = 'https://ikimo-app.com'
 BUNDLE_ID = 'com.serhatonal.ikimo'
 
 # App Store Connect ve Play Console sınırları.
@@ -90,8 +90,8 @@ GOOD TO KNOW
 IKIMO PLUS
 Ikimo Plus is an optional auto-renewable subscription, monthly or yearly: unlimited cards, unlimited shared and weekly cards, groups larger than two, and every theme pack while the subscription is active. Payment is charged to your store account at confirmation. The subscription renews automatically unless it is cancelled at least 24 hours before the end of the current period. You can manage or cancel it in your store account settings.
 
-Terms of use: https://serhaton.com/ikimo/en/terms.html
-Privacy policy: https://serhaton.com/ikimo/en/privacy.html"""
+Terms of use: https://ikimo-app.com/en/terms.html
+Privacy policy: https://ikimo-app.com/en/privacy.html"""
 
 DESCRIPTION_TR = """Ikimo, bir hedefi ya da yapılacaklar listesini delgi kartına çevirir. Biten her iş kartta bir delik ya da damga olur. Kart dolunca ödül açılır.
 
@@ -135,8 +135,8 @@ BİLMEN GEREKENLER
 IKIMO PLUS
 Ikimo Plus isteğe bağlı, kendiliğinden yenilenen bir aboneliktir (aylık ya da yıllık): sınırsız kart, sınırsız ortak ve haftalık kart, ikiden büyük gruplar ve abonelik sürdükçe bütün tema paketleri. Ödeme, onayladığında mağaza hesabından alınır. Abonelik, dönem bitmeden en az 24 saat önce iptal edilmezse kendiliğinden yenilenir. Mağaza hesabının ayarlarından yönetebilir ya da iptal edebilirsin.
 
-Kullanım koşulları: https://serhaton.com/ikimo/tr/terms.html
-Gizlilik politikası: https://serhaton.com/ikimo/tr/privacy.html"""
+Kullanım koşulları: https://ikimo-app.com/tr/terms.html
+Gizlilik politikası: https://ikimo-app.com/tr/privacy.html"""
 
 TEXTS = {
     'en': {
@@ -301,7 +301,7 @@ A lifestyle app for a general audience. Not directed at children under 13; not i
 3. ACCOUNT
 No account is needed to review the app. Sign-in (Apple or Google) is optional: asked only when sharing or joining a card, or from Settings > "Back up your cards".
 Shared card without a second account: create a shared card, then tap "Try with a demo partner" on the invite screen. A local simulated partner ("demo") fills its halves.
-Account deletion: Settings > "Delete account". Web: https://serhaton.com/ikimo/en/account-deletion.html
+Account deletion: Settings > "Delete account". Web: https://ikimo-app.com/en/account-deletion.html
 
 4. HOW TO USE IT
 First launch: a sample card, "Who will you fill it with?", then a first card. The first time "My cards" opens, a short animated tour plays once ("Skip" closes it; Settings > "Watch the intro" replays it).

@@ -17,11 +17,13 @@ describe('davet kodu', () => {
   });
 
   test('bağlantıdan kod okunur', () => {
-    expect(inviteUrl('https://serhaton.com/ikimo', 'K7M2PQ4X')).toBe('https://serhaton.com/ikimo/k/?c=K7M2PQ4X');
+    expect(inviteUrl('https://ikimo-app.com', 'K7M2PQ4X')).toBe('https://ikimo-app.com/k/?c=K7M2PQ4X');
+    expect(parseInviteUrl('https://ikimo-app.com/k/?c=K7M2PQ4X')).toBe('K7M2PQ4X');
+    // Eski alan adıyla paylaşılmış davetler de çözülür.
     expect(parseInviteUrl('https://serhaton.com/ikimo/k/?c=K7M2PQ4X')).toBe('K7M2PQ4X');
     expect(parseInviteUrl('ikimo://k/K7M2PQ4X')).toBe('K7M2PQ4X');
     expect(parseInviteUrl('/k?c=k7m2pq4x')).toBe('K7M2PQ4X');
-    expect(parseInviteUrl('https://serhaton.com/ikimo/tr/')).toBeNull();
+    expect(parseInviteUrl('https://ikimo-app.com/tr/')).toBeNull();
   });
 
   test('ebeveyn kapısı iki basamaklı toplama sorar', () => {

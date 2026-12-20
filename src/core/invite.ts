@@ -30,7 +30,7 @@ export function inviteUrl(siteUrl: string, code: string): string {
   return `${siteUrl}/k/?c=${code}`;
 }
 
-/** `https://serhaton.com/ikimo/k/?c=KOD`, `ikimo://k/KOD` ya da `/k?c=KOD` → kod. */
+/** `https://ikimo-app.com/k/?c=KOD`, `ikimo://k/KOD` ya da `/k?c=KOD` → kod. */
 export function parseInviteUrl(url: string): string | null {
   const query = /[?&]c=([^&#]+)/.exec(url);
   if (query?.[1]) return normalizeInviteCode(decodeURIComponent(query[1]));

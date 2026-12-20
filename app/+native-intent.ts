@@ -1,5 +1,5 @@
 /**
- * Dışarıdan gelen bağlantılar. Davet bağlantısı `https://serhaton.com/ikimo/k/?c=KOD`
+ * Dışarıdan gelen bağlantılar. Davet bağlantısı `https://ikimo-app.com/k/?c=KOD`
  * (evrensel bağlantı) ya da `ikimo://k/KOD` biçimindedir; ikisi de katılma ekranına çevrilir.
  */
 import { parseInviteUrl } from '@/core/invite';

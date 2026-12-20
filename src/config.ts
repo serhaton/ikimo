@@ -11,7 +11,7 @@ export const BUNDLE_ID = 'com.serhatonal.ikimo';
 export const APP_SCHEME = 'ikimo';
 
 /** Sitenin kökü (GitHub Pages, docs/ klasörü). */
-export const SITE_URL = 'https://serhaton.com/ikimo';
+export const SITE_URL = 'https://ikimo-app.com';
 
 export const SUPPORT_EMAIL = 'serhaton@gmail.com';
 

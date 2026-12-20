@@ -5,7 +5,7 @@ Ikimo sitesini üretir (yalnızca stdlib): docs/index.html, docs/tr/*, docs/en/*
   python3 scripts/make-site.py
   python3 scripts/make-site.py --shots build/shots   # ekran görüntülerini de kopyalar (Pillow)
 
-Site GitHub Pages ile docs/ klasöründen, https://serhaton.com/ikimo adresinde
+Site GitHub Pages ile docs/ klasöründen, https://ikimo-app.com adresinde
 yayınlanır. Sayfaları elle düzenleme; metni burada değiştir ve betiği yeniden
 çalıştır. Gizlilik metni docs/store/app-privacy.json ve mağaza beyanlarıyla
 aynı gerçeği anlatmalıdır (ders A-15).
@@ -19,7 +19,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = os.path.join(ROOT, 'docs')
-SITE = 'https://serhaton.com/ikimo'
+SITE = 'https://ikimo-app.com'
 EMAIL = 'serhaton@gmail.com'
 EFFECTIVE = {'tr': '18 Aralık 2026', 'en': 'December 18, 2026'}
 

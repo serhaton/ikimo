@@ -88,7 +88,7 @@ def og(lang, line1, line2):
     d.text((80, 150), "Ikimo", font=ImageFont.truetype(str(FONT), 120), fill=PAPER)
     d.text((80, 310), line1, font=ImageFont.truetype(str(FONT), 46), fill=YELLOW)
     d.text((80, 372), line2, font=ImageFont.truetype(str(FONT), 46), fill=YELLOW)
-    d.text((80, 500), "serhaton.com/ikimo", font=ImageFont.truetype(str(MONO), 28), fill="#A9A9B2")
+    d.text((80, 500), "ikimo-app.com", font=ImageFont.truetype(str(MONO), 28), fill="#A9A9B2")
     save(img, ROOT / f"docs/assets/og-{lang}.png", rgb=True)
 
 
