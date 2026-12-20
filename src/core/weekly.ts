@@ -91,3 +91,14 @@ export function pastWeeks(punches: readonly Punch[], currentWeek: string): strin
   const weeks = new Set(punches.filter((p) => p.period !== '').map((p) => weekStart(p.period)).filter((w) => w < currentWeek));
   return [...weeks].sort().reverse();
 }
+
+/**
+ * "Geçen haftalar" listesi: kartın ilk haftasından geçen haftaya kadar HER hafta (damgasız
+ * haftalar dahil), yeniden eskiye; en çok `max` hafta. Kartın ilk haftasından önceye düşen
+ * damgalı haftalar (eski sürüm, saat farkı) da listede yer alır.
+ */
+export function historyWeeks(punches: readonly Punch[], firstWeek: string, currentWeek: string, max = 12): string[] {
+  const weeks = new Set(pastWeeks(punches, currentWeek));
+  for (let week = addDays(currentWeek, -7); week >= firstWeek && weeks.size < max + 60; week = addDays(week, -7)) weeks.add(week);
+  return [...weeks].sort().reverse().slice(0, max);
+}

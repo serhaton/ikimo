@@ -45,10 +45,23 @@ async function deviceId(): Promise<string> {
   return useSettings.getState().deviceUserId;
 }
 
-/** Bildirimdeki adresi açar (ikimo://card/<id>). */
-function open(data: unknown): void {
-  const url = (data as { url?: unknown } | null)?.url;
-  if (typeof url !== 'string') return;
+/**
+ * Bildirimin adresi (ikimo://card/<id>). iOS'ta uzaktan gelen bildirimde expo-notifications
+ * `data`yı yükün `body` alanından okur; eski sunucu sürümü adresi en üste koyuyordu, o da
+ * tetikleyicinin ham yükünden okunur.
+ */
+function urlOf(request: { content: { data?: unknown }; trigger?: unknown }): string | null {
+  const fromData = (request.content.data as { url?: unknown } | null | undefined)?.url;
+  if (typeof fromData === 'string') return fromData;
+  const payload = (request.trigger as { payload?: { url?: unknown; body?: { url?: unknown } } } | null | undefined)?.payload;
+  const raw = payload?.url ?? payload?.body?.url;
+  return typeof raw === 'string' ? raw : null;
+}
+
+/** Bildirimdeki adresi açar. */
+function open(request: { content: { data?: unknown }; trigger?: unknown }): void {
+  const url = urlOf(request);
+  if (!url) return;
   const match = /card\/([0-9A-Za-z-]+)/.exec(url);
   if (match) router.push(`/card/${match[1]}` as Href);
 }
@@ -71,10 +84,10 @@ export const notifications = {
     }
     // Uygulama öndeyken bildirim geldi: kartlar (ve onlarla birlikte widget) yenilenir.
     n.addNotificationReceivedListener(() => void refreshCards());
-    n.addNotificationResponseReceivedListener((response) => open(response.notification.request.content.data));
+    n.addNotificationResponseReceivedListener((response) => open(response.notification.request));
     try {
       const last = n.getLastNotificationResponse();
-      if (last) setTimeout(() => open(last.notification.request.content.data), 400);
+      if (last) setTimeout(() => open(last.notification.request), 400);
     } catch {
       // yok say
     }

@@ -5,7 +5,7 @@
  * Her yazma yinelenebilir: kart kimliği cihazda üretilir, damgalar (kart, sıra, kullanıcı, dönem)
  * tekildir; aynı istek iki kez gitse de tek satır kalır.
  */
-import { generateInviteCode } from '@/core/invite';
+import { newInviteCode } from '@/services/inviteCode';
 import type { OutboxOp } from '@/core/outbox';
 import { startDay } from '@/core/start';
 import type { Card, CardBundle, Item, ItemKind, Member, Punch, Reward } from '@/core/types';
@@ -226,7 +226,7 @@ export class SupabaseRepository implements Repository {
     fail(card.error);
     const uses = Math.max(1, (card.data?.max_members ?? 2) - 1);
     for (let attempt = 0; attempt < 4; attempt++) {
-      const code = generateInviteCode();
+      const code = newInviteCode();
       const { error } = await db.from('invites').insert({ code, card_id: cardId, created_by: createdBy, uses_left: uses });
       if (!error) return code;
       if (error.code !== '23505') fail(error);

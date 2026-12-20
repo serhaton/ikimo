@@ -2,7 +2,7 @@
  * Cihazdaki depo (MMKV). Girişsiz kullanıcının kartları, demo eşli kartlar ve tek cihaz
  * kipindeki onay kartları burada durur. Bütün işlemler senkron çalışır; arayüz gereği söz döner.
  */
-import { generateInviteCode } from '@/core/invite';
+import { newInviteCode } from '@/services/inviteCode';
 import type { MigrationSource } from '@/core/migration';
 import { mergePunches, type OutboxOp } from '@/core/outbox';
 import { punchKey, type CardBundle, type ItemKind, type Member } from '@/core/types';
@@ -179,7 +179,7 @@ export class LocalRepository implements Repository, MigrationSource {
 
   invite(_cardId: string, _createdBy: string): Promise<string> {
     // Cihazdaki kart başka telefona gönderilemez; kod yalnızca biçim olarak üretilir.
-    return Promise.resolve(generateInviteCode());
+    return Promise.resolve(newInviteCode());
   }
 
   preview(_code: string): Promise<InvitePreview> {

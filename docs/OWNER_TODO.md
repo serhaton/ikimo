@@ -51,6 +51,20 @@ Denetim komutları: `docs/.well-known/README.md`. Bu yapılmadan davet bağlant�
 - Her yıl: yeni Ramazan ve Paskalya satırlarını `first_day` ve `days` ile ekle (Paskalya'da `first_day` = Paskalya'dan 13 gün önce, `days` = 14). Gömülü yedek: `src/core/seasons.ts`.
 - Cihazda dene: başlangıç günü sabah 9'da bildirim geliyor mu (hesaptaki kartta sunucudan, girişsiz kartta yerel).
 
+### 3.9 Güvenlik sıkılaştırması (20 Aralık 2026) — yeni sürümle birlikte
+
+- **Bekliyor.** `supabase/migrations/20261220120000_security_hardening.sql`:
+  davet kodu 8 karaktere çıkar (eski 6 karakterli davetler silinir), davet önizlemesi gerçek kullanıcı kimliklerini göstermez, kart sahibi gizli işin yazarını değiştirip erken okuyamaz, yardımcı fonksiyonlar anonim çağrıya kapanır, süresi geçmiş davetler her gece silinir.
+- **Sıra önemli:** eski derleme 6 karakterli kod üretir; göç uygulanınca eski derlemede davet oluşturma hata verir. Göçü, 8 karakterli kod üreten derlemeyi mağazaya gönderdiğin gün uygula (henüz yayında sürüm yok, kullanıcı etkilenmez; yalnızca telefonundaki eski derleme etkilenir).
+  ```bash
+  npx supabase projects list            # bağlı proje uegammcxoqngfvvtyhos mu?
+  npx supabase db push --linked
+  ```
+- **Fonksiyon gönderme kuralı:** `notify` ve `remind` her zaman `--no-verify-jwt` ile gönderilir (veritabanı tetikleyicisi JWT'siz, `x-ikimo-hook` gizli başlığıyla çağırır). Bayrak unutulursa bildirimler sessizce durur:
+  ```bash
+  npx supabase functions deploy notify remind --remote=uegammcxoqngfvvtyhos --no-verify-jwt
+  ```
+
 ## 4. Google ile giriş
 
 Yapılanlar: Google Cloud projesi **Ikimo** (`ikimo-516915`, `serhaton@gmail.com`), OAuth onay ekranı (External, test modunda) ve iki istemci:
@@ -122,7 +136,8 @@ npx eas-cli@latest build --profile production --platform all
   - Sandbox satın alması için telefonda bir **sandbox test hesabı** açık olmalı: Ayarlar → Geliştirici → Sandbox Apple Hesabı. Kendi Apple hesabınla denersen "You are not authorised to make purchases of this InApp in Sandbox" hatası çıkar. Test hesabı App Store Connect → Kullanıcılar ve Erişim → Sandbox altında (bir tane kayıtlı).
 - Evrensel bağlantı: `https://serhaton.com/ikimo/k/?c=KOD` uygulamayı açıyor mu (madde 2'den sonra).
 - iPad'de bütün ekranlar (Apple iPad'de de inceler).
-- Mağaza ekran görüntüleri: `python3 scripts/store-shots.py` (önkoşullar dosyanın başında). Yeni iOS simülatörleri her `ikimo://` bağlantısında "Open in Ikimo?" diye sorar; her sahnede bir kez "Open"a dokunman gerekir. Bu makinede simülatör penceresi olmadığı için betik yapım sırasında çalıştırılamadı.
+- Mağaza ekran görüntüleri: `python3 scripts/store-shots.py --tour` (ekran görüntüsü kipinde Release derleme; komut dosyanın başında). Uygulama sahneleri kendisi açar, "Open in Ikimo?" sorusu çıkmaz. Siteye kopyalamak için: `python3 scripts/make-site.py --shots build/shots`.
+- Kart sıralama (basılı tut + sürükle; kenara gelince liste kendiliğinden kayar), ilk açılış tanıtımı ve Ayarlar → "Tanıtımı izle", Paskalya kartının koyu teması.
 - Android'de uygulama yapım sırasında hiç çalıştırılmadı (yalnızca prebuild ve manifest denetlendi); bir emülatörde ya da cihazda baştan sona dene.
 - Sesler: simülatör günlüğünde ses dosyası yükleme uyarısı görüldü (`FigFilePlayer err=-12864`); gerçek cihazda damga sesinin çaldığını doğrula.
 

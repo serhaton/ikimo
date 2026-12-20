@@ -1,12 +1,19 @@
-/** Davet kodu: 6 karakter, karışmayan harflerle (0/O ve 1/I yok), 7 gün geçerli. */
+/**
+ * Davet kodu: 8 karakter, karışmayan harflerle (0/O ve 1/I yok), 7 gün geçerli. 32 harften
+ * 8'i ≈ 1,1 trilyon olasılık: kod tahmin ederek başkasının kartına ulaşmak pratikte imkânsız.
+ */
 export const INVITE_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
-export const INVITE_LENGTH = 6;
+export const INVITE_LENGTH = 8;
 export const INVITE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
-/** Kodu üretir. `random` 0–1 arası sayı döndürür (testte sabitlenir). */
-export function generateInviteCode(random: () => number = Math.random): string {
+/**
+ * Kodu rastgele baytlardan üretir (uygulamada `expo-crypto`, testte sabit). Alfabe 32 harf,
+ * 256'yı tam böler: her harf eşit olasılıklı.
+ */
+export function generateInviteCode(bytes: ArrayLike<number>): string {
+  if (bytes.length < INVITE_LENGTH) throw new Error('invite_bytes');
   let code = '';
-  for (let i = 0; i < INVITE_LENGTH; i++) code += INVITE_ALPHABET[Math.floor(random() * INVITE_ALPHABET.length) % INVITE_ALPHABET.length];
+  for (let i = 0; i < INVITE_LENGTH; i++) code += INVITE_ALPHABET[(bytes[i] ?? 0) & 31];
   return code;
 }
 
@@ -27,7 +34,7 @@ export function inviteUrl(siteUrl: string, code: string): string {
 export function parseInviteUrl(url: string): string | null {
   const query = /[?&]c=([^&#]+)/.exec(url);
   if (query?.[1]) return normalizeInviteCode(decodeURIComponent(query[1]));
-  const path = /(?:^|\/)k\/([A-Za-z0-9]{6})(?:[/?#]|$)/.exec(url);
+  const path = /(?:^|\/)k\/([A-Za-z0-9]{8})(?:[/?#]|$)/.exec(url);
   return path?.[1] ? normalizeInviteCode(path[1]) : null;
 }
 

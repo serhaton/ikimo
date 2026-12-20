@@ -6,7 +6,7 @@
  *
  * Yayın derlemesinde kullanılmaz.
  */
-import { generateInviteCode } from '@/core/invite';
+import { newInviteCode } from '@/services/inviteCode';
 import type { OutboxOp } from '@/core/outbox';
 import type { CardBundle } from '@/core/types';
 import { newId } from '@/services/storage';
@@ -48,7 +48,7 @@ export class DevAccountRepository extends LocalRepository {
         rewards: bundle.card.rule === 'pair' ? [...bundle.rewards, { cardId, authorId: DEV_PARTNER.id, text: 'Sürpriz' }] : bundle.rewards,
       });
     }, BOT_DELAY_MS * 1.5);
-    return Promise.resolve(generateInviteCode());
+    return Promise.resolve(newInviteCode());
   }
 
   override preview(code: string): Promise<InvitePreview> {

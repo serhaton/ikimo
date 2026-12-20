@@ -46,7 +46,7 @@ export function SettingsScreen() {
   const adPrivacy = useAdPrivacyOptions();
   const { restoreAll } = usePurchase();
   const [busy, setBusy] = useState(false);
-  const ramadanListed = settings.showAllPacks || packMatchesLocale('ramadan', { region: deviceRegion(), language });
+  const ramadanListed = settings.showAllPacks || entitlements.plus || packMatchesLocale('ramadan', { region: deviceRegion(), language });
 
   /** Bildirim ayarı açılırken izin yoksa önce açıklama, sonra sistem penceresi. */
   const toggleNotify = async (patch: { notifyPartner?: boolean; notifyTurn?: boolean; quietHours?: boolean }) => {
@@ -118,6 +118,7 @@ export function SettingsScreen() {
           <Segmented<LanguagePreference> options={[{ value: 'system', label: t('settings.language.system') }, { value: 'tr', label: 'Türkçe' }, { value: 'en', label: 'English' }]} value={settings.language} onChange={(value) => settings.set({ language: value })} />
           <Toggle label={t('settings.sound')} value={settings.sfx} onChange={(sfx) => settings.set({ sfx })} />
           <Toggle label={t('settings.haptics')} value={settings.haptics} onChange={(haptics) => settings.set({ haptics })} />
+          <Row icon="play" title={t('settings.intro')} onPress={() => go('/intro')} testID="open-intro" />
           <Toggle label={t('settings.showAll')} value={settings.showAllPacks} onChange={(showAllPacks) => settings.set({ showAllPacks })} />
           {ramadanListed ? <Row icon="moon" title={t('settings.iftar')} detail={settings.iftar.enabled ? (settings.place?.name ?? t('settings.iftar.noPlace')) : t('settings.off')} onPress={() => go('/settings/iftar')} testID="open-iftar" /> : null}
         </Group>

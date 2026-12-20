@@ -94,6 +94,8 @@ async function apnsPost(sandbox: boolean, t: Token, m: PushMessage, jwt: string)
         'content-available': 1,
       },
       url: m.url,
+      // expo-notifications iOS'ta uzaktan bildirimin verisini `body` alanından okur.
+      body: { url: m.url },
     }),
   });
   if (res.ok) return 'sent';

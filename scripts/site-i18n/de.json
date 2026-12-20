@@ -1,0 +1,96 @@
+{
+  "title": "Ikimo — Geteilte Stempelkarten",
+  "description": "Mach aus Zielen und Hausarbeit Stempelkarten und fülle sie allein oder halb-halb mit jemandem. Für iPhone, iPad und Android.",
+  "eyebrow": "Halbe-halbe, gemeinsam",
+  "h1": "Stempelkarten, die ihr gemeinsam füllt.",
+  "lead": "Du stempelst die eine Hälfte des Herzens, die andere Person die andere. Ihr Handy meldet sich sofort, und eine volle Karte öffnet die Belohnung. Für Paare, Freunde, WGs und Familien.",
+  "shotsTitle": "Eine Karte für alles",
+  "shots": [
+    [
+      "pair",
+      "Das Herz füllt sich, wenn ihr beide es tut",
+      "Jeder Stempel hat zwei Hälften: eine für dich, eine für die andere Person. Die Karte zeigt, wer dran ist."
+    ],
+    [
+      "bingo",
+      "Bingo 2027",
+      "24 Ziele für das Jahr auf einem Feld. Feiere jede Reihe."
+    ],
+    [
+      "weekly",
+      "Hausarbeit im Wechsel",
+      "Müll, Abwasch, Kochen: Die Karte weiß, wessen Woche es ist. Vergangene Wochen sind nur einen Tipp entfernt."
+    ],
+    [
+      "valentine",
+      "Countdown zum 14. Februar",
+      "Schreibt euch gegenseitig eine Belohnung; sie bleibt bis zum großen Tag gesperrt."
+    ],
+    [
+      "family",
+      "Kinder tippen „Erledigt“, du bestätigst",
+      "Die Familien-Bestätigungskarte läuft auf einem Gerät; das Kind braucht kein Konto."
+    ],
+    [
+      "newcard",
+      "Wähle ein Paket",
+      "Klassisch, Ziele, Neujahr, Valentinstag, Ramadan und Ostern: jedes mit Design, Stempel und fertigen Karten."
+    ],
+    [
+      "easter",
+      "14 Eier bis Ostern",
+      "Saisonkarten kommen in ihren eigenen Farben."
+    ],
+    [
+      "share",
+      "Zeig deinen Fortschritt",
+      "Mach mit einem Tipp aus jeder Karte ein Bild für deine Story."
+    ]
+  ],
+  "featuresTitle": "Kleine Dinge, die zählen",
+  "features": [
+    [
+      "Sofortige Mitteilungen",
+      "Dein Handy meldet sich, sobald die andere Person stempelt. Ruhezeiten bleiben ruhig."
+    ],
+    [
+      "Fünf Kartenarten",
+      "Stempelkarte, 5×5-Bingo, Liste, wöchentliche Hausarbeit und Gutscheine. Allein oder mit bis zu 8 Personen."
+    ],
+    [
+      "Balance statt Wettrennen",
+      "Keine Rangliste. Ein Balancebalken und ein sanfter „Du bist dran“-Hinweis."
+    ],
+    [
+      "Widgets",
+      "Kleine, mittlere und Sperrbildschirm-Widgets. Du wählst die Karte, die jedes zeigt."
+    ],
+    [
+      "Deine Reihenfolge",
+      "Gedrückt halten und ziehen: Die wichtigste Karte steht ganz oben."
+    ],
+    [
+      "Kein Konto nötig",
+      "Eigene Karten funktionieren ohne Konto. Anmelden musst du dich nur, um eine Karte zu teilen oder ein Backup zu behalten."
+    ]
+  ],
+  "ctaTitle": "Deine erste Karte dauert eine Minute.",
+  "ctaBody": "Karte wählen, Link senden, erste Hälfte stempeln.",
+  "have": "Hast du einen Einladungscode?",
+  "haveLink": "Hier eingeben",
+  "ui": {
+    "navHome": "Start",
+    "navSupport": "Hilfe",
+    "navPrivacy": "Datenschutz",
+    "navTerms": "Nutzungsbedingungen",
+    "skip": "Zum Inhalt springen",
+    "navLabel": "Seitennavigation",
+    "footer": "Ikimo wird vom unabhängigen Entwickler Serhat Önal entwickelt.",
+    "soon": "Demnächst",
+    "appStore": "Laden im App Store",
+    "play": "Jetzt bei Google Play",
+    "locale": "de_DE",
+    "langName": "Deutsch",
+    "uiNote": "Die App ist auf Englisch und Türkisch."
+  }
+}

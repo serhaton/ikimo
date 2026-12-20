@@ -110,20 +110,21 @@ export const palettes: Record<ThemeId, Palette> = {
   easter: {
     ...base,
     id: 'easter',
-    bg: '#FFF3C4',
-    surface: '#FFFBE6',
-    surfaceAlt: '#F6E7A6',
-    ink: '#2B1B52',
-    muted: '#6B5A95',
-    line: '#E2CF86',
-    card: '#B79CF5',
-    onCard: '#2B1B52',
-    primary: '#2B1B52',
-    primaryShadow: '#150B33',
-    onPrimary: '#FFF3C4',
+    // Diğer temalar gibi koyu zemin (gece moru): açık krem zeminde durum çubuğu, soluk yazılar ve
+    // başka ekranlardan gelen koyu kutular okunmuyordu. Kart mor, yazısı krem; pastel yumurtalar
+    // kartın üstünde seçilir (3.0–5.3). Bütün yazılar WCAG AA üstünde (en düşük 7.9).
+    bg: '#1C1236',
+    surface: '#281A4A',
+    surfaceAlt: '#33245C',
+    ink: '#FFF3C4',
+    muted: '#CDBFEC',
+    line: '#46367A',
+    card: '#5B3FA8',
+    onCard: '#FFF3C4',
+    primary: '#FFD23F',
+    primaryShadow: '#B8921A',
+    onPrimary: '#1C1236',
     stampFills: ['#FF7A59', '#FFD23F', '#6EDDB4', '#FF9EC4', '#5BB8F5'],
-    scrim: 'rgba(43,27,82,0.5)',
-    light: true,
   },
 };
 

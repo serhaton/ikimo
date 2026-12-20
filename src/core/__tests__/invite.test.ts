@@ -1,25 +1,26 @@
 import { generateInviteCode, INVITE_ALPHABET, inviteUrl, normalizeInviteCode, parentGateQuestion, parseInviteUrl } from '../invite';
 
 describe('davet kodu', () => {
-  test('6 karakter, karışan harf yok', () => {
+  test('8 karakter, karışan harf yok, her bayt eşit olasılıklı harfe düşer', () => {
     for (const forbidden of ['0', 'O', '1', 'I']) expect(INVITE_ALPHABET).not.toContain(forbidden);
-    let seed = 7;
-    const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
-    for (let i = 0; i < 200; i++) expect(generateInviteCode(random)).toMatch(/^[2-9A-HJ-NP-Z]{6}$/);
+    expect(INVITE_ALPHABET).toHaveLength(32);
+    for (let b = 0; b < 256; b += 7) expect(generateInviteCode(Array.from({ length: 8 }, (_, i) => (b + i * 31) % 256))).toMatch(/^[2-9A-HJ-NP-Z]{8}$/);
+    expect(generateInviteCode([0, 31, 32, 255, 1, 2, 3, 4])).toBe('2Z2Z3456');
+    expect(() => generateInviteCode([1, 2, 3])).toThrow();
   });
 
   test('yazılan kod toparlanır; geçersiz kod reddedilir', () => {
-    expect(normalizeInviteCode(' k7m-2pq ')).toBe('K7M2PQ');
-    expect(normalizeInviteCode('K7M2P')).toBeNull();
-    expect(normalizeInviteCode('K7M2P0')).toBeNull();
-    expect(normalizeInviteCode('K7M2PO')).toBeNull();
+    expect(normalizeInviteCode(' k7m2-pq4x ')).toBe('K7M2PQ4X');
+    expect(normalizeInviteCode('K7M2PQ4')).toBeNull();
+    expect(normalizeInviteCode('K7M2PQ40')).toBeNull();
+    expect(normalizeInviteCode('K7M2PQ4O')).toBeNull();
   });
 
   test('bağlantıdan kod okunur', () => {
-    expect(inviteUrl('https://serhaton.com/ikimo', 'K7M2PQ')).toBe('https://serhaton.com/ikimo/k/?c=K7M2PQ');
-    expect(parseInviteUrl('https://serhaton.com/ikimo/k/?c=K7M2PQ')).toBe('K7M2PQ');
-    expect(parseInviteUrl('ikimo://k/K7M2PQ')).toBe('K7M2PQ');
-    expect(parseInviteUrl('/k?c=k7m2pq')).toBe('K7M2PQ');
+    expect(inviteUrl('https://serhaton.com/ikimo', 'K7M2PQ4X')).toBe('https://serhaton.com/ikimo/k/?c=K7M2PQ4X');
+    expect(parseInviteUrl('https://serhaton.com/ikimo/k/?c=K7M2PQ4X')).toBe('K7M2PQ4X');
+    expect(parseInviteUrl('ikimo://k/K7M2PQ4X')).toBe('K7M2PQ4X');
+    expect(parseInviteUrl('/k?c=k7m2pq4x')).toBe('K7M2PQ4X');
     expect(parseInviteUrl('https://serhaton.com/ikimo/tr/')).toBeNull();
   });
 

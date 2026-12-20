@@ -11,7 +11,7 @@ import { PunchCard } from '@/components/card/PunchCard';
 import { Stamp } from '@/components/card/Stamp';
 import { Group, Label, Notice, Row, Tag } from '@/components/common';
 import { AppText, BigButton, Header, Icon, PressableScale, Screen } from '@/components/ui';
-import { ownsTheme } from '@/core/limits';
+import { ownsTheme, ownsThemeForever } from '@/core/limits';
 import { featuredPack, visiblePacks } from '@/core/seasons';
 import { THEME_IDS, type ThemeId } from '@/core/types';
 import { localDayKey } from '@/core/weekly';
@@ -68,7 +68,8 @@ export function PacksScreen() {
   const settled = useStore((x) => x.settled);
   const { busy, purchase, restoreAll } = usePurchase();
   const locale = useMemo(() => ({ region: deviceRegion(), language }), [language]);
-  const packs = visiblePacks(locale, showAll);
+  // Plus'ta bütün paketler açıktır; bölgeye göre gizlenmez.
+  const packs = visiblePacks(locale, showAll || entitlements.plus);
   const featured = featuredPack(seasonsData().seasons, locale, localDayKey());
   const ordered = featured && packs.includes(featured) ? [featured, ...packs.filter((p) => p !== featured)] : packs;
   const ownsAll = entitlements.packs.includes('all') || THEME_IDS.every((id) => ownsTheme(entitlements, id));
@@ -100,7 +101,7 @@ export function PacksScreen() {
                   </AppText>
                 </View>
                 <AppText variant="counter" color={palette.ink}>
-                  {id === 'classic' ? t('packs.free') : owned ? t('packs.owned') : product ? (prices[product]?.display ?? '') : ''}
+                  {id === 'classic' ? t('packs.free') : ownsThemeForever(entitlements, id) ? t('packs.owned') : owned ? t('packs.plus') : product ? (prices[product]?.display ?? '') : ''}
                 </AppText>
               </View>
             </PressableScale>
@@ -130,7 +131,7 @@ export function PacksScreen() {
 }
 
 /** Widget'ın küçük boydaki görünümü (temsili; gerçek widget sistem tarafından çizilir). */
-function WidgetPreview({ theme }: { theme: ThemeId }) {
+export function WidgetPreview({ theme }: { theme: ThemeId }) {
   const { t } = useTranslation();
   const palette = paletteFor(theme);
   const size = s(150);
@@ -246,8 +247,10 @@ export function PackScreen() {
           </View>
           {id === 'classic' ? (
             <Notice text={t('packs.classic.free')} icon="check" />
-          ) : owned ? (
+          ) : ownsThemeForever(entitlements, id) ? (
             <Notice text={t('packs.owned.note')} icon="check" />
+          ) : owned ? (
+            <Notice text={t('packs.plus.note')} icon="crown" />
           ) : (
             <View style={{ gap: spacing.sm }}>
               <BigButton label={t('packs.buy', { pack: t(`pack.${id}.name`) })} sublabel={price?.display} tone="secondary" disabled={!price || !product} busy={busy === product} onPress={() => product && void purchase(product)} testID="buy-pack" />

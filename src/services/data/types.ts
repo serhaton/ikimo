@@ -66,7 +66,7 @@ export interface Repository {
   apply(op: OutboxOp): Promise<void>;
   setReward(cardId: string, authorId: string, text: string): Promise<void>;
   setMember(cardId: string, userId: string, patch: { name?: string; color?: string }): Promise<void>;
-  /** Davet kodu üretir (6 karakter, 7 gün). */
+  /** Davet kodu üretir (8 karakter, 7 gün). */
   invite(cardId: string, createdBy: string): Promise<string>;
   preview(code: string): Promise<InvitePreview>;
   /** Kodla katılır; kartın kimliğini döner. */

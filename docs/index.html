@@ -16,8 +16,9 @@
 <script>
 (function () {
   var langs = navigator.languages || [navigator.language || 'en'];
-  var tr = String(langs[0] || '').toLowerCase().indexOf('tr') === 0;
-  location.replace((tr ? 'tr/' : 'en/') + location.search + location.hash);
+  var have = ['tr', 'en', 'es', 'pt', 'it', 'fr', 'de', 'ru', 'ja', 'ko'];
+  var code = String(langs[0] || 'en').toLowerCase().slice(0, 2);
+  location.replace((have.indexOf(code) >= 0 ? code : 'en') + '/' + location.search + location.hash);
 })();
 </script>
 </head>

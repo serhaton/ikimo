@@ -5,16 +5,17 @@
  */
 import { useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
+import { PackBadge, PackChip } from '@/components/card/PackBadge';
 import { PunchCard } from '@/components/card/PunchCard';
 import { Stamp } from '@/components/card/Stamp';
-import { ColorPicker, Field, Group, Label, Notice, Row, Steps, Tag, Toggle } from '@/components/common';
+import { ColorPicker, Field, Group, Label, Notice, Row, Steps, Toggle } from '@/components/common';
 import { AppText, BigButton, Header, Icon, IconButton, PressableScale, Screen, Segmented } from '@/components/ui';
 import { canUseTheme, FREE_LIMITS } from '@/core/limits';
 import { visiblePacks } from '@/core/seasons';
 import { localDayKey } from '@/core/weekly';
-import { MAX_MEMBERS, MAX_SLOTS, MIN_SLOTS, type CompletionRule, type ItemKind } from '@/core/types';
+import { MAX_MEMBERS, MAX_SLOTS, MIN_SLOTS, type CompletionRule, type ItemKind, type ThemeId } from '@/core/types';
 import { PACKS } from '@/data/packs';
 import { AUDIENCES, coupleTemplateId, draftFromTemplate, templateById, TEMPLATES, type Template } from '@/data/templates';
 import { canOfferRewarded } from '@/game/adPolicy';
@@ -55,7 +56,7 @@ function rulesFor(template: Template): CompletionRule[] {
 }
 
 export function NewCardScreen() {
-  const params = useLocalSearchParams<{ template?: string; first?: string }>();
+  const params = useLocalSearchParams<{ template?: string; first?: string; pack?: string }>();
   const { t, language } = useTranslation();
   const { colors } = useTheme();
   const entitlements = useEntitlements();
@@ -77,8 +78,12 @@ export function NewCardScreen() {
   const [showItems, setShowItems] = useState(false);
   const today = localDayKey();
 
-  const packs = useMemo(() => visiblePacks({ region: deviceRegion(), language }, showAll), [language, showAll]);
-  const choices = useMemo(() => TEMPLATES.filter((x) => packs.includes(x.pack)), [packs]);
+  // Plus'ta bütün paketler açıktır; bölgeye göre gizlenmez.
+  const packs = useMemo(() => visiblePacks({ region: deviceRegion(), language }, showAll || entitlements.plus), [language, showAll, entitlements.plus]);
+  /** Paket seçici: "Hepsi" ya da tek paket. `?pack=` ile belirli bir paketle açılabilir. */
+  const [packFilter, setPackFilter] = useState<'all' | ThemeId>(() => (params.pack && (packs as string[]).includes(params.pack) ? (params.pack as ThemeId) : 'all'));
+  const choices = useMemo(() => TEMPLATES.filter((x) => packs.includes(x.pack) && (packFilter === 'all' || x.pack === packFilter)), [packs, packFilter]);
+  const locked = (pack: ThemeId) => !canUseTheme(entitlements, pack, null, now);
 
   const pick = (next: Template) => {
     setTemplate(next);
@@ -96,7 +101,26 @@ export function NewCardScreen() {
         <AppText variant="body" color={colors.muted} style={{ marginBottom: spacing.md }}>
           {t('new.pick')}
         </AppText>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -spacing.md, marginBottom: spacing.md, flexGrow: 0 }} contentContainerStyle={{ gap: spacing.sm, paddingHorizontal: spacing.md }}>
+          <PressableScale onPress={() => setPackFilter('all')} accessibilityLabel={t('new.pack.all')} accessibilityState={{ selected: packFilter === 'all' }} testID="pack-all">
+            <View style={{ paddingVertical: s(8), paddingHorizontal: s(14), minHeight: s(46), justifyContent: 'center', borderRadius: radius.pill, backgroundColor: packFilter === 'all' ? colors.primary : colors.surface, borderWidth: 2, borderColor: packFilter === 'all' ? colors.primary : colors.line }}>
+              <AppText variant="label" color={packFilter === 'all' ? colors.onPrimary : colors.ink}>
+                {t('new.pack.all')}
+              </AppText>
+            </View>
+          </PressableScale>
+          {packs.map((pack) => (
+            <PressableScale key={pack} onPress={() => setPackFilter(pack)} accessibilityLabel={t(`pack.${pack}.name`)} accessibilityState={{ selected: packFilter === pack }} testID={`pack-${pack}`}>
+              <PackChip pack={pack} selected={packFilter === pack} locked={locked(pack)} />
+            </PressableScale>
+          ))}
+        </ScrollView>
         <View style={{ gap: spacing.lg }}>
+          {packFilter !== 'all' && locked(packFilter) ? (
+            <Group>
+              <Row icon="crown" title={t('new.theme.title', { pack: t(`pack.${packFilter}.name`) })} detail={t('new.pack.lockedHint')} onPress={() => go(`/packs/${packFilter}`)} testID="pack-see" />
+            </Group>
+          ) : null}
           {AUDIENCES.map((audience) => {
             const list = choices.filter((x) => x.audience === audience).sort((x, y) => Number(y.id === featured) - Number(x.id === featured));
             if (list.length === 0) return null;
@@ -121,7 +145,9 @@ export function NewCardScreen() {
                           <AppText variant="caption" color={hero ? palette.onCard : colors.muted}>
                             {choice.blurb[language]}
                           </AppText>
-                          {choice.pack !== 'classic' && !hero ? <Tag text={t(`pack.${choice.pack}.name`)} /> : null}
+                          <View style={{ marginTop: s(4) }}>
+                            <PackBadge pack={choice.pack} locked={locked(choice.pack)} />
+                          </View>
                         </View>
                         <Icon name="chevron" color={hero ? palette.onCard : colors.muted} size={18} />
                       </View>

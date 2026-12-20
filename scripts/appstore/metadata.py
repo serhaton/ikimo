@@ -5,6 +5,13 @@ Ikimo mağaza metinlerinin TEK kaynağı (yalnızca stdlib).
   python3 scripts/appstore/metadata.py --check   # uzunluk sınırları + belgelerle tutarlılık (CI)
   python3 scripts/appstore/metadata.py --write   # docs/store/*.md içindeki işaretli blokları yeniden yazar
   python3 scripts/appstore/metadata.py --json    # bütün metinleri JSON olarak basar (yükleme araçları için)
+  python3 scripts/appstore/metadata.py --upload  # App Store Connect'e yükler (asc CLI): bütün diller + inceleme notu
+                                                 # Derleme göndermez, incelemeye göndermez.
+
+Uygulamanın kendisi Türkçe ve İngilizce. Mağaza sayfası ayrıca şu dillerde:
+scripts/appstore/metadata/<dil>.json (name, subtitle, keywords, promotionalText,
+description; isteğe bağlı keywordsByLocale). Bu dillerin açıklaması uygulamanın
+İngilizce ve Türkçe olduğunu söyler (yanıltıcı olmasın diye).
 
 docs/store/app-store.md ve docs/store/google-play.md elle yazılır; mağazaya
 yapıştırılan metinler ise o dosyalarda
@@ -38,7 +45,7 @@ LIMITS = {
     'playTitle': 30, 'playShort': 80, 'playFull': 4000,
 }
 PRODUCT_LIMITS = {'name': 30, 'description': 45, 'playTitle': 55, 'playDescription': 200}
-REVIEW_NOTES_LIMIT = 3900  # 4000 sınırından cihaz satırı için pay bırakılır
+REVIEW_NOTES_LIMIT = 4000  # App Store Connect sınırı (cihaz satırı dolduruldu)
 BANNED = ['kids', 'çocuklar için', 'for children', '$', '€', '₺', 'ücretsiz deneme', 'free trial']
 
 DESCRIPTION_EN = """Ikimo turns a goal or a to-do list into a punch card. Every finished task is a punch or a stamp. Fill the card and the reward opens.
@@ -55,7 +62,7 @@ FIVE KINDS OF CARD
 • Punch card: one goal, 3 to 30 holes. "10 workouts", reward: new running shoes.
 • Bingo: a 5×5 grid of 25 goals. Complete a row, a column or a diagonal.
 • List: up to 30 different tasks, one stamp each.
-• Weekly: chores from Monday to Sunday. Turns rotate between housemates, past weeks are kept.
+• Weekly: chores from Monday to Sunday. Turns rotate between housemates; tap any past week to see its summary.
 • Coupons: one gives, the other redeems. "10 breakfast coupons for mum".
 
 FOR THE HOUSE AND THE FAMILY
@@ -69,17 +76,19 @@ WIDGETS
 
 PACKS
 • Classic is always included.
-• Goals, New Year, Valentine's Day, Ramadan and Easter packs add a theme, a stamp shape, ready-made cards and a matching widget.
+• Goals, New Year, Valentine's Day, Ramadan and Easter packs add a theme, a stamp shape, ready-made cards and a matching widget. Pick a pack right on the New card screen; every card shows which pack it belongs to.
+• Ikimo Plus opens every pack for as long as your subscription is active.
 • The Ramadan pack has 30 crescents and family rows, with no streaks and no penalties. An optional iftar countdown shows its source and calculation method; always verify with your local timetable.
 
 GOOD TO KNOW
 • No account needed for solo cards, widgets, packs or purchases. Sign in with Apple or Google only when you share a card or want a backup.
-• Try sharing first with a demo partner, right on your own phone.
+• Try sharing first with a demo partner, right on your own phone. A short animated tour shows cards, packs and widgets; watch it again anytime in Settings.
+• Order your cards the way you like: press and hold a card, then drag.
 • English and Turkish.
 • The app shows ads: one small banner at the bottom of your card list and optional rewarded videos you choose to watch. Never full-screen ads, never on a card. Any purchase (a pack or Plus) removes the banner permanently.
 
 IKIMO PLUS
-Ikimo Plus is an optional auto-renewable subscription, monthly or yearly: unlimited cards, unlimited shared and weekly cards, and groups larger than two. Payment is charged to your store account at confirmation. The subscription renews automatically unless it is cancelled at least 24 hours before the end of the current period. You can manage or cancel it in your store account settings.
+Ikimo Plus is an optional auto-renewable subscription, monthly or yearly: unlimited cards, unlimited shared and weekly cards, groups larger than two, and every theme pack while the subscription is active. Payment is charged to your store account at confirmation. The subscription renews automatically unless it is cancelled at least 24 hours before the end of the current period. You can manage or cancel it in your store account settings.
 
 Terms of use: https://serhaton.com/ikimo/en/terms.html
 Privacy policy: https://serhaton.com/ikimo/en/privacy.html"""
@@ -98,7 +107,7 @@ BEŞ KART TÜRÜ
 • Delgi kartı: tek hedef, 3 ile 30 arası delik. "10 spor", ödül: koşu ayakkabısı.
 • Bingo: 25 hedefli 5×5 ızgara. Bir satırı, sütunu ya da çaprazı tamamla.
 • Liste: 30'a kadar farklı iş, her biri bir damga.
-• Haftalık: Pazartesiden Pazara ev işleri. Sıra ev arkadaşları arasında döner, geçmiş haftalar saklanır.
+• Haftalık: Pazartesiden Pazara ev işleri. Sıra ev arkadaşları arasında döner; geçmiş bir haftaya dokununca özetini görürsün.
 • Kupon: biri verir, diğeri kullanır. "Anneye 10 kahvaltı kuponu".
 
 EV VE AİLE İÇİN
@@ -112,17 +121,19 @@ WIDGET'LAR
 
 PAKETLER
 • Klasik her zaman açık.
-• Hedefler, Yılbaşı, 14 Şubat, Ramazan ve Paskalya paketleri bir tema, bir damga şekli, hazır kartlar ve uyumlu bir widget ekler.
+• Hedefler, Yılbaşı, 14 Şubat, Ramazan ve Paskalya paketleri bir tema, bir damga şekli, hazır kartlar ve uyumlu bir widget ekler. Paketi Yeni kart ekranında seç; her kart hangi pakete ait olduğunu gösterir.
+• Ikimo Plus, aboneliğin sürdüğü sürece bütün paketleri açar.
 • Ramazan paketinde 30 hilal ve aile satırları var; seri ve ceza yok. İsteğe bağlı iftar sayacı kaynağını ve hesap yöntemini gösterir; vakti her zaman yerel takviminle doğrula.
 
 BİLMEN GEREKENLER
 • Tek kişilik kartlar, widget'lar, paketler ve satın alma için hesap gerekmez. Apple ya da Google ile giriş yalnızca kart paylaşırken ya da yedek almak istediğinde istenir.
-• Paylaşmayı önce demo eşle, kendi telefonunda dene.
+• Paylaşmayı önce demo eşle, kendi telefonunda dene. Kısa, hareketli bir tanıtım kartları, paketleri ve widget'ları gösterir; Ayarlar'dan istediğin zaman yeniden izle.
+• Kartlarını istediğin sıraya koy: karta basılı tut ve sürükle.
 • Türkçe ve İngilizce.
 • Uygulama reklam gösterir: kart listenin en altında küçük bir banner ve izlemeyi senin seçtiğin ödüllü videolar. Tam ekran reklam yok, kartın üstünde reklam yok. Herhangi bir satın alma (bir paket ya da Plus) banner'ı kalıcı olarak kaldırır.
 
 IKIMO PLUS
-Ikimo Plus isteğe bağlı, kendiliğinden yenilenen bir aboneliktir (aylık ya da yıllık): sınırsız kart, sınırsız ortak ve haftalık kart, ikiden büyük gruplar. Ödeme, onayladığında mağaza hesabından alınır. Abonelik, dönem bitmeden en az 24 saat önce iptal edilmezse kendiliğinden yenilenir. Mağaza hesabının ayarlarından yönetebilir ya da iptal edebilirsin.
+Ikimo Plus isteğe bağlı, kendiliğinden yenilenen bir aboneliktir (aylık ya da yıllık): sınırsız kart, sınırsız ortak ve haftalık kart, ikiden büyük gruplar ve abonelik sürdükçe bütün tema paketleri. Ödeme, onayladığında mağaza hesabından alınır. Abonelik, dönem bitmeden en az 24 saat önce iptal edilmezse kendiliğinden yenilenir. Mağaza hesabının ayarlarından yönetebilir ya da iptal edebilirsin.
 
 Kullanım koşulları: https://serhaton.com/ikimo/tr/terms.html
 Gizlilik politikası: https://serhaton.com/ikimo/tr/privacy.html"""
@@ -205,19 +216,19 @@ PRODUCTS = [
     },
     {
         'id': 'plus.monthly', 'type': 'Auto-Renewable Subscription (1 month), group "Ikimo Plus"',
-        'en': {'name': 'Ikimo Plus Monthly', 'description': 'Unlimited cards and groups. Removes ads.',
-               'playTitle': 'Ikimo Plus (Monthly)', 'playDescription': 'Unlimited cards, unlimited shared and weekly cards, and groups larger than two. Renews monthly. Any purchase removes ads permanently.'},
-        'tr': {'name': 'Ikimo Plus Aylık', 'description': 'Sınırsız kart. Reklamları kalıcı kaldırır.',
-               'playTitle': 'Ikimo Plus (Aylık)', 'playDescription': 'Sınırsız kart, sınırsız ortak ve haftalık kart, ikiden büyük gruplar. Her ay yenilenir. Her satın alma reklamları kalıcı olarak kaldırır.'},
-        'what': 'Ikimo Plus for one month: unlimited cards, unlimited shared and weekly cards, and groups larger than two',
+        'en': {'name': 'Ikimo Plus Monthly', 'description': 'Unlimited cards, all packs. Removes ads.',
+               'playTitle': 'Ikimo Plus (Monthly)', 'playDescription': 'Unlimited cards, shared and weekly cards, groups larger than two, and every theme pack while subscribed. Renews monthly. Any purchase removes ads permanently.'},
+        'tr': {'name': 'Ikimo Plus Aylık', 'description': 'Tüm paketler. Reklamları kalıcı kaldırır.',
+               'playTitle': 'Ikimo Plus (Aylık)', 'playDescription': 'Sınırsız kart, ortak ve haftalık kart, ikiden büyük gruplar ve abonelik sürdükçe bütün paketler. Her ay yenilenir. Her satın alma reklamları kalıcı olarak kaldırır.'},
+        'what': 'Ikimo Plus for one month: unlimited cards, unlimited shared and weekly cards, groups larger than two, and every theme pack (Goals, New Year, Valentine\'s Day, Ramadan, Easter) while the subscription is active; packs bought separately stay owned forever',
     },
     {
         'id': 'plus.yearly', 'type': 'Auto-Renewable Subscription (1 year), group "Ikimo Plus"',
-        'en': {'name': 'Ikimo Plus Yearly', 'description': 'Unlimited cards and groups. Removes ads.',
-               'playTitle': 'Ikimo Plus (Yearly)', 'playDescription': 'Unlimited cards, unlimited shared and weekly cards, and groups larger than two. Renews yearly. Any purchase removes ads permanently.'},
-        'tr': {'name': 'Ikimo Plus Yıllık', 'description': 'Sınırsız kart. Reklamları kalıcı kaldırır.',
-               'playTitle': 'Ikimo Plus (Yıllık)', 'playDescription': 'Sınırsız kart, sınırsız ortak ve haftalık kart, ikiden büyük gruplar. Her yıl yenilenir. Her satın alma reklamları kalıcı olarak kaldırır.'},
-        'what': 'Ikimo Plus for one year: unlimited cards, unlimited shared and weekly cards, and groups larger than two',
+        'en': {'name': 'Ikimo Plus Yearly', 'description': 'Unlimited cards, all packs. Removes ads.',
+               'playTitle': 'Ikimo Plus (Yearly)', 'playDescription': 'Unlimited cards, shared and weekly cards, groups larger than two, and every theme pack while subscribed. Renews yearly. Any purchase removes ads permanently.'},
+        'tr': {'name': 'Ikimo Plus Yıllık', 'description': 'Tüm paketler. Reklamları kalıcı kaldırır.',
+               'playTitle': 'Ikimo Plus (Yıllık)', 'playDescription': 'Sınırsız kart, ortak ve haftalık kart, ikiden büyük gruplar ve abonelik sürdükçe bütün paketler. Her yıl yenilenir. Her satın alma reklamları kalıcı olarak kaldırır.'},
+        'what': 'Ikimo Plus for one year: unlimited cards, unlimited shared and weekly cards, groups larger than two, and every theme pack (Goals, New Year, Valentine\'s Day, Ramadan, Easter) while the subscription is active; packs bought separately stay owned forever',
     },
 ]
 
@@ -258,9 +269,9 @@ SEASONAL_LIMITS = {'subtitle': 30, 'keywords': 100, 'playShort': 80}
 
 def product_review_note(p):
     sub = p['id'].startswith('plus.')
-    where = ('Packs tab > "Ikimo Plus" (also Settings > "Ikimo Plus")' if sub
-             else 'Packs tab > tap the pack > the buy button on the pack screen' if p['id'] != 'pack.all'
-             else 'Packs tab > "All in one" at the top')
+    where = ('"My cards" > gear icon (Settings) > Purchases > "Ikimo Plus"' if sub
+             else '"My cards" > gear icon (Settings) > Purchases > "Packs" > tap the pack > the buy button on the pack screen (also: "New card" > tap a locked pack chip > "Unlock the … look")' if p['id'] != 'pack.all'
+             else '"My cards" > gear icon (Settings) > Purchases > "Packs" > "All in one" > "Get all packs"')
     lines = [
         f"{'Auto-renewable subscription' if sub else 'Non-consumable, one-time purchase'}. Product ID: {p['id']}",
         '',
@@ -274,12 +285,12 @@ def product_review_note(p):
     if sub:
         lines.append('The Plus screen shows price, period, renewal terms, links to the Terms of Use and Privacy Policy, "Restore purchases" and "Manage subscription". Monthly and yearly are in the same subscription group. People invited to a shared card never need Plus to join it.')
     else:
-        lines.append('"Restore purchases" is on the Packs tab, the Plus screen and in Settings. After purchase the pack is shown as owned.')
+        lines.append('"Restore purchases" is on the Packs screen, the Plus screen and in Settings. After purchase the pack is shown as owned. An active Ikimo Plus subscription also opens every pack (shown as "Plus" on the Packs screen); a pack bought separately stays owned after Plus ends.')
     return '\n'.join(lines)
 
 
 # İnceleme notu (rehberdeki dokuz başlık). 8. başlık src/game/adPolicy.ts ile aynı kuralları taşır.
-REVIEW_NOTES = """Ikimo turns a goal or a to-do list into a punch card: each finished task is a stamp, and a full card opens a reward. Cards work alone or shared.
+REVIEW_NOTES = """Ikimo turns a goal or to-do list into a punch card; a full card opens a reward. Alone or shared.
 
 1. WHAT CHANGED
 First release (1.0.0).
@@ -288,18 +299,22 @@ First release (1.0.0).
 A lifestyle app for a general audience. Not directed at children under 13; not in the Kids category.
 
 3. ACCOUNT
-No account is needed to review the app. Sign-in (Apple or Google) is optional and asked only when a card is shared, when joining a card, or from Settings > "Back up your cards"; it keeps a shared card in sync on two phones. Everything else works without it.
-To try a shared card without a second account: create a shared card and tap "Try with a demo partner" on the invite screen. A simulated partner, labelled "demo" and running only on this device, fills its half of the stamps.
+No account is needed to review the app. Sign-in (Apple or Google) is optional: asked only when sharing or joining a card, or from Settings > "Back up your cards".
+Shared card without a second account: create a shared card, then tap "Try with a demo partner" on the invite screen. A local simulated partner ("demo") fills its halves.
 Account deletion: Settings > "Delete account". Web: https://serhaton.com/ikimo/en/account-deletion.html
 
 4. HOW TO USE IT
-First launch shows a sample card, asks "Who will you fill it with?" and prepares a first card. Tap a hole to punch it. A full card opens the reward.
-Card for two: each stamp is two halves, one per person. "Send the link" shares a link and a 6-character code; the other person opens it or uses "I have an invite code".
-Approval card: one person taps "I did it", the other approves. On one device, the parent approves after a simple addition question; no account is created for the child.
-Packs tab: theme packs (one-time) and Ikimo Plus (monthly or yearly). "Restore purchases" and "Manage subscription" are on the Plus screen and in Settings.
+First launch: a sample card, "Who will you fill it with?", then a first card. The first time "My cards" opens, a short animated tour plays once ("Skip" closes it; Settings > "Watch the intro" replays it).
+"My cards": "New card" at the top; press and hold a card and drag to reorder; gear icon = Settings.
+New card: pack chips at the top; each ready-made card shows its pack. Cards from packs you do not own work in the Classic look.
+Card for two: each stamp has two halves. "Send the link" shares a link and an 8-character code; the other person opens it or uses "I have an invite code".
+Weekly card: tap a past week for its summary.
+Approval card: one taps "I did it", the other approves. On one device the parent approves after a simple addition question; no child account.
+Settings > Purchases: "Packs" (one-time), "Ikimo Plus" (monthly/yearly; while active it also opens every pack), "Restore purchases", "Manage subscription".
 
 5. TESTED ON
-[DEVICES AND OS VERSIONS]
+Devices: iPhone 16, iOS 27.2.1; iPad Air (5th generation), iPadOS 27.2.1.
+Simulator: iPhone 17 Pro Max.
 
 6. EXTERNAL SERVICES
 - Supabase (database, sign-in; EU): only for signed-in users.
@@ -308,24 +323,24 @@ Packs tab: theme packs (one-time) and Ikimo Plus (monthly or yearly). "Restore p
 - Google AdMob with Google's consent form (UMP).
 - Official prayer times of Türkiye (Diyanet), via our server: only with the iftar countdown on.
 - Firebase Analytics: anonymous usage events.
-No chat, public content or AI.
+No chat or public content.
 
 7. PERMISSIONS
 Nothing is asked at first launch.
 - Notifications: after the first stamp on a shared card, after a short explanation.
-- Location (While Using; approximate is enough): only when the user taps "Turn on iftar countdown" in the Ramadan pack, to calculate the local iftar time. If declined, the user picks a city.
+- Location (While Using; approximate is enough): only after "Turn on iftar countdown" in the Ramadan pack. If declined, the user picks a city.
 - App Tracking Transparency: right before the first ad, after Google's consent form (where required) and a short explanation. If declined, ads are non-personalized.
-Not requested: camera, microphone, contacts, photos, Face ID, background location. No background modes.
+Not requested: camera, microphone, contacts, photos, Face ID, background location.
+Background mode: remote notifications only. When a partner stamps a shared card, the push briefly wakes the app to refresh the card and its widget.
 
 8. ADS
-- Rewarded video, always the user's choice: a user at the free limit can watch one to open one more card slot for 7 days; a user can watch one to try a theme they do not own on a single card for 48 hours.
-- One small banner: only at the bottom of the "My cards" list, only for users who never purchased anything, not in the first 3 sessions, and only once the user has at least 2 cards.
-- Never: full-screen interstitials; ads on the card, punch, reward or share screens; on the sign-in, invite, join or waiting screens; in the first session of an invited user; on Ramadan-themed screens or approval cards; in widgets.
-Ad requests are limited to content rated G. Any purchase removes the banner permanently.
-New ad units may return "no fill": the banner area collapses and rewarded buttons are hidden, as intended.
+- Rewarded video, always the user's choice: at the free limit, one opens an extra card slot for 7 days; one lets the user try a theme they do not own on one card for 48 hours.
+- One small banner: only at the bottom of "My cards", only for users who never purchased, not in the first 3 sessions, only with at least 2 cards.
+- Never: interstitials; ads on card, punch, reward, share, sign-in, invite, join or waiting screens; in an invited user's first session; on Ramadan screens, approval cards or widgets.
+Ads rated G only. Any purchase removes the banner permanently. On "no fill" the banner collapses and rewarded buttons hide.
 
 9. REGIONS AND CONTENT RIGHTS
-English and Turkish. Seasonal packs are featured by region; Settings > "Show all packs" lists all. The iftar countdown shows its source and method with the note "Verify with your local timetable".
+English and Turkish. Seasonal packs are listed by region; Settings > "Show all packs" lists all (Plus subscribers always see all). The iftar countdown names its source and says "Verify with your local timetable".
 All art and sounds are original. Card content is visible only to people the user invites. Members can leave a card, owners can remove members; Settings has "Report a problem".
 
 The Home Screen name is "Ikimo", the first word of the store name."""
@@ -442,6 +457,123 @@ def write():
             print('yazıldı:', os.path.relpath(path, ROOT))
 
 
+# ---------------------------------------------------------------- diğer mağaza dilleri
+
+APP_ID = '6843742179'
+HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'metadata')
+# Dil dosyası → App Store Connect dilleri. İspanyolca metin İspanya ve Latin Amerika'da kullanılır.
+STORE_LOCALES = {
+    'en': ['en-US'], 'tr': ['tr'], 'es': ['es-ES', 'es-MX'], 'de': ['de-DE'], 'fr': ['fr-FR'],
+    'it': ['it'], 'pt': ['pt-BR'], 'ru': ['ru'], 'ja': ['ja'], 'ko': ['ko'],
+}
+EXTRA_FIELDS = ('name', 'subtitle', 'keywords', 'promotionalText', 'description')
+REVIEW_CONTACT = {'first': 'Serhat', 'last': 'Onal', 'email': 'serhaton@gmail.com', 'phone': '+905304039661'}
+
+
+def extra_texts():
+    out = {}
+    for lang in STORE_LOCALES:
+        path = os.path.join(HERE, lang + '.json')
+        if lang not in TEXTS and os.path.exists(path):
+            with open(path, encoding='utf-8') as f:
+                out[lang] = json.load(f)
+    return out
+
+
+def check_extra():
+    problems = []
+    for lang in STORE_LOCALES:
+        if lang not in TEXTS and not os.path.exists(os.path.join(HERE, lang + '.json')):
+            problems.append(f'metadata/{lang}.json yok')
+    for lang, m in extra_texts().items():
+        for field in EXTRA_FIELDS:
+            value = m.get(field, '')
+            if not value.strip():
+                problems.append(f'{lang}.{field}: boş')
+            elif len(value) > LIMITS[field]:
+                problems.append(f'{lang}.{field}: {len(value)} > {LIMITS[field]}')
+            if any(sym in value for sym in ('$', '€', '₺')):
+                problems.append(f'{lang}.{field}: para birimi')
+        words = m.get('keywords', '').split(',')
+        if ', ' in m.get('keywords', '') or len(set(words)) != len(words):
+            problems.append(f'{lang}.keywords: boşluk ya da yinelenen kelime')
+        used = {w.strip(':&,.').lower() for w in (m.get('name', '') + ' ' + m.get('subtitle', '')).split()}
+        repeated = [k for k in m.get('keywords', '').lower().split(',') if k in used]
+        if repeated:
+            problems.append(f'{lang}.keywords: adda/alt başlıkta zaten var: ' + ','.join(repeated))
+        for locale, kw in m.get('keywordsByLocale', {}).items():
+            if len(kw) > LIMITS['keywords'] or ', ' in kw:
+                problems.append(f'{lang}.keywordsByLocale[{locale}]: {len(kw)} karakter ya da boşluklu')
+    return problems
+
+
+def asc(*args):
+    import subprocess
+    result = subprocess.run(['asc', *args, '--output', 'json'], capture_output=True, text=True)
+    if result.returncode != 0:
+        sys.exit(f'asc {" ".join(args[:6])} …\n{result.stdout}\n{result.stderr}')
+    return json.loads(result.stdout) if result.stdout.strip() else {}
+
+
+def upload():
+    """Bütün dilleri ve inceleme notunu düzenlenebilir sürüme yazar. Derleme/inceleme gönderimi YOK."""
+    texts = {**{lang: TEXTS[lang] for lang in ('en', 'tr')}, **extra_texts()}
+    version = asc('status', '--app', APP_ID)['appstore']['versionId']
+    for lang, m in texts.items():
+        site_lang = lang if lang in ('tr', 'en') else 'en'
+        for locale in STORE_LOCALES[lang]:
+            args = ['localizations', 'create', '--app', APP_ID, '--locale', locale,
+                    '--if-exists', 'update', '--description', m['description'],
+                    '--keywords', m.get('keywordsByLocale', {}).get(locale, m['keywords']),
+                    '--promotional-text', m['promotionalText'],
+                    '--marketing-url', f'{SITE}/{lang}/', '--support-url', f'{SITE}/{site_lang}/support.html',
+                    '--version', version]
+            asc(*args)
+            asc('localizations', 'update', '--app', APP_ID, '--type', 'app-info', '--locale', locale,
+                '--name', m['name'], '--subtitle', m['subtitle'], '--privacy-policy-url', f'{SITE}/{site_lang}/privacy.html')
+            print(f'{locale:6} yüklendi: {m["name"]} | {m["subtitle"]}')
+    detail = asc('review', 'details-get', '--app', APP_ID).get('data', {})
+    contact = ['--contact-first-name', REVIEW_CONTACT['first'], '--contact-last-name', REVIEW_CONTACT['last'],
+               '--contact-email', REVIEW_CONTACT['email'], '--contact-phone', REVIEW_CONTACT['phone'],
+               '--demo-account-required=false', '--notes', REVIEW_NOTES]
+    if detail.get('id'):
+        asc('review', 'details-update', '--id', detail['id'], *contact)
+    else:
+        asc('review', 'details-create', '--version-id', version, *contact)
+    print('inceleme notu yüklendi')
+
+
+PRODUCT_IDS = {}  # ürün kimliği (ör. pack.all) → App Store Connect kimliği; çalışırken doldurulur
+
+
+def upload_products():
+    """Ürünlerin inceleme notunu ve EN/TR ad + açıklamasını App Store Connect'e yazar."""
+    iaps = {a['attributes']['productId']: a['id'] for a in asc('iap', 'list', '--app', APP_ID).get('data', [])}
+    subs = {a['attributes']['productId']: a['id'] for a in asc('subscriptions', 'list', '--app', APP_ID).get('data', [])}
+    for p in PRODUCTS:
+        product_id = f'{BUNDLE_ID}.{p["id"]}'
+        if product_id in iaps:
+            kind, asc_id = 'iap', iaps[product_id]
+            asc('iap', 'update', '--id', asc_id, '--review-note', product_review_note(p))
+            version = asc('iap', 'versions', 'list', '--iap-id', asc_id)['data'][0]['id']
+        elif product_id in subs:
+            kind, asc_id = 'subscriptions', subs[product_id]
+            asc('subscriptions', 'update', '--id', asc_id, '--review-note', product_review_note(p))
+            version = asc('subscriptions', 'versions', 'list', '--subscription-id', asc_id)['data'][0]['id']
+        else:
+            sys.exit(f'{product_id} App Store Connect\'te yok')
+        existing = {a['attributes']['locale']: a['id'] for a in asc(kind, 'versions', 'localizations', 'list', '--version-id', version).get('data', [])}
+        for lang, locale in (('en', 'en-US'), ('tr', 'tr')):
+            fields = ['--name', p[lang]['name'], '--description', p[lang]['description']]
+            if locale in existing:
+                id_flag = '--localization-id' if kind == 'iap' else '--id'
+                asc(kind, 'versions', 'localizations', 'update', id_flag, existing[locale], *fields)
+            else:
+                asc(kind, 'versions', 'localizations', 'create', '--version-id', version, '--locale', locale, *fields)
+        PRODUCT_IDS[p['id']] = asc_id
+        print(f'{p["id"]:14} güncellendi')
+
+
 def main():
     args = sys.argv[1:]
     if '--json' in args:
@@ -449,7 +581,7 @@ def main():
         return
     if '--write' in args:
         write()
-    problems = check()
+    problems = check() + check_extra()
     for key, (value, limit) in blocks().items():
         if '--verbose' in args:
             print(f'{key:44} {len(value):5}/{limit}')
@@ -458,7 +590,11 @@ def main():
         for p in problems:
             print('  -', p)
         sys.exit(1)
-    print(f'mağaza metinleri: temiz ({len(blocks())} blok)')
+    print(f'mağaza metinleri: temiz ({len(blocks())} blok, {len(STORE_LOCALES)} mağaza dili)')
+    if '--upload' in args:
+        upload()
+    if '--upload-products' in args:
+        upload_products()
 
 
 if __name__ == '__main__':

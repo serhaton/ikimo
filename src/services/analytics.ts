@@ -25,6 +25,8 @@ export interface AnalyticsEvents {
   invite_join: { ok: boolean };
   /** Paket ekranı açıldı. */
   pack_view: { pack: string };
+  intro_open: Record<string, never>;
+  intro_close: { page: number };
   /** Satın alma denemesi ve sonucu. */
   purchase: { product: string; status: string };
 }

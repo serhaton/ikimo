@@ -54,7 +54,8 @@ function build(): Record<string, CardBundle> {
   const valentine = punched(make('valentine.fourteen', 'scene-valentine', { demo: true, guest: PARTNER }, 7), [
     [0, me], [0, PARTNER.id], [1, me], [1, PARTNER.id], [2, me], [2, PARTNER.id], [3, me], [4, PARTNER.id],
   ]);
-  return { solo, almost, pair, bingo, weekly, family, ramadan, valentine };
+  const easter = punched(make('easter.countdown', 'scene-easter', { startsOn: null }, 6), [0, 1, 2, 3, 4, 5].map((slot) => [slot, me] as const));
+  return { solo, almost, pair, bingo, weekly, family, ramadan, valentine, easter };
 }
 
 const TARGET: Record<string, (cards: Record<string, CardBundle>) => string> = {
@@ -68,8 +69,12 @@ const TARGET: Record<string, (cards: Record<string, CardBundle>) => string> = {
   family: (c) => `/card/${c.family!.card.id}`,
   ramadan: (c) => `/card/${c.ramadan!.card.id}`,
   valentine: (c) => `/card/${c.valentine!.card.id}`,
+  easter: (c) => `/card/${c.easter!.card.id}`,
+  newcard: () => '/new',
+  intro: () => '/intro',
   share: (c) => `/card/${c.bingo!.card.id}/share`,
   packs: () => '/packs',
+  plus: () => '/plus',
   newyear: () => '/packs/newyear',
   welcome: () => '/welcome',
 };
@@ -80,11 +85,44 @@ export const SCENES = Object.keys(TARGET);
 export function loadScene(name: string): string | null {
   const target = TARGET[name];
   if (!target) return null;
+  const { language } = useSettings.getState();
   resetEverything();
+  useSettings.getState().set({ language });
   const tr = getLanguage() === 'tr';
-  useSettings.getState().set({ onboarded: name !== 'welcome', name: tr ? 'Serhat' : 'Sam', color: '#F6D55C', notifyAsked: true, sessions: 1 });
+  useSettings.getState().set({ onboarded: name !== 'welcome', introSeen: name !== 'welcome', name: tr ? 'Serhat' : 'Sam', color: '#F6D55C', notifyAsked: true, sessions: 1 });
   const cards = build();
+  // Paket kartları kendi temasıyla görünsün: satın alma yok, karta özel deneme var
+  // (paket ve Plus ekranları "alınmamış" hâliyle çekilir).
+  const until = Date.now() + 86_400_000;
+  useSettings.getState().set({ trials: Object.values(cards).filter((b) => b.card.theme !== 'classic').map((b) => ({ cardId: b.card.id, theme: b.card.theme, until })) });
   if (name !== 'welcome') for (const bundle of Object.values(cards)) deviceRepo.put(bundle);
   startCards();
   return target(cards);
+}
+
+/**
+ * Sahne turu (yalnızca ekran görüntüsü kipinde): `EXPO_PUBLIC_SHOT_TOUR="tr:home,pair;en:home"`
+ * verilirse uygulama açılınca sahneleri sırayla, `EXPO_PUBLIC_SHOT_EVERY` saniyede bir açar.
+ * Her sahnede `[shot] <dil> <sıra> <sahne>` yazar; betik (scripts/store-shots.py --tour) bu
+ * satırı görünce ekranı çeker. Bağlantı açılmadığı için simülatörün "Open in Ikimo?" sorusu çıkmaz.
+ */
+export function startTour(spec: string, everySeconds: number, open: (path: string) => void): void {
+  const steps = spec
+    .split(';')
+    .flatMap((part) => {
+      const [lang, list] = part.split(':');
+      if ((lang !== 'tr' && lang !== 'en') || !list) return [];
+      const language: 'tr' | 'en' = lang;
+      return list.split(',').filter(Boolean).map((scene, index) => ({ lang: language, scene, index: index + 1 }));
+    });
+  steps.forEach((step, i) => {
+    setTimeout(() => {
+      useSettings.getState().set({ language: step.lang });
+      const path = loadScene(step.scene);
+      if (!path) return;
+      open(path);
+      console.log(`[shot] ${step.lang} ${step.index} ${step.scene}`);
+    }, 1500 + i * everySeconds * 1000);
+  });
+  setTimeout(() => console.log('[shot] done'), 1500 + steps.length * everySeconds * 1000);
 }

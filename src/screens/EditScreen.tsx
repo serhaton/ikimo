@@ -15,7 +15,7 @@ import { notifications } from '@/services/notifications';
 import { deleteCard, leaveCard, updateCard, useCards } from '@/store/cards';
 import { confirm } from '@/store/prompt';
 import { useSettings } from '@/store/settings';
-import { CARD_COLORS, paletteFor, spacing, useTheme } from '@/theme';
+import { CARD_COLORS, paletteFor, spacing } from '@/theme';
 
 import { go, goHome, useShownCard } from './actions';
 
@@ -24,7 +24,6 @@ const DEFAULT_HOUR = 20;
 export function EditScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t } = useTranslation();
-  const { colors } = useTheme();
   const { bundle, me } = useShownCard(id);
   const raw = useCards((x) => x.bundles[id]);
   const pinned = useSettings((x) => x.pinnedCardId === id);
@@ -121,7 +120,7 @@ export function EditScreen() {
                 <Avatar name={member.name} color={member.color} />
                 <View style={{ flex: 1 }}>
                   <AppText variant="bodyBold">{member.userId === me ? t('common.you') : member.name}</AppText>
-                  <AppText variant="caption" color={colors.muted}>
+                  <AppText variant="caption" color={palette.muted}>
                     {member.role === 'approver' ? t('edit.role.approver') : member.userId === card.ownerId ? t('edit.role.owner') : t('edit.role.member')}
                   </AppText>
                 </View>
@@ -134,7 +133,7 @@ export function EditScreen() {
 
         <Group title={t('edit.device')}>
           <Toggle label={t('edit.pin')} value={pinned} onChange={(on) => useSettings.getState().set({ pinnedCardId: on ? id : null })} />
-          <AppText variant="caption" color={colors.muted}>
+          <AppText variant="caption" color={palette.muted}>
             {t('edit.pin.hint')}
           </AppText>
           <Toggle label={t('edit.reminder')} value={reminder !== undefined} onChange={(on) => void setReminder(on ? DEFAULT_HOUR : null)} />

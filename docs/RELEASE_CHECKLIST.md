@@ -315,7 +315,7 @@ keytool -list -v -keystore ~/.android-keys/ikimo-upload.jks -alias ikimo-upload 
 - [ ] **App Privacy** yanıtları girildi ve **Publish** edildi ([store/app-privacy.json](store/app-privacy.json)); Privacy Policy URL iki dilde. (A-15)
 - [ ] Ekran görüntüleri: iPhone 6.9", iPhone 6.3", iPad 13"; iki dilde; uygulama içi, fiyatsız, reklamsız, alfasız. (A-8, A-9)
 - [ ] Sekiz ürün "Ready to Submit" ve sürüm sayfasında "In-App Purchases and Subscriptions" altında seçili; abonelik grubunun iki dilde adı var. (B-11)
-- [ ] App Review Information: iletişim bilgileri; "Sign-in required" işaretsiz; not yapıştırıldı, `[DEVICES AND OS VERSIONS]` dolduruldu, uzunluk ≤ 4000; ekran kaydı eklendi. (A-5, A-16, A-17)
+- [ ] App Review Information: iletişim bilgileri; "Sign-in required" işaretsiz; not yapıştırıldı, cihaz satırı dolu, uzunluk ≤ 4000; ekran kaydı eklendi. (A-5, A-16, A-17)
 - [ ] Nottaki arayüz yazıları ve sayılar uygulamayla karşılaştırıldı. (A-18)
 - [ ] Derleme seçildi; "Manually release this version" tercih edildi.
 - [ ] Paid Apps sözleşmesi, vergi ve banka "Active". (E-1)

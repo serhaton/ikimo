@@ -19,6 +19,8 @@ export interface SettingsState {
   showAllPacks: boolean;
   /** "Ne için geldin?" sorusu yanıtlandı (ya da geçildi). */
   onboarded: boolean;
+  /** Kısa tanıtım bir kez kendiliğinden açıldı (sonra Ayarlar'dan izlenir). */
+  introSeen: boolean;
   intent: Intent | null;
   /** Açılış sayısı (banner ilk üç oturumda çıkmaz). */
   sessions: number;
@@ -37,6 +39,8 @@ export interface SettingsState {
   notifyAsked: boolean;
   /** Widget'ın varsayılan kartı (sabitlenen kart). */
   pinnedCardId: string | null;
+  /** Kartlarım sırası (kart kimlikleri; uzun basıp sürükleyerek değişir). Yeni kartlar en üstte. */
+  cardOrder: string[];
   /** Kart başına yerel hatırlatma saati (girişsiz kullanım); 0–23. */
   localReminders: Record<string, number>;
   /** "Başlayınca haber ver" kurulan kartlar: kart kimliği → başlangıç günü. */
@@ -69,6 +73,7 @@ export const useSettings = create<SettingsState>()(
       sfx: true,
       showAllPacks: false,
       onboarded: false,
+      introSeen: false,
       intent: null,
       sessions: 0,
       invitedSession: null,
@@ -80,6 +85,7 @@ export const useSettings = create<SettingsState>()(
       quietHours: true,
       notifyAsked: false,
       pinnedCardId: null,
+      cardOrder: [],
       localReminders: {},
       startReminders: {},
       iftar: DEFAULT_IFTAR_SETTINGS,

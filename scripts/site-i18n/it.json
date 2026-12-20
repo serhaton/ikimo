@@ -1,0 +1,96 @@
+{
+  "title": "Ikimo — Tessere a timbri condivise",
+  "description": "Trasforma obiettivi e faccende di casa in tessere a timbri e riempile da solo o a metà con qualcuno. Per iPhone, iPad e Android.",
+  "eyebrow": "Metà a te, metà all'altro",
+  "h1": "Tessere a timbri da riempire insieme.",
+  "lead": "Tu timbri metà del cuore, l'altra persona timbra l'altra metà. Il suo telefono si accende appena lo fai, e una tessera piena sblocca il premio. Per coppie, amici, coinquilini e famiglie.",
+  "shotsTitle": "Una tessera per ogni cosa",
+  "shots": [
+    [
+      "pair",
+      "Il cuore si riempie quando lo fate entrambi",
+      "Ogni timbro è fatto di due metà: una tua, una dell'altro. La tessera mostra a chi tocca."
+    ],
+    [
+      "bingo",
+      "Bingo 2027",
+      "24 obiettivi dell'anno su un'unica tabella. Festeggia ogni riga."
+    ],
+    [
+      "weekly",
+      "Faccende a turno",
+      "Spazzatura, piatti, cucina: la tessera sa di chi è la settimana. Le settimane passate sono a un tocco."
+    ],
+    [
+      "valentine",
+      "Conto alla rovescia per il 14 febbraio",
+      "Scrivetevi un premio a vicenda; resta bloccato fino a quel giorno."
+    ],
+    [
+      "family",
+      "Il bambino tocca \"fatto!\", tu approvi",
+      "La tessera di approvazione per la famiglia funziona su un solo dispositivo; nessun account per il bambino."
+    ],
+    [
+      "newcard",
+      "Scegli un pacchetto",
+      "Classico, Obiettivi, Capodanno, San Valentino, Ramadan e Pasqua: ognuno con tema, timbro e tessere già pronte."
+    ],
+    [
+      "easter",
+      "14 uova fino a Pasqua",
+      "Le tessere stagionali arrivano con i loro colori."
+    ],
+    [
+      "share",
+      "Mostra i tuoi progressi",
+      "Trasforma qualsiasi tessera in un'immagine per la tua storia con un tocco."
+    ]
+  ],
+  "featuresTitle": "Piccoli dettagli che contano",
+  "features": [
+    [
+      "Notifiche istantanee",
+      "Il telefono ti avvisa appena l'altra persona timbra. Le ore di silenzio restano silenziose."
+    ],
+    [
+      "Cinque tipi di tessera",
+      "Tessera a timbri, bingo 5×5, lista, faccende settimanali e buoni. Da solo o con un massimo di 8 persone."
+    ],
+    [
+      "Equilibrio, non una gara",
+      "Nessuna classifica. Una barra dell'equilibrio e un gentile promemoria \"tocca a te\"."
+    ],
+    [
+      "Widget",
+      "Widget piccoli, medi e per la schermata di blocco. Scegli tu quale tessera mostra ciascuno."
+    ],
+    [
+      "Il tuo ordine",
+      "Tieni premuto e trascina: la tessera più importante sta in cima."
+    ],
+    [
+      "Nessun account obbligatorio",
+      "Le tessere personali funzionano senza account. L'accesso serve solo per condividere una tessera o fare un backup."
+    ]
+  ],
+  "ctaTitle": "La tua prima tessera richiede un minuto.",
+  "ctaBody": "Scegli una tessera, invia il link, timbra la prima metà.",
+  "have": "Hai un codice di invito?",
+  "haveLink": "Inseriscilo qui",
+  "ui": {
+    "navHome": "Home",
+    "navSupport": "Assistenza",
+    "navPrivacy": "Privacy",
+    "navTerms": "Condizioni",
+    "skip": "Vai al contenuto",
+    "navLabel": "Navigazione del sito",
+    "footer": "Ikimo è realizzata dallo sviluppatore indipendente Serhat Önal.",
+    "soon": "Prossimamente",
+    "appStore": "Scarica su App Store",
+    "play": "Disponibile su Google Play",
+    "locale": "it_IT",
+    "langName": "Italiano",
+    "uiNote": "L'app è in inglese e in turco."
+  }
+}

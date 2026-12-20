@@ -1,0 +1,96 @@
+{
+  "title": "Ikimo — Tarjetas de sellos compartidas",
+  "description": "Convierte tus metas y tareas de casa en tarjetas de sellos y llénalas a solas o a medias con alguien. Para iPhone, iPad y Android.",
+  "eyebrow": "Mitad tuya, mitad suya",
+  "h1": "Tarjetas de sellos que se llenan entre dos.",
+  "lead": "Tú sellas medio corazón, la otra persona sella la otra mitad. Su móvil se ilumina en cuanto lo haces, y una tarjeta llena abre la recompensa. Para parejas, amigos, compañeros de piso y familias.",
+  "shotsTitle": "Una tarjeta para todo",
+  "shots": [
+    [
+      "pair",
+      "El corazón se llena cuando lo hacéis los dos",
+      "Cada sello son dos mitades: una tuya, otra suya. La tarjeta muestra a quién le toca."
+    ],
+    [
+      "bingo",
+      "Bingo 2027",
+      "24 metas del año en un solo tablero. Celebra cada línea."
+    ],
+    [
+      "weekly",
+      "Tareas de casa por turnos",
+      "Basura, platos, cocina: la tarjeta sabe a quién le toca esta semana. Las semanas pasadas, a un toque."
+    ],
+    [
+      "valentine",
+      "Cuenta atrás para el 14 de febrero",
+      "Escribíos una recompensa; queda bloqueada hasta ese día."
+    ],
+    [
+      "family",
+      "Los peques tocan «lo he hecho», tú lo apruebas",
+      "La tarjeta de aprobación familiar funciona en un solo dispositivo; el niño no necesita cuenta."
+    ],
+    [
+      "newcard",
+      "Elige un paquete",
+      "Clásico, Metas, Año Nuevo, San Valentín, Ramadán y Pascua: cada uno con su tema, su sello y tarjetas listas para usar."
+    ],
+    [
+      "easter",
+      "14 huevos hasta Pascua",
+      "Las tarjetas de temporada llegan con sus propios colores."
+    ],
+    [
+      "share",
+      "Comparte tu progreso",
+      "Convierte cualquier tarjeta en una imagen para tu historia con un toque."
+    ]
+  ],
+  "featuresTitle": "Pequeños detalles que importan",
+  "features": [
+    [
+      "Notificaciones al instante",
+      "Tu móvil te avisa en cuanto la otra persona sella. Las horas de silencio se respetan."
+    ],
+    [
+      "Cinco tipos de tarjeta",
+      "Tarjeta de sellos, bingo 5×5, lista, tareas semanales y cupones. A solas o con hasta 8 personas."
+    ],
+    [
+      "Equilibrio, no una carrera",
+      "Sin clasificaciones. Una barra de equilibrio y un amable aviso de «te toca»."
+    ],
+    [
+      "Widgets",
+      "Widgets pequeños, medianos y para la pantalla de bloqueo. Tú eliges qué tarjeta muestra cada uno."
+    ],
+    [
+      "Tu orden",
+      "Mantén pulsado y arrastra: la tarjeta más importante, arriba."
+    ],
+    [
+      "Sin cuenta obligatoria",
+      "Las tarjetas individuales funcionan sin cuenta. Solo hace falta iniciar sesión para compartir una tarjeta o guardar una copia de seguridad."
+    ]
+  ],
+  "ctaTitle": "Tu primera tarjeta lleva un minuto.",
+  "ctaBody": "Elige una tarjeta, envía el enlace y sella la primera mitad.",
+  "have": "¿Tienes un código de invitación?",
+  "haveLink": "Introdúcelo aquí",
+  "ui": {
+    "navHome": "Inicio",
+    "navSupport": "Ayuda",
+    "navPrivacy": "Privacidad",
+    "navTerms": "Condiciones",
+    "skip": "Saltar al contenido",
+    "navLabel": "Navegación del sitio",
+    "footer": "Ikimo es obra del desarrollador independiente Serhat Önal.",
+    "soon": "Próximamente",
+    "appStore": "Descargar en el App Store",
+    "play": "Disponible en Google Play",
+    "locale": "es_ES",
+    "langName": "Español",
+    "uiNote": "La app está en inglés y turco."
+  }
+}

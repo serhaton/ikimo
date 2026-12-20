@@ -1,4 +1,4 @@
-import { canCreateCard, canUseTheme, countsTowardLimit, hasPurchasedAnything, NO_ENTITLEMENTS, ownsTheme, soloSlots, type Entitlements } from '../limits';
+import { canCreateCard, canUseTheme, countsTowardLimit, hasPurchasedAnything, NO_ENTITLEMENTS, ownsTheme, ownsThemeForever, soloSlots, type Entitlements } from '../limits';
 import type { CardBundle } from '../types';
 import { makeBundle, punch } from './helpers';
 
@@ -64,6 +64,20 @@ describe('ücretsiz sınırlar', () => {
     expect(canUseTheme(trial, 'goals', 'baska', NOW)).toBe(false);
     expect(canUseTheme(trial, 'goals', 'c9', NOW + 11)).toBe(false);
     expect(canCreateCard({ ...solo, theme: 'goals' }, [], me, NO_ENTITLEMENTS, NOW)).toEqual({ ok: false, reason: 'theme', rewardable: true });
+  });
+
+  test('Plus: abonelik sürdükçe bütün paketler açık; bitince yalnızca satın alınanlar kalır', () => {
+    const plus: Entitlements = { ...NO_ENTITLEMENTS, plus: true };
+    for (const theme of ['goals', 'newyear', 'valentine', 'ramadan', 'easter'] as const) {
+      expect(ownsTheme(plus, theme)).toBe(true);
+      expect(canUseTheme(plus, theme, null, NOW)).toBe(true);
+      expect(ownsThemeForever(plus, theme)).toBe(false);
+    }
+    expect(canCreateCard({ ...solo, theme: 'easter' }, [], me, plus, NOW)).toEqual({ ok: true });
+    // Plus bitti: kalıcı alınan paket açık kalır, diğerleri kilitlenir.
+    const after: Entitlements = { ...NO_ENTITLEMENTS, packs: ['valentine'] };
+    expect(ownsTheme(after, 'valentine')).toBe(true);
+    expect(ownsTheme(after, 'easter')).toBe(false);
   });
 
   test('herhangi bir satın alma reklamları kaldırır', () => {

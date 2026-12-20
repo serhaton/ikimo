@@ -17,7 +17,7 @@ import { spacing, useTheme } from '@/theme';
 
 import { usePurchase } from './PacksScreen';
 
-const BENEFITS: readonly TranslationKey[] = ['plus.benefit.cards', 'plus.benefit.shared', 'plus.benefit.group', 'plus.benefit.ads'];
+const BENEFITS: readonly TranslationKey[] = ['plus.benefit.cards', 'plus.benefit.shared', 'plus.benefit.group', 'plus.benefit.packs', 'plus.benefit.ads'];
 
 export function PlusScreen() {
   const { t, language } = useTranslation();

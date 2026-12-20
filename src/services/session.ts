@@ -16,7 +16,7 @@ async function syncAccount(user: AuthUser): Promise<void> {
 
 /** Uygulama açılışında bir kez. */
 export async function startSession(): Promise<void> {
-  startCards();
+  startCards(false);
   void refreshSeasons();
   const user = await restoreAuth();
   startCards();

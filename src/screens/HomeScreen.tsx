@@ -1,19 +1,24 @@
 /**
- * Kartlarım: kullanıcının kendi kartları. Üstte sayaç etiketi ve başlık, kart listesi, çiftler
- * için öne çıkan kart (14 Şubat döneminde "14 şey"), "+ Yeni kart", davet kodu ve paketler.
+ * Kartlarım: kullanıcının kendi kartları. Üstte sayaç etiketi, başlık ve "+ Yeni kart"; kart
+ * listesi (uzun basıp sürükleyerek sıralanır, sıra cihazda saklanır), çiftler için öne çıkan kart
+ * (14 Şubat döneminde "14 şey") ve davet kodu. Paketler Ayarlar'dan ve Yeni kart ekranından açılır.
  * En altta (kurallar tutuyorsa) tek küçük banner.
  */
 import { Redirect, useIsFocused } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
+import { ScrollView } from 'react-native-gesture-handler';
+import { useAnimatedRef, useDerivedValue, useScrollOffset, useSharedValue } from 'react-native-reanimated';
 
 import { Group, Label, Notice, Row, Tag } from '@/components/common';
+import { SortableList } from '@/components/common/SortableList';
 import { AdBanner } from '@/components/card/AdBanner';
 import { PunchCard } from '@/components/card/PunchCard';
 import { Stamp } from '@/components/card/Stamp';
 import { AppText, BigButton, Icon, IconButton, PressableScale, Screen } from '@/components/ui';
 import { SCREENSHOT_MODE } from '@/config';
 import { ownsTheme } from '@/core/limits';
+import { applyOrder } from '@/core/order';
 import { daysUntil, featuredPack, valentineDay } from '@/core/seasons';
 import { localDayKey } from '@/core/weekly';
 import { PACKS } from '@/data/packs';
@@ -38,13 +43,23 @@ export function HomeScreen() {
   const { t, language } = useTranslation();
   const { colors } = useTheme();
   const onboarded = useSettings((x) => x.onboarded);
+  const introSeen = useSettings((x) => x.introSeen);
   const sessions = useSettings((x) => x.sessions);
   const migrated = useSettings((x) => x.lastMigrated);
   const pinned = useSettings((x) => x.pinnedCardId);
   const coupleHidden = useSettings((x) => x.coupleHeroHidden);
   const deviceUserId = useSettings((x) => x.deviceUserId);
   const userId = useAuth((x) => x.user?.id);
-  const cards = useShownCards();
+  const shownCards = useShownCards();
+  const cardOrder = useSettings((x) => x.cardOrder);
+  const cards = useMemo(() => applyOrder(shownCards, (b) => b.card.id, cardOrder), [shownCards, cardOrder]);
+  const [dragging, setDragging] = useState(false);
+  // Sürüklerken kenarda kendiliğinden kaydırma için kaydırma görünümünün konumu ve sınırı.
+  const scrollRef = useAnimatedRef<ScrollView>();
+  const scrollOffset = useScrollOffset(scrollRef);
+  const contentHeight = useSharedValue(0);
+  const viewportHeight = useSharedValue(0);
+  const scrollMax = useDerivedValue(() => Math.max(0, contentHeight.get() - viewportHeight.get()));
   const home = useCards((x) => x.home);
   const offline = useCards((x) => x.offline);
   const purchased = usePurchasedAnything();
@@ -75,6 +90,8 @@ export function HomeScreen() {
   }, [eligible, focused, t]);
 
   if (!onboarded) return <Redirect href="/welcome" />;
+  // Kısa tanıtım: ilk kez Kartlarım'a gelince bir kez (ekran görüntüsü kipinde değil).
+  if (!introSeen && !SCREENSHOT_MODE) return <Redirect href="/intro" />;
 
   const featured = featuredPack(seasonsData().seasons, { region: deviceRegion(), language }, localDayKey());
   const today = localDayKey();
@@ -130,7 +147,15 @@ export function HomeScreen() {
         </View>
         <IconButton icon="settings" label={t('settings.title')} onPress={() => go('/settings')} />
       </View>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: spacing.md, paddingBottom: spacing.lg, alignItems: 'center' }}>
+      <ScrollView
+        ref={scrollRef}
+        scrollEnabled={!dragging}
+        scrollEventThrottle={16}
+        onLayout={(e) => viewportHeight.set(e.nativeEvent.layout.height)}
+        onContentSizeChange={(_, height) => contentHeight.set(height)}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ gap: spacing.md, paddingBottom: spacing.lg, alignItems: 'center' }}>
+        <BigButton label={t('home.new')} icon="plus" onPress={() => go('/new')} testID="new-card" style={{ alignSelf: 'stretch' }} />
         {offline ? <Notice text={t('home.offline')} icon="clock" /> : null}
         {migrated > 0 ? (
           <PressableScale onPress={() => useSettings.getState().set({ lastMigrated: 0 })} accessibilityLabel={t('home.migrated', { n: migrated })}>
@@ -154,7 +179,14 @@ export function HomeScreen() {
             ))}
           </View>
         ) : null}
-        {cards.map((bundle) => {
+        <SortableList
+          data={cards}
+          keyOf={(bundle) => bundle.card.id}
+          gap={spacing.md}
+          onDragChange={setDragging}
+          scroll={{ ref: scrollRef, offset: scrollOffset, max: scrollMax }}
+          onReorder={(keys) => useSettings.getState().set({ cardOrder: keys })}
+          renderItem={(bundle) => {
           const onCard = paletteFor(bundle.card.theme, bundle.card.color).onCard;
           const sharedCard = bundle.card.rule !== 'solo';
           const waiting = sharedCard && !bundle.card.singleDevice && !bundle.card.demo && bundle.members.length < 2;
@@ -167,8 +199,16 @@ export function HomeScreen() {
                 width={width}
                 compact
                 footer={
-                  pinned === bundle.card.id || sharedCard ? (
+                  pinned === bundle.card.id || sharedCard || bundle.card.theme !== 'classic' ? (
                     <View style={{ flexDirection: 'row', gap: spacing.sm, alignItems: 'center' }}>
+                      {bundle.card.theme !== 'classic' ? (
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: s(4) }} accessibilityLabel={`${t('new.pack.label')}: ${t(`pack.${bundle.card.theme}.name`)}`}>
+                          <Stamp shape={PACKS[bundle.card.theme].stamp} size={s(14)} state="full" fill={onCard} ink={onCard} />
+                          <AppText variant="label" color={onCard} style={{ fontSize: s(11) }}>
+                            {t(`pack.${bundle.card.theme}.name`)}
+                          </AppText>
+                        </View>
+                      ) : null}
                       {sharedCard ? <Icon name="people" color={onCard} size={15} /> : null}
                       {waiting ? (
                         <AppText variant="caption" color={onCard} style={{ flex: 1 }}>
@@ -182,7 +222,13 @@ export function HomeScreen() {
               />
             </PressableScale>
           );
-        })}
+          }}
+        />
+        {cards.length > 1 ? (
+          <AppText variant="caption" color={colors.muted} center>
+            {t('home.reorder.hint')}
+          </AppText>
+        ) : null}
         {valentine ? null : hero}
         {showFeatured ? (
           <PressableScale onPress={() => go(`/packs/${featured}`)} accessibilityLabel={t('home.featured', { pack: t(`pack.${featured}.name`) })} style={{ alignSelf: 'stretch' }}>
@@ -209,10 +255,8 @@ export function HomeScreen() {
           </View>
         ) : null}
         <View style={{ alignSelf: 'stretch', gap: spacing.md }}>
-          <BigButton label={t('home.new')} icon="plus" onPress={() => go('/new')} testID="new-card" />
           <Group>
             <Row icon="key" title={t('home.code')} detail={t('home.code.detail')} onPress={() => go('/k')} testID="enter-code" />
-            <Row icon="grid" title={t('packs.title')} detail={t('home.packs.detail')} onPress={() => go('/packs')} testID="open-packs" />
           </Group>
         </View>
       </ScrollView>

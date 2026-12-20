@@ -3,6 +3,7 @@
 Ikimo sitesini üretir (yalnızca stdlib): docs/index.html, docs/tr/*, docs/en/*, docs/k/index.html.
 
   python3 scripts/make-site.py
+  python3 scripts/make-site.py --shots build/shots   # ekran görüntülerini de kopyalar (Pillow)
 
 Site GitHub Pages ile docs/ klasöründen, https://serhaton.com/ikimo adresinde
 yayınlanır. Sayfaları elle düzenleme; metni burada değiştir ve betiği yeniden
@@ -12,7 +13,9 @@ aynı gerçeği anlatmalıdır (ders A-15).
 Yayın günü: aşağıdaki APP_STORE_URL değerini yaz ve LIVE bayraklarını True yap.
 """
 import html
+import json
 import os
+import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = os.path.join(ROOT, 'docs')
@@ -64,7 +67,12 @@ def page(lang, name, title, description, body):
     url = f'{SITE}/{lang}/' + ('' if name == 'index' else file)
     alt = lambda l: f'{SITE}/{l}/' + ('' if name == 'index' else file)
     current = ' aria-current="page"'
-    nav = ''.join(f'<a href="{k}.html"{current if k == name else ""}>{v}</a>' for k, v in t['nav'].items())
+    full = lang in ('tr', 'en')
+    link = lambda k: f'{k}.html' if full or k == 'index' else f'../en/{k}.html'
+    nav = ''.join(f'<a href="{link(k)}"{current if k == name else ""}>{v}</a>' for k, v in t['nav'].items())
+    alternates = ALL_LANGS if name == 'index' else ('tr', 'en')
+    hreflang = '\n'.join(f'<link rel="alternate" hreflang="{l}" href="{alt(l)}">' for l in alternates)
+    langs = ' · '.join(f'<a href="../{l}/{file if l in ("tr", "en") else "index.html"}" lang="{l}" hreflang="{l}">{T[l]["langName"]}</a>' for l in ALL_LANGS)
     full_title = 'Ikimo' if name == 'index' else f'{title} — Ikimo'
     return f'''<!DOCTYPE html>
 <html lang="{lang}">
@@ -74,8 +82,7 @@ def page(lang, name, title, description, body):
 <title>{html.escape(full_title if name != 'index' else title)}</title>
 <meta name="description" content="{html.escape(description)}">
 <link rel="canonical" href="{url}">
-<link rel="alternate" hreflang="tr" href="{alt('tr')}">
-<link rel="alternate" hreflang="en" href="{alt('en')}">
+{hreflang}
 <link rel="alternate" hreflang="x-default" href="{alt('en')}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Ikimo">
@@ -83,7 +90,7 @@ def page(lang, name, title, description, body):
 <meta property="og:title" content="{html.escape(full_title if name != 'index' else title)}">
 <meta property="og:description" content="{html.escape(description)}">
 <meta property="og:url" content="{url}">
-<meta property="og:image" content="{SITE}/assets/og-{lang}.png">
+<meta property="og:image" content="{SITE}/assets/og-{lang if lang == 'tr' else 'en'}.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#141416">
 <link rel="icon" href="../assets/icon.png">
@@ -97,7 +104,7 @@ def page(lang, name, title, description, body):
   <a class="brand" href="index.html"><img src="../assets/icon.png" alt="" width="44" height="44"><span>Ikimo</span></a>
   <nav class="nav" aria-label="{t['navLabel']}">
     {nav}
-    <a class="lang" href="../{t['other']}/{file}" lang="{t['other']}" hreflang="{t['other']}">{t['otherName']}</a>
+    <a class="lang" href="#langs">{t['langName']}</a>
   </nav>
 </header>
 <main id="main">
@@ -105,7 +112,8 @@ def page(lang, name, title, description, body):
 </main>
 <footer class="wrap foot">
   <p>{t['footer']} <a href="mailto:{EMAIL}">{EMAIL}</a></p>
-  <p><a href="privacy.html">{t['nav']['privacy']}</a> · <a href="terms.html">{t['nav']['terms']}</a> · <a href="support.html">{t['nav']['support']}</a> · <a href="account-deletion.html">{t['deletion']}</a></p>
+  <p><a href="{link('privacy')}">{t['nav']['privacy']}</a> · <a href="{link('terms')}">{t['nav']['terms']}</a> · <a href="{link('support')}">{t['nav']['support']}</a> · <a href="{link('account-deletion')}">{t['deletion']}</a></p>
+  <p id="langs" class="langs">{langs}</p>
 </footer>
 </body>
 </html>
@@ -122,81 +130,143 @@ def doc(lang, title, inner):
 
 # ---------------------------------------------------------------- ana sayfa
 
-def card_svg():
-    holes = ''
-    for i in range(10):
-        x, y = 34 + (i % 5) * 58, 96 + (i // 5) * 58
-        if i < 7:
-            holes += f'<circle cx="{x}" cy="{y}" r="19" fill="#141416"/>'
-        elif i == 7:
-            holes += f'<circle cx="{x}" cy="{y}" r="18" fill="none" stroke="#141416" stroke-width="3"/><text x="{x}" y="{y + 5}" text-anchor="middle" font-family="DM Mono, monospace" font-size="14" fill="#141416">8</text>'
-        else:
-            holes += f'<circle cx="{x}" cy="{y}" r="18" fill="none" stroke="#141416" stroke-width="2" stroke-dasharray="5 5" opacity=".55"/>'
-    return holes
-
-
 HOME = {
     'tr': {
         'title': 'Ikimo — Ortak Damga Kartları',
         'description': 'Hedeflerini ve ev işlerini delgi kartına çevir; tek başına ya da biriyle yarı yarıya doldur. iPhone, iPad ve Android için.',
+        'eyebrow': 'Yarısı sende, yarısı onda',
         'h1': 'Birlikte doldurulan delgi kartları.',
-        'lead': 'Bir hedef ya da yapılacaklar listesi bir karta dönüşür. Biten her iş bir damga olur. Kart dolunca ödül açılır. İki telefon aynı kartı görür; kimin neyi yaptığı kartın üstünde okunur.',
-        'cardTitle': '10 spor', 'rewardLabel': 'KART DOLUNCA ÖDÜL', 'reward': 'Koşu ayakkabısı',
+        'lead': 'Sen kalbin yarısını damgalarsın, o diğer yarısını. Telefonuna anında bildirim düşer; kart dolunca ödül açılır. Çiftler, arkadaşlar, ev arkadaşları ve aileler için.',
+        'shotsTitle': 'Her şey için bir kart',
+        'shots': [
+            ('pair', 'Kalp ikiniz yapınca dolar', 'Her damga iki yarım: biri senin, biri onun. Sıra kimdeyse kart söyler.'),
+            ('bingo', '2027 Bingo', 'Yılın 24 hedefi tek tahtada. Bir satır tamamlanınca kutla.'),
+            ('weekly', 'Dönen ev işleri', 'Çöp, bulaşık, yemek: bu hafta kimin sırası, kart bilir. Geçen haftaların özeti bir dokunuşta.'),
+            ('valentine', '14 Şubat\'a geri sayım', 'Birbirinize ödül yazın; ödüller günü gelene kadar kilitli kalır.'),
+            ('family', 'Çocuk "yaptım" der, sen onaylarsın', 'Aile onay kartı tek cihazda çalışır; çocuk için hesap açılmaz.'),
+            ('newcard', 'Paketini seç', 'Klasik, Hedefler, Yılbaşı, 14 Şubat, Ramazan, Paskalya: her pakette tema, damga ve hazır kartlar.'),
+            ('easter', 'Paskalya\'ya 14 yumurta', 'Sezon kartları kendi renkleriyle gelir.'),
+            ('share', 'İlerlemeni paylaş', 'Kartın görüntüsünü tek dokunuşla hikâyene at.'),
+        ],
+        'featuresTitle': 'Küçük ayrıntılar',
         'features': [
-            ('Yarım damgalar', 'İki kişilik kartta her damga iki yarımdır: bir yarısı senin, diğeri onun. Birlikte, karşılıklı ya da sürpriz işler.'),
+            ('Anında bildirim', 'O damgasını vurduğu an telefonun haber verir. Sessiz saatlerde rahatsız etmez.'),
             ('Beş kart türü', 'Delgi kartı, 5×5 bingo, liste, haftalık ev işleri ve kupon kartları. Tek başına ya da 8 kişiye kadar.'),
             ('Yarış değil, denge', 'Sıralama yok. Bir denge çubuğu ve nazik bir "sıra sende" önerisi var.'),
             ('Widget\'lar', 'Küçük, orta ve kilit ekranı widget\'ları. Hangi kartı göstereceğini sen seçersin.'),
-            ('Sezon paketleri', 'Hedefler, Yılbaşı, 14 Şubat, Ramazan ve Paskalya: tema, damga şekli ve hazır kartlar.'),
+            ('Sıralı kartlar', 'Basılı tut, sürükle: en önemli kart en üstte.'),
             ('Hesap şart değil', 'Tek kişilik kartlar hesapsız çalışır. Giriş yalnızca kart paylaşırken ya da yedek almak istediğinde gerekir.'),
         ],
+        'ctaTitle': 'İlk kartın bir dakika sürer.',
+        'ctaBody': 'Bir kart seç, bağlantıyı gönder, ilk yarımı damgala.',
         'have': 'Davet kodun mu var?', 'haveLink': 'Kodu buraya gir',
     },
     'en': {
         'title': 'Ikimo — Shared Punch Cards',
         'description': 'Turn goals and chores into punch cards and fill them alone or half-and-half with someone. For iPhone, iPad and Android.',
+        'eyebrow': 'Half yours, half theirs',
         'h1': 'Punch cards you fill together.',
-        'lead': 'A goal or a to-do list becomes a card. Every finished task is a stamp. Fill the card and the reward opens. Two phones see the same card, and the card itself shows who did what.',
-        'cardTitle': '10 workouts', 'rewardLabel': 'REWARD WHEN FULL', 'reward': 'Running shoes',
+        'lead': 'You stamp half the heart, they stamp the other half. Their phone lights up the moment you do, and a full card opens the reward. For couples, friends, roommates and families.',
+        'shotsTitle': 'A card for everything',
+        'shots': [
+            ('pair', 'A heart fills when you both do it', 'Every stamp is two halves: one yours, one theirs. The card shows whose turn it is.'),
+            ('bingo', '2027 Bingo', '24 goals for the year on one board. Celebrate every line.'),
+            ('weekly', 'Chores that rotate', 'Trash, dishes, cooking: the card knows whose week it is. Past weeks are one tap away.'),
+            ('valentine', 'Countdown to 14 February', 'Write each other a reward; it stays locked until the day.'),
+            ('family', 'Kids tap "I did it", you approve', 'The family approval card runs on one device; no account for the child.'),
+            ('newcard', 'Pick a pack', 'Classic, Goals, New Year, Valentine\'s, Ramadan and Easter: each with a theme, a stamp and ready-made cards.'),
+            ('easter', '14 eggs to Easter', 'Seasonal cards come in their own colours.'),
+            ('share', 'Show your progress', 'Turn any card into an image for your story in one tap.'),
+        ],
+        'featuresTitle': 'Small things that matter',
         'features': [
-            ('Half stamps', 'On a card for two, every stamp is two halves: one is yours, one is theirs. Together tasks, one-each tasks, or surprises.'),
+            ('Instant notifications', 'Your phone tells you the moment they stamp. Quiet hours stay quiet.'),
             ('Five kinds of card', 'Punch card, 5×5 bingo, list, weekly chores and coupons. Solo or with up to 8 people.'),
             ('Balance, not a race', 'No ranking. A balance bar and a gentle "your turn" hint.'),
             ('Widgets', 'Small, medium and Lock Screen widgets. You pick the card each one shows.'),
-            ('Seasonal packs', 'Goals, New Year, Valentine\'s Day, Ramadan and Easter: a theme, a stamp shape and ready-made cards.'),
+            ('Your order', 'Press, hold and drag: the card that matters most sits on top.'),
             ('No account required', 'Solo cards work without an account. Sign-in is only needed to share a card or keep a backup.'),
         ],
+        'ctaTitle': 'Your first card takes a minute.',
+        'ctaBody': 'Pick a card, send the link, stamp the first half.',
         'have': 'Got an invite code?', 'haveLink': 'Enter it here',
     },
 }
 
+SHOT_DIR = 'assets/shots'
+
+# Yalnızca ana sayfası olan ek diller (uygulama İngilizce ve Türkçe; destek ve yasal sayfalar
+# İngilizceye bağlanır). Metinler scripts/site-i18n/<dil>.json.
+EXTRA_LANGS = ('es', 'pt', 'it', 'fr', 'de', 'ru', 'ja', 'ko')
+for _lang in EXTRA_LANGS:
+    with open(os.path.join(ROOT, 'scripts', 'site-i18n', _lang + '.json'), encoding='utf-8') as _f:
+        _m = json.load(_f)
+    _ui = _m.pop('ui')
+    HOME[_lang] = _m
+    T[_lang] = {
+        'locale': _ui['locale'], 'other': 'en', 'otherName': 'English', 'skip': _ui['skip'], 'navLabel': _ui['navLabel'],
+        'nav': {'index': _ui['navHome'], 'support': _ui['navSupport'], 'privacy': _ui['navPrivacy'], 'terms': _ui['navTerms']},
+        'footer': _ui['footer'], 'deletion': T['en']['deletion'], 'soon': _ui['soon'], 'appStore': _ui['appStore'], 'play': _ui['play'],
+        'langName': _ui['langName'], 'uiNote': _ui['uiNote'],
+    }
+T['tr']['langName'] = 'Türkçe'
+T['en']['langName'] = 'English'
+ALL_LANGS = ('en', 'tr') + EXTRA_LANGS
+
+
+def shot(lang, scene, alt, cls='shot'):
+    return f'<img class="{cls}" src="../{SHOT_DIR}/{'tr' if lang == 'tr' else 'en'}/{scene}.jpg" alt="{html.escape(alt)}" width="430" height="932" loading="lazy" decoding="async">'
+
 
 def home(lang):
     h = HOME[lang]
+    pair = h['shots'][0]
+    gallery = ''.join(
+        f'<li><figure>{shot(lang, scene, title)}<figcaption><strong>{html.escape(title)}</strong><span>{html.escape(body)}</span></figcaption></figure></li>'
+        for scene, title, body in h['shots'][1:])
     feats = ''.join(f'<li><h3>{html.escape(a)}</h3><p>{html.escape(b)}</p></li>' for a, b in h['features'])
     body = f'''<section class="wrap hero">
   <div class="hero-text">
+    <p class="eyebrow">{html.escape(h['eyebrow'])}</p>
     <h1>{h['h1']}</h1>
     <p class="lead">{html.escape(h['lead'])}</p>
+    {f'<p class="hint">{html.escape(T[lang]["uiNote"])}</p>' if 'uiNote' in T[lang] else ''}
     {store_buttons(lang)}
     <p class="code-link">{h['have']} <a href="../k/">{h['haveLink']}</a></p>
   </div>
-  <div class="hero-card" aria-hidden="true">
-    <svg viewBox="0 0 300 260" role="img">
-      <rect width="300" height="260" rx="22" fill="#F6D55C"/>
-      <text x="22" y="48" font-family="Bricolage Grotesque, system-ui, sans-serif" font-weight="800" font-size="26" fill="#141416">{html.escape(h['cardTitle'])}</text>
-      <text x="278" y="46" text-anchor="end" font-family="DM Mono, monospace" font-size="16" fill="#141416">7/10</text>
-      {card_svg()}
-      <line x1="22" y1="196" x2="278" y2="196" stroke="#141416" stroke-width="2" stroke-dasharray="6 6" opacity=".5"/>
-      <text x="22" y="220" font-family="DM Mono, monospace" font-size="10" letter-spacing="1" fill="#141416" opacity=".7">{html.escape(h['rewardLabel'])}</text>
-      <text x="22" y="242" font-family="Bricolage Grotesque, system-ui, sans-serif" font-weight="700" font-size="17" fill="#141416">{html.escape(h['reward'])}</text>
-    </svg>
-  </div>
+  <div class="hero-phone">{shot(lang, pair[0], pair[1], 'shot hero-shot').replace(' loading="lazy"', ' fetchpriority="high"')}</div>
 </section>
 <section class="wrap">
+  <h2 class="section-title">{html.escape(h['shotsTitle'])}</h2>
+</section>
+<ul class="gallery" tabindex="0" aria-label="{html.escape(h['shotsTitle'])}">{gallery}</ul>
+<section class="wrap">
+  <h2 class="section-title">{html.escape(h['featuresTitle'])}</h2>
   <ul class="features">{feats}</ul>
+</section>
+<section class="wrap cta">
+  <h2>{html.escape(h['ctaTitle'])}</h2>
+  <p class="lead">{html.escape(h['ctaBody'])}</p>
+  {store_buttons(lang)}
 </section>'''
     return page(lang, 'index', h['title'], h['description'], body)
+
+
+def copy_shots(src):
+    """build/shots/<dil>/NN-sahne.png → docs/assets/shots/<dil>/sahne.jpg (430 px, Pillow gerekir)."""
+    from PIL import Image
+    scenes = {scene for scene, _, _ in HOME['tr']['shots']}
+    for lang in ('tr', 'en'):
+        out = os.path.join(DOCS, SHOT_DIR, lang)
+        os.makedirs(out, exist_ok=True)
+        for name in sorted(os.listdir(os.path.join(src, lang))):
+            scene = os.path.splitext(name)[0].split('-', 1)[-1]
+            if scene not in scenes:
+                continue
+            im = Image.open(os.path.join(src, lang, name)).convert('RGB')
+            im = im.resize((430, round(im.height * 430 / im.width)), Image.LANCZOS)
+            im.save(os.path.join(out, scene + '.jpg'), quality=82, optimize=True, progressive=True)
+            print(f'görüntü: docs/{SHOT_DIR}/{lang}/{scene}.jpg')
 
 
 # ---------------------------------------------------------------- gizlilik
@@ -373,14 +443,15 @@ PRIVACY = {
 SUPPORT = {
     'tr': ('Destek', 'Ikimo ile ilgili sık sorulan sorular ve iletişim.', [
         ('Hesap açmam gerekiyor mu?', 'Hayır. Tek kişilik kartlar, widget\'lar, paketler ve satın alma hesapsız çalışır. Giriş yalnızca bir kartı biriyle paylaşırken, bir karta katılırken ya da kartlarını yedeklemek istediğinde gerekir.'),
-        ('Birini karta nasıl davet ederim?', 'Ortak kartı hazırlayınca "Bağlantıyı gönder"e dokun. Bir bağlantı ve 6 karakterli bir kod oluşur; ikisi de 7 gün geçerlidir. Karşı taraf bağlantıyı açar ya da uygulamada "Davet kodum var"a dokunup kodu yazar.'),
-        ('Davet bağlantısı uygulamayı açmadı.', 'Uygulamayı aç, "Davet kodum var"a dokun ve bağlantının sonundaki 6 karakterli kodu yaz. Kodda 0, O, 1 ve I bulunmaz.'),
+        ('Birini karta nasıl davet ederim?', 'Ortak kartı hazırlayınca "Bağlantıyı gönder"e dokun. Bir bağlantı ve 8 karakterli bir kod oluşur; ikisi de 7 gün geçerlidir. Karşı taraf bağlantıyı açar ya da uygulamada "Davet kodum var"a dokunup kodu yazar.'),
+        ('Davet bağlantısı uygulamayı açmadı.', 'Uygulamayı aç, "Davet kodum var"a dokun ve bağlantının sonundaki 8 karakterli kodu yaz. Kodda 0, O, 1 ve I bulunmaz.'),
         ('Demo eş nedir?', 'Davet ekranındaki "Demo eşle dene" seçeneği, yalnızca senin cihazında çalışan ve açıkça "demo" etiketli sahte bir karşı taraf ekler. Ortak kartın nasıl çalıştığını gerçek biri katılmadan görmeni sağlar.'),
         ('Gizli iş ve kilitli ödül nasıl çalışır?', 'Gizli işin başlığını yalnızca yazan görür; iş yapılınca karşı tarafa açılır. İki kişilik kartta herkes diğerine bir ödül yazar; ödüller kart dolunca ya da seçilen tarihte açılır.'),
         ('Bildirim gelmiyor.', 'Bildirimler yalnızca giriş yapmış kullanıcılara ve ortak kartlar için gönderilir. Telefonun ayarlarından Ikimo için bildirimlerin açık olduğuna, uygulamada Ayarlar › Bildirimler\'e bak. Sessiz saatlerde (23:00–08:00) bildirim sessiz gelir.'),
         ('Widget\'ı nasıl eklerim, hangi kartı gösterir?', 'Ana ekranda ya da kilit ekranında widget ekle ve Ikimo\'yu seç. Varsayılan olarak sabitlediğin kartı gösterir; iPhone\'da widget\'a basılı tutup "Widget\'ı Düzenle" ile, Android\'de uygulamadaki Ayarlar\'dan başka bir kart seçebilirsin.'),
         ('İftar sayacı görünmüyor ya da saat farklı.', 'Sayaç yalnızca Ramazan paketinde, sen açtığında ve konum ya da şehir seçiliyken görünür. Hesabın güvenilir olmadığı yerlerde bilerek gizlenir. Ekranda kaynak ve yöntem yazar; Ayarlar › İftar sayacı\'ndan yöntemi ve dakika düzeltmesini değiştirebilirsin. Vakti her zaman yerel takviminle doğrula.'),
         ('Satın aldığım paket görünmüyor.', 'Ayarlar › "Satın alımları geri yükle"ye dokun. Satın alırken kullandığın App Store ya da Google Play hesabıyla oturum açmış olmalısın.'),
+        ('Plus paketleri de açar mı?', 'Evet. Plus sürerken bütün tema paketleri, bölgen ne olursa olsun açıktır. Plus bitince yalnızca ayrıca satın aldığın paketler açık kalır; kartların ve içerikleri silinmez, yalnızca görünümleri klasik temaya döner.'),
         ('Aboneliği nasıl iptal ederim?', 'Ayarlar › "Aboneliği yönet" seni mağazanın abonelik sayfasına götürür. Uygulamayı silmek aboneliği iptal etmez.'),
         ('Reklamlar ne zaman çıkar?', 'Yalnızca kart listesinin altında küçük bir banner ve izlemeyi senin seçtiğin ödüllü videolar vardır. Tam ekran reklam yoktur. Herhangi bir satın alma banner\'ı kalıcı olarak kaldırır.'),
         ('Karttan nasıl ayrılırım ya da birini çıkarırım?', 'Kartın menüsünden "Karttan ayrıl"ı seç. Kartın sahibiysen aynı menüden üye çıkarabilir ya da kartı silebilirsin.'),
@@ -388,14 +459,15 @@ SUPPORT = {
     ], 'Sorun bildir', 'Yanıtını bulamadıysan ya da uygunsuz bir içerik bildirmek istiyorsan bize yaz. Cihaz modelini, işletim sistemi sürümünü ve uygulama sürümünü (Ayarlar\'ın en altında) eklersen daha hızlı yardımcı oluruz.'),
     'en': ('Support', 'Frequently asked questions about Ikimo, and how to reach us.', [
         ('Do I need an account?', 'No. Solo cards, widgets, packs and purchases work without one. Sign-in is only needed to share a card, to join a card, or to back up your cards.'),
-        ('How do I invite someone to a card?', 'When a shared card is ready, tap "Send the link". This creates a link and a 6-character code, both valid for 7 days. The other person opens the link, or taps "I have an invite code" in the app and types the code.'),
-        ('The invite link did not open the app.', 'Open the app, tap "I have an invite code" and type the 6-character code at the end of the link. Codes never contain 0, O, 1 or I.'),
+        ('How do I invite someone to a card?', 'When a shared card is ready, tap "Send the link". This creates a link and an 8-character code, both valid for 7 days. The other person opens the link, or taps "I have an invite code" in the app and types the code.'),
+        ('The invite link did not open the app.', 'Open the app, tap "I have an invite code" and type the 8-character code at the end of the link. Codes never contain 0, O, 1 or I.'),
         ('What is the demo partner?', '"Try with a demo partner" on the invite screen adds a simulated partner that runs only on your device and is clearly labelled "demo". It shows how a shared card works before a real person joins.'),
         ('How do secret tasks and locked rewards work?', 'Only the writer sees the title of a secret task; it is revealed to the other person once the task is done. On a card for two, each person writes a reward for the other; rewards open when the card is full or on the date you chose.'),
         ('I am not getting notifications.', 'Notifications are sent only to signed-in users, for shared cards. Check that notifications are allowed for Ikimo in your phone\'s settings and under Settings › Notifications in the app. During quiet hours (23:00–08:00) notifications arrive silently.'),
         ('How do I add a widget, and which card does it show?', 'Add a widget on your Home Screen or Lock Screen and choose Ikimo. By default it shows your pinned card; on iPhone touch and hold the widget and choose "Edit Widget", on Android pick the card under Settings in the app.'),
         ('The iftar countdown is missing or shows a different time.', 'The countdown appears only in the Ramadan pack, when you turn it on and a location or city is set. It is deliberately hidden where the calculation is unreliable. The screen shows the source and method; you can change the method and add a minute adjustment under Settings › Iftar countdown. Always verify with your local timetable.'),
         ('A pack I bought is missing.', 'Tap Settings › "Restore purchases". You must be signed in to the same App Store or Google Play account you bought it with.'),
+        ('Does Plus include the packs?', 'Yes. While Plus is active, every theme pack is open wherever you are. When it ends, only packs you bought separately stay open; your cards and their content stay, they just switch to the Classic look.'),
         ('How do I cancel the subscription?', 'Settings › "Manage subscription" takes you to the store\'s subscription page. Deleting the app does not cancel a subscription.'),
         ('When do ads appear?', 'There is only one small banner at the bottom of the card list, and rewarded videos you choose to watch. There are no full-screen ads. Any purchase removes the banner permanently.'),
         ('How do I leave a card or remove someone?', 'Choose "Leave card" from the card\'s menu. If you own the card you can remove a member or delete the card from the same menu.'),
@@ -440,7 +512,8 @@ TERMS = {
 
   <h2>6. Satın almalar ve abonelik</h2>
   <ul>
-    <li>Tema paketleri tek seferlik satın almalardır.</li>
+    <li>Tema paketleri tek seferlik satın almalardır ve kalıcıdır.</li>
+    <li>Ikimo Plus sürerken bütün tema paketleri, bölgeden bağımsız olarak açıktır; Plus bitince yalnızca ayrıca satın aldığın paketler açık kalır.</li>
     <li>Ikimo Plus, aylık ya da yıllık, kendiliğinden yenilenen bir aboneliktir. Ödeme, satın almayı onayladığında App Store ya da Google Play hesabından alınır.</li>
     <li>Abonelik, geçerli dönem bitmeden en az 24 saat önce iptal edilmezse aynı süre için kendiliğinden yenilenir.</li>
     <li>Aboneliği mağaza hesabının ayarlarından yönetir ve iptal edersin. İptal, geçerli dönemin sonunda yürürlüğe girer.</li>
@@ -483,7 +556,8 @@ TERMS = {
 
   <h2>6. Purchases and subscription</h2>
   <ul>
-    <li>Theme packs are one-time purchases.</li>
+    <li>Theme packs are one-time purchases and are yours to keep.</li>
+    <li>While Ikimo Plus is active, every theme pack is open in any region; when Plus ends, only packs you bought separately stay open.</li>
     <li>Ikimo Plus is an auto-renewable subscription, monthly or yearly. Payment is charged to your App Store or Google Play account when you confirm the purchase.</li>
     <li>The subscription renews automatically for the same period unless it is cancelled at least 24 hours before the end of the current period.</li>
     <li>You manage and cancel the subscription in your store account settings. Cancellation takes effect at the end of the current period.</li>
@@ -607,8 +681,9 @@ ROOT_INDEX = f'''<!DOCTYPE html>
 <script>
 (function () {{
   var langs = navigator.languages || [navigator.language || 'en'];
-  var tr = String(langs[0] || '').toLowerCase().indexOf('tr') === 0;
-  location.replace((tr ? 'tr/' : 'en/') + location.search + location.hash);
+  var have = ['tr', 'en', 'es', 'pt', 'it', 'fr', 'de', 'ru', 'ja', 'ko'];
+  var code = String(langs[0] || 'en').toLowerCase().slice(0, 2);
+  location.replace((have.indexOf(code) >= 0 ? code : 'en') + '/' + location.search + location.hash);
 }})();
 </script>
 </head>
@@ -653,7 +728,7 @@ def invite_page():
   <p class="code" id="code" aria-live="polite"></p>
   <form id="form" class="code-form" hidden>
     <label for="input" id="label">Invite code</label>
-    <input id="input" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="6" placeholder="······">
+    <input id="input" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="10" placeholder="········">
     <button class="btn" type="submit" id="show">Show</button>
   </form>
   <p><a class="btn primary" id="open" href="ikimo://k" hidden>Open in Ikimo</a></p>
@@ -672,14 +747,14 @@ def invite_page():
   var TEXT = {{
     en: {{
       title: 'You are invited to a card.', lead: 'Open Ikimo and enter this code to join.',
-      noCode: 'Got an invite code?', leadNoCode: 'Type the 6-character code you were sent.',
+      noCode: 'Got an invite code?', leadNoCode: 'Type the 8-character code you were sent.',
       label: 'Invite code', show: 'Show', open: 'Open in Ikimo',
       hint: 'Don\\'t have the app yet? Get it, then tap the link again or type the code under "I have an invite code".',
       ios: 'Download on the App Store', android: 'Get it on Google Play', soon: 'The app is coming to the stores soon.'
     }},
     tr: {{
       title: 'Bir karta davet edildin.', lead: 'Katılmak için Ikimo\\'yu aç ve bu kodu gir.',
-      noCode: 'Davet kodun mu var?', leadNoCode: 'Sana gönderilen 6 karakterli kodu yaz.',
+      noCode: 'Davet kodun mu var?', leadNoCode: 'Sana gönderilen 8 karakterli kodu yaz.',
       label: 'Davet kodu', show: 'Göster', open: 'Ikimo\\'da aç',
       hint: 'Uygulama henüz yok mu? Önce indir, sonra bağlantıya yeniden dokun ya da uygulamada "Davet kodum var"a dokunup kodu yaz.',
       ios: 'App Store\\'dan indir', android: 'Google Play\\'den al', soon: 'Uygulama çok yakında mağazalarda.'
@@ -691,10 +766,10 @@ def invite_page():
   document.documentElement.lang = lang;
   var $ = function (id) {{ return document.getElementById(id); }};
 
-  // Kod: 6 karakter, karışmayan harfler (0/O ve 1/I yok). Başka her şey atılır.
+  // Kod: 8 karakter, karışmayan harfler (0/O ve 1/I yok). Başka her şey atılır.
   function clean(raw) {{
     var up = String(raw || '').toUpperCase().replace(/[^2-9A-HJ-NP-Z]/g, '');
-    return up.length === 6 ? up : '';
+    return up.length === 8 ? up : '';
   }}
   var params = new URLSearchParams(location.search);
   var code = clean(params.get('c') || params.get('code'));
@@ -770,7 +845,22 @@ h3 { font-weight: 700; font-size: 1.1rem; margin: 0 0 .3em; }
 .nav a[aria-current="page"] { box-shadow: inset 0 -2px 0 var(--accent); }
 .nav .lang { font-family: var(--mono); font-size: .85rem; border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; }
 .hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 48px; align-items: center; padding-block: 6vh 8vh; }
-.hero-card svg { width: 100%; max-width: 420px; display: block; margin-inline: auto; transform: rotate(-4deg); filter: drop-shadow(0 24px 40px rgba(0, 0, 0, .5)); }
+.eyebrow { font: 500 .8rem var(--mono); text-transform: uppercase; letter-spacing: .12em; color: var(--accent); margin: 0 0 8px; }
+.shot { display: block; width: 100%; height: auto; border-radius: 28px; border: 1px solid var(--line); background: var(--raise); }
+.hero-phone { position: relative; max-width: 330px; margin-inline: auto; }
+.hero-phone::before { content: ""; position: absolute; inset: 12% -18% 4%; background: radial-gradient(closest-side, rgba(246, 213, 92, .28), transparent); z-index: -1; }
+.hero-shot { transform: rotate(3deg); box-shadow: 0 30px 60px rgba(0, 0, 0, .55); }
+.section-title { font-size: clamp(1.6rem, 4vw, 2.3rem); margin: 4vh 0 18px; }
+.gallery { list-style: none; margin: 0 0 6vh; padding: 4px max(20px, calc((100vw - 1080px) / 2)) 18px; display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: max(20px, calc((100vw - 1080px) / 2)); }
+.gallery li { flex: 0 0 min(250px, 68vw); scroll-snap-align: start; }
+.gallery figure { margin: 0; }
+.gallery figcaption { display: grid; gap: 4px; margin-top: 12px; }
+.gallery figcaption span { color: var(--muted); font-size: .95rem; line-height: 1.45; }
+.cta { text-align: center; padding-block: 4vh 10vh; }
+.cta h2 { font-size: clamp(1.8rem, 5vw, 2.8rem); margin-bottom: 4px; }
+.cta .lead { margin-inline: auto; }
+.cta .stores { justify-content: center; }
+.langs { font-size: .85rem; line-height: 2; }
 .lead { color: var(--muted); font-size: 1.15rem; max-width: 34em; }
 .center .lead { margin-inline: auto; }
 .stores { display: flex; gap: 12px; flex-wrap: wrap; margin-block: 24px 12px; }
@@ -809,8 +899,7 @@ td:first-child { font-weight: 700; min-width: 9em; }
 [hidden] { display: none !important; }
 @media (max-width: 760px) {
   .hero { grid-template-columns: 1fr; gap: 28px; padding-top: 2vh; }
-  .hero-card { order: -1; }
-  .hero-card svg { max-width: 300px; }
+  .hero-phone { max-width: 240px; }
 }
 @media (prefers-reduced-motion: no-preference) { .btn { transition: background .15s, color .15s; } }
 '''
@@ -825,6 +914,8 @@ def write(rel, text):
 
 
 def main():
+    if '--shots' in sys.argv:
+        copy_shots(sys.argv[sys.argv.index('--shots') + 1])
     write('style.css', CSS)
     write('index.html', ROOT_INDEX)
     write('k/index.html', invite_page())
@@ -834,6 +925,8 @@ def main():
         write(f'{lang}/support.html', support(lang))
         write(f'{lang}/terms.html', simple(lang, 'terms', TERMS))
         write(f'{lang}/account-deletion.html', simple(lang, 'account-deletion', DELETION))
+    for lang in EXTRA_LANGS:
+        write(f'{lang}/index.html', home(lang))
 
 
 if __name__ == '__main__':

@@ -3,7 +3,8 @@
  *
  * Ücretsiz: 3 etkin tek kişilik kart, her türden 1 ortak kart (en çok 2 üye),
  * Klasik tema. Plus: sınırsız kart, 2'den büyük gruplar, sınırsız haftalık ve
- * ortak kart. Bir karta KATILMAK sınırlara sayılmaz: davet edilen kişi hiçbir
+ * ortak kart, ve abonelik sürdükçe bütün tema paketleri (bölgeden bağımsız).
+ * Paket satın alımı ise kalıcıdır. Bir karta KATILMAK sınırlara sayılmaz: davet edilen kişi hiçbir
  * zaman ödeme duvarına takılmaz.
  */
 import { cardProgress } from './completion';
@@ -42,6 +43,11 @@ export function hasPurchasedAnything(e: Pick<Entitlements, 'plus' | 'packs'>, ev
 }
 
 export function ownsTheme(e: Entitlements, theme: ThemeId): boolean {
+  return e.plus || ownsThemeForever(e, theme);
+}
+
+/** Paket kalıcı olarak alınmış mı (Plus'tan bağımsız; Plus bitince de kalır)? */
+export function ownsThemeForever(e: Pick<Entitlements, 'packs'>, theme: ThemeId): boolean {
   return theme === 'classic' || e.packs.includes('all') || e.packs.includes(theme);
 }
 

@@ -4,28 +4,29 @@
  * Bu ekranda reklam yoktur.
  */
 import { useLocalSearchParams } from 'expo-router';
-import { useEffect, useMemo } from 'react';
-import { View } from 'react-native';
+import { useEffect, useMemo, useState } from 'react';
+import { useWindowDimensions, View } from 'react-native';
 
 import { PunchCard } from '@/components/card/PunchCard';
 import { Avatar, Group, Label, Notice, Tag } from '@/components/common';
-import { AppText, BigButton, Header, Icon, IconButton, PressableScale, Screen } from '@/components/ui';
+import { AppText, BigButton, Header, Icon, IconButton, PressableScale, Screen, Sheet } from '@/components/ui';
 import { nextSlotFor, whoseTurn } from '@/core/balance';
 import { canPunch, cardProgress, memberSlotFilled, slotStatus, visibleTitle } from '@/core/completion';
 import { clockIn, ramadanDay, remaining } from '@/core/iftar';
 import { daysUntil } from '@/core/seasons';
 import { dayStartOf, notStarted, startDay } from '@/core/start';
 import type { CardBundle, Item } from '@/core/types';
-import { assigneeFor, inWeekOf, localDayKey, pastWeeks, weekDays, weekStart } from '@/core/weekly';
+import { assigneeFor, historyWeeks, inWeekOf, localDayKey, weekStart } from '@/core/weekly';
+import { weekSummary } from '@/core/weekSummary';
 import { nextNewYear } from '@/data/packs';
 import { useTranslation } from '@/i18n';
 import { seasonsData } from '@/services/account';
 import { useNow } from '@/services/clock';
 import { useIftar } from '@/services/iftar';
-import { useCards, watchCard } from '@/store/cards';
+import { ensureCard, useCards, watchCard } from '@/store/cards';
 import { useSettings } from '@/store/settings';
 import { confirm } from '@/store/prompt';
-import { paletteFor, radius, spacing, useTheme, type Palette } from '@/theme';
+import { paletteFor, radius, s, spacing, useTheme, type Palette } from '@/theme';
 
 import { explainNotStarted, formatDay, go, goHome, parentGate, periodOf, remindOnStart, tapSlot, useCardWidth, useShownCard } from './actions';
 
@@ -71,6 +72,52 @@ function IftarLine({ ink }: { ink: string }) {
   );
 }
 
+/** Geçen haftanın özeti: o haftanın kartı (salt okunur), dolu gün sayısı, kim kaç damga vurdu. */
+function WeekSheet({ bundle, me, week, onClose }: { bundle: CardBundle; me: string; week: string; onClose: () => void }) {
+  const { t, language } = useTranslation();
+  const { colors } = useTheme();
+  const { width: screen } = useWindowDimensions();
+  const cardWidth = useCardWidth();
+  const width = Math.min(cardWidth, screen * 0.9 - spacing.lg * 2, s(440) - spacing.lg * 2);
+  const summary = useMemo(() => weekSummary(bundle, week), [bundle, week]);
+  const best = summary.bestItem ? bundle.items.find((item) => item.position === summary.bestItem?.position) : undefined;
+  const bestTitle = best ? visibleTitle(bundle, best.position, me) : null;
+  return (
+    <Sheet onDismiss={onClose} testID="week-sheet">
+      <AppText variant="heading" accessibilityRole="header">
+        {t('card.week', { date: formatDay(week, language) })}
+      </AppText>
+      <View style={{ alignItems: 'center' }}>
+        <PunchCard bundle={bundle} me={me} period={week} width={width} />
+      </View>
+      <AppText variant="bodyBold">{summary.done === 0 ? t('card.weekSummary.empty') : t('card.weekSummary.done', { done: summary.done, total: summary.total })}</AppText>
+      {bundle.members.length > 1 && summary.done > 0 ? (
+        <View style={{ gap: spacing.sm }}>
+          {summary.byMember.map(({ userId, count }) => {
+            const member = bundle.members.find((m) => m.userId === userId);
+            if (!member) return null;
+            return (
+              <View key={userId} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+                <Avatar name={member.name || t('common.you')} color={member.color} />
+                <AppText variant="body" style={{ flex: 1 }}>
+                  {userId === me ? t('common.you') : member.name}
+                </AppText>
+                <Label>{t('card.weekCount', { n: count })}</Label>
+              </View>
+            );
+          })}
+        </View>
+      ) : null}
+      {bestTitle && summary.bestItem ? (
+        <AppText variant="caption" color={colors.muted}>
+          {t('card.weekSummary.best', { item: bestTitle, n: summary.bestItem.count })}
+        </AppText>
+      ) : null}
+      <BigButton label={t('common.done')} tone="secondary" compact onPress={onClose} testID="week-sheet-close" />
+    </Sheet>
+  );
+}
+
 function ItemRow({ bundle, item, me, period, palette, assignee }: { bundle: CardBundle; item: Item; me: string; period: string; palette: Palette; assignee?: string }) {
   const { t } = useTranslation();
   const title = visibleTitle(bundle, item.position, me);
@@ -109,13 +156,28 @@ function ItemRow({ bundle, item, me, period, palette, assignee }: { bundle: Card
 export function CardScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t, language } = useTranslation();
-  const { colors } = useTheme();
   const { bundle, me } = useShownCard(id);
   const loaded = useCards((x) => x.loaded);
   const width = useCardWidth();
   const now = useNow();
 
   useEffect(() => watchCard(id), [id]);
+
+  // Listede yoksa (bildirimden ya da bağlantıdan açıldı, liste henüz güncel değil) sunucuya bir
+  // kez sorulur; "bulunamadı" ancak bu yanıttan sonra söylenir.
+  const missing = loaded && !bundle;
+  const [asked, setAsked] = useState<string | null>(null);
+  const [openWeek, setOpenWeek] = useState<string | null>(null);
+  useEffect(() => {
+    if (!missing || asked === id) return;
+    let alive = true;
+    void ensureCard(id).finally(() => {
+      if (alive) setAsked(id);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [missing, asked, id]);
 
   // Başlangıç günü bekleyen kart: bildirim izni zaten varsa "başlayınca haber ver" sessizce kurulur.
   const reminded = useSettings((x) => (bundle ? x.startReminders[id] === startDay(bundle.card) : true));
@@ -135,9 +197,9 @@ export function CardScreen() {
         <Header title="" />
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.md }}>
           <AppText variant="heading" center>
-            {loaded ? t('card.missing') : t('common.loading')}
+            {loaded && asked === id ? t('card.missing') : t('common.loading')}
           </AppText>
-          {loaded ? <BigButton label={t('home.title')} tone="secondary" onPress={() => goHome()} /> : null}
+          {loaded && asked === id ? <BigButton label={t('home.title')} tone="secondary" onPress={() => goHome()} /> : null}
         </View>
       </Screen>
     );
@@ -161,7 +223,7 @@ export function CardScreen() {
   const pending = card.rule === 'approver' ? progress.slots.filter((x) => x.state === 'pending').length : 0;
   const open = bundle.items.filter((item) => slotStatus(bundle, item.position, period).state !== 'full');
   const closed = bundle.items.filter((item) => slotStatus(bundle, item.position, period).state === 'full');
-  const history = card.kind === 'weekly' ? pastWeeks(bundle.punches, week) : [];
+  const history = card.kind === 'weekly' ? historyWeeks(bundle.punches, firstWeek, week) : [];
   const daysToNewYear = Math.ceil((nextNewYear(new Date(now)).getTime() - now) / 86_400_000);
 
   const onSlot = async (slot: number, day?: string) => {
@@ -215,7 +277,7 @@ export function CardScreen() {
   const hint = !untouched || locked ? null : card.kind === 'bingo' ? t('card.hint.bingo') : card.kind === 'weekly' ? t('card.hint.weekly') : listed ? (card.rule === 'pair' ? t('card.hint.pair') : t('card.hint.list')) : single ? null : card.rule === 'pair' ? t('card.hint.pairPunch') : card.rule === 'approver' ? t('card.hint.approver') : t('card.hint.punch');
 
   return (
-    <Screen scroll palette={palette}>
+    <Screen scroll palette={palette} overlay={openWeek ? <WeekSheet bundle={bundle} me={me} week={openWeek} onClose={() => setOpenWeek(null)} /> : undefined}>
       <Header
         title=""
         onBack={() => goHome()}
@@ -235,22 +297,22 @@ export function CardScreen() {
           {card.demo ? <Notice text={t('card.demo.note')} icon="people" /> : null}
           {single && child ? <Notice text={t('card.single.note', { name: child.name })} icon="lock" /> : null}
           {waiting ? (
-            <View style={{ gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.primary }}>
+            <View style={{ gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.primary }}>
               <AppText variant="heading">{t('card.waiting.title')}</AppText>
-              <AppText variant="body" color={colors.muted}>
+              <AppText variant="body" color={palette.muted}>
                 {t('card.waiting.detail')}
               </AppText>
               <BigButton label={t('card.waiting.invite')} icon="share" onPress={() => go(`/card/${card.id}/invite`)} testID="waiting-row" />
             </View>
           ) : null}
           {locked && startsOn ? (
-            <View style={{ gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.primary }} testID="card-locked">
+            <View style={{ gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.primary }} testID="card-locked">
               <AppText variant="heading">{t('card.locked.title')}</AppText>
-              <AppText variant="body" color={colors.muted}>
+              <AppText variant="body" color={palette.muted}>
                 {t('card.locked.body', { date: formatDay(startsOn, language), n: daysUntil(today, startsOn) })} {card.kind === 'bingo' || listed ? t('card.locked.prepare') : ''}
               </AppText>
               {reminded ? (
-                <AppText variant="caption" color={colors.muted}>
+                <AppText variant="caption" color={palette.muted}>
                   {t('card.locked.reminded')}
                 </AppText>
               ) : (
@@ -258,7 +320,7 @@ export function CardScreen() {
               )}
             </View>
           ) : null}
-          {hint ? <Notice text={hint} icon="info" tone={colors.primary} /> : null}
+          {hint ? <Notice text={hint} icon="info" tone={palette.primary} /> : null}
           {progress.complete && card.kind !== 'weekly' ? <BigButton label={t('reward.open')} icon="gift" onPress={() => go(`/card/${card.id}/reward`)} testID="open-reward" /> : null}
           {card.opensOn && !progress.complete && !untouched ? <Notice text={today >= card.opensOn ? t('card.opened') : t('card.opensOn', { date: formatDay(card.opensOn, language) })} icon="gift" /> : null}
           {turn ? (
@@ -275,29 +337,33 @@ export function CardScreen() {
           {listed ? (
             <Group title={card.kind === 'weekly' ? t('card.today', { date: formatDay(today, language) }) : t('card.next')}>
               {open.map((item) => (
-                <ItemRow key={item.id} bundle={bundle} item={item} me={me} period={period} palette={colors} assignee={card.kind === 'weekly' && members.length > 1 ? assigneeFor(members, item.position, week, firstWeek)?.name : undefined} />
+                <ItemRow key={item.id} bundle={bundle} item={item} me={me} period={period} palette={palette} assignee={card.kind === 'weekly' && members.length > 1 ? assigneeFor(members, item.position, week, firstWeek)?.name : undefined} />
               ))}
-              {open.length === 0 ? <AppText variant="body" color={colors.muted}>{t('card.allDone')}</AppText> : null}
+              {open.length === 0 ? <AppText variant="body" color={palette.muted}>{t('card.allDone')}</AppText> : null}
             </Group>
           ) : null}
           {listed && closed.length > 0 ? (
             <Group title={card.kind === 'weekly' ? t('card.doneToday') : t('card.done')}>
               {closed.map((item) => (
-                <ItemRow key={item.id} bundle={bundle} item={item} me={me} period={period} palette={colors} />
+                <ItemRow key={item.id} bundle={bundle} item={item} me={me} period={period} palette={palette} />
               ))}
             </Group>
           ) : null}
           {history.length > 0 ? (
             <Group title={t('card.pastWeeks')}>
-              {history.slice(0, 8).map((past) => {
-                const stamps = weekDays(past).reduce((n, day) => n + cardProgress(bundle, day).done, 0);
+              {history.map((past) => {
+                const { done, total } = weekSummary(bundle, past);
+                const label = t('card.week', { date: formatDay(past, language) });
                 return (
-                  <View key={past} style={{ flexDirection: 'row', alignItems: 'center', minHeight: 36 }}>
-                    <AppText variant="body" style={{ flex: 1 }}>
-                      {t('card.week', { date: formatDay(past, language) })}
-                    </AppText>
-                    <Label>{t('card.weekCount', { n: stamps })}</Label>
-                  </View>
+                  <PressableScale key={past} onPress={() => setOpenWeek(past)} accessibilityLabel={`${label}, ${t('card.weekSummary.done', { done, total })}`} accessibilityHint={t('card.weekSummary.hint')} testID={`week-${past}`}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 44 }}>
+                      <AppText variant="body" style={{ flex: 1 }}>
+                        {label}
+                      </AppText>
+                      <Label>{`${done}/${total}`}</Label>
+                      <Icon name="chevron" color={palette.muted} size={16} />
+                    </View>
+                  </PressableScale>
                 );
               })}
             </Group>

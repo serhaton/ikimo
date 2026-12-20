@@ -192,10 +192,33 @@ export function watchCard(cardId: string): () => void {
   return repoFor(cardId).subscribe(cardId, () => void refreshCard(cardId));
 }
 
+/**
+ * Listede olmayan bir kart (bildirimden ya da bağlantıdan açılan): giriş yapılmışsa sunucudan
+ * bir kez sorulur. Bulunursa listeye eklenir. Kart artık görünüyorsa `true` döner.
+ */
+export async function ensureCard(cardId: string): Promise<boolean> {
+  if (useCards.getState().bundles[cardId]) return true;
+  const repo = accountRepo();
+  if (!repo) return false;
+  try {
+    const bundle = await repo.fetch(cardId);
+    if (!bundle) return false;
+    saveCache({ ...cache, [cardId]: bundle });
+    rebuild();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 let started = false;
-/** Uygulama açılışında bir kez: cihazdaki kartları yükler, öne gelince yeniden çeker. */
-export function startCards(): void {
-  rebuild({ loaded: !useAuth.getState().user });
+/**
+ * Uygulama açılışında: cihazdaki kartları yükler, öne gelince yeniden çeker. `authKnown` false
+ * ise oturum henüz geri yüklenmemiştir: liste "yüklendi" sayılmaz (yoksa bildirimden açılan
+ * hesap kartı bir an "bulunamadı" görünür).
+ */
+export function startCards(authKnown = true): void {
+  rebuild({ loaded: authKnown && !useAuth.getState().user });
   if (started) return;
   started = true;
   AppState.addEventListener('change', (state) => {

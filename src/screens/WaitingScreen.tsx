@@ -12,14 +12,13 @@ import { AppText, BigButton, Header, Icon, Screen } from '@/components/ui';
 import { useTranslation } from '@/i18n';
 import { audio } from '@/services/audio';
 import { refreshCard, watchCard } from '@/store/cards';
-import { paletteFor, spacing, useTheme } from '@/theme';
+import { paletteFor, spacing } from '@/theme';
 
 import { go, replace, useCardWidth, useShownCard } from './actions';
 
 export function WaitingScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t } = useTranslation();
-  const { colors } = useTheme();
   const { bundle, me } = useShownCard(id);
   const width = useCardWidth();
   const others = bundle?.members.filter((m) => m.userId !== me) ?? [];
@@ -65,11 +64,11 @@ export function WaitingScreen() {
           </View>
         ) : (
           <View style={{ alignItems: 'center', gap: spacing.sm }}>
-            <Icon name="clock" color={colors.primary} size={40} />
+            <Icon name="clock" color={palette.primary} size={40} />
             <AppText variant="title" center accessibilityRole="header">
               {t('waiting.title')}
             </AppText>
-            <AppText variant="body" color={colors.muted} center>
+            <AppText variant="body" color={palette.muted} center>
               {t('waiting.body')}
             </AppText>
           </View>

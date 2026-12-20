@@ -36,7 +36,7 @@ export function CodeScreen() {
         <AppText variant="body" color={colors.muted}>
           {t('join.code.body')}
         </AppText>
-        <Field label={t('invite.code')} value={text} onChangeText={setText} mono autoCapitalize="characters" autoCorrect={false} maxLength={INVITE_LENGTH + 2} autoFocus placeholder="ABC234" testID="code-input" />
+        <Field label={t('invite.code')} value={text} onChangeText={setText} mono autoCapitalize="characters" autoCorrect={false} maxLength={INVITE_LENGTH + 2} autoFocus placeholder="ABCD2345" testID="code-input" />
         {text.replace(/[\s-]/g, '').length >= INVITE_LENGTH && !code ? <Notice text={t('join.code.invalid')} tone={colors.danger} /> : null}
         <BigButton label={t('common.continue')} disabled={!code} onPress={() => code && go(`/k/${code}`)} testID="code-continue" />
       </View>

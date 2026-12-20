@@ -1,0 +1,96 @@
+{
+  "title": "Ikimo — Cartes à tampons partagées",
+  "description": "Transforme tes objectifs et tes tâches ménagères en cartes à tampons, à remplir seul ou à moitié avec quelqu'un. Pour iPhone, iPad et Android.",
+  "eyebrow": "Une moitié pour toi, une pour l'autre",
+  "h1": "Des cartes à tampons qu'on remplit à deux.",
+  "lead": "Tu tamponnes une moitié du cœur, l'autre tamponne la seconde. Son téléphone s'allume dès que tu le fais, et une carte pleine débloque la récompense. Pour les couples, les amis, les colocs et les familles.",
+  "shotsTitle": "Une carte pour tout",
+  "shots": [
+    [
+      "pair",
+      "Le cœur se remplit quand vous le faites tous les deux",
+      "Chaque tampon a deux moitiés : une pour toi, une pour l'autre. La carte montre à qui c'est le tour."
+    ],
+    [
+      "bingo",
+      "Bingo 2027",
+      "24 objectifs de l'année sur une seule grille. Fête chaque ligne."
+    ],
+    [
+      "weekly",
+      "Des tâches ménagères qui tournent",
+      "Poubelles, vaisselle, cuisine : la carte sait à qui c'est le tour cette semaine. Les semaines passées sont à un toucher."
+    ],
+    [
+      "valentine",
+      "Compte à rebours jusqu'au 14 février",
+      "Écrivez-vous une récompense ; elle reste verrouillée jusqu'au jour J."
+    ],
+    [
+      "family",
+      "L'enfant touche « c'est fait », tu valides",
+      "La carte de validation familiale fonctionne sur un seul appareil ; pas de compte pour l'enfant."
+    ],
+    [
+      "newcard",
+      "Choisis un pack",
+      "Classique, Objectifs, Nouvel An, Saint-Valentin, Ramadan et Pâques : chacun avec un thème, un tampon et des cartes prêtes à l'emploi."
+    ],
+    [
+      "easter",
+      "14 œufs jusqu'à Pâques",
+      "Les cartes de saison arrivent avec leurs propres couleurs."
+    ],
+    [
+      "share",
+      "Montre tes progrès",
+      "Transforme n'importe quelle carte en image pour ta story en un toucher."
+    ]
+  ],
+  "featuresTitle": "Les petits détails qui comptent",
+  "features": [
+    [
+      "Notifications instantanées",
+      "Ton téléphone te prévient dès que l'autre tamponne. Les heures calmes restent calmes."
+    ],
+    [
+      "Cinq types de carte",
+      "Carte à tampons, bingo 5×5, liste, tâches de la semaine et bons. En solo ou jusqu'à 8 personnes."
+    ],
+    [
+      "L'équilibre, pas la course",
+      "Pas de classement. Une barre d'équilibre et un petit rappel « c'est ton tour »."
+    ],
+    [
+      "Widgets",
+      "Widgets petit, moyen et écran verrouillé. Tu choisis la carte affichée par chacun."
+    ],
+    [
+      "Ton ordre",
+      "Maintiens et fais glisser : la carte la plus importante en haut."
+    ],
+    [
+      "Pas de compte obligatoire",
+      "Les cartes en solo fonctionnent sans compte. La connexion n'est nécessaire que pour partager une carte ou faire une sauvegarde."
+    ]
+  ],
+  "ctaTitle": "Ta première carte prend une minute.",
+  "ctaBody": "Choisis une carte, envoie le lien, tamponne la première moitié.",
+  "have": "Tu as un code d'invitation ?",
+  "haveLink": "Saisis-le ici",
+  "ui": {
+    "navHome": "Accueil",
+    "navSupport": "Assistance",
+    "navPrivacy": "Confidentialité",
+    "navTerms": "Conditions",
+    "skip": "Aller au contenu",
+    "navLabel": "Navigation du site",
+    "footer": "Ikimo est créée par le développeur indépendant Serhat Önal.",
+    "soon": "Bientôt disponible",
+    "appStore": "Télécharger dans l'App Store",
+    "play": "Disponible sur Google Play",
+    "locale": "fr_FR",
+    "langName": "Français",
+    "uiNote": "L'app est en anglais et en turc."
+  }
+}

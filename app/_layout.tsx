@@ -6,7 +6,7 @@
  * cihazdaki kartlar MMKV'den senkron okunuyor. Reklam SDK'sı ve izin soruları burada BAŞLAMAZ.
  */
 import { getCalendars } from 'expo-localization';
-import { Stack, useSegments, type ErrorBoundaryProps } from 'expo-router';
+import { router, Stack, useSegments, type ErrorBoundaryProps, type Href } from 'expo-router';
 import * as SystemUI from 'expo-system-ui';
 import { useEffect } from 'react';
 import { AppState, LogBox, View } from 'react-native';
@@ -27,6 +27,7 @@ import { notifications } from '@/services/notifications';
 import { startSession } from '@/services/session';
 import { startStore } from '@/services/store';
 import { startWidgets } from '@/services/widgets';
+import { startTour } from '@/screens/scenes';
 import { useSettings } from '@/store/settings';
 import { motion, palettes, spacing } from '@/theme';
 
@@ -49,7 +50,12 @@ export default function RootLayout() {
     audio.preload();
     startWidgets();
     void startSession();
-    if (SCREENSHOT_MODE) return;
+    if (SCREENSHOT_MODE) {
+      // Mağaza görüntüleri: sahneler sırayla açılır (scripts/store-shots.py --tour).
+      const tour = process.env.EXPO_PUBLIC_SHOT_TOUR;
+      if (tour) startTour(tour, Number(process.env.EXPO_PUBLIC_SHOT_EVERY ?? '6'), (path) => router.replace(path as Href));
+      return;
+    }
     // Ölçüm: adsız kullanım olayları Firebase Analytics'e gider (reklam kimliği toplanmaz).
     startAnalytics();
     // Mağaza: yarım kalan satın alımlar teslim edilir, sahiplik yenilenir.
