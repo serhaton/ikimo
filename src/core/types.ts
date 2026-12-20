@@ -16,6 +16,8 @@ export const ITEM_KINDS = ['together', 'mutual', 'secret'] as const;
 export type ItemKind = (typeof ITEM_KINDS)[number];
 
 export const THEME_IDS = ['classic', 'goals', 'newyear', 'valentine', 'ramadan', 'easter'] as const;
+/** Herkese açık temalar: satılmaz, Plus gerektirmez. Ramazan ve Paskalya bilerek ücretsizdir. */
+export const FREE_THEMES: readonly (typeof THEME_IDS)[number][] = ['classic', 'ramadan', 'easter'];
 export type ThemeId = (typeof THEME_IDS)[number];
 
 export const STAMP_SHAPES = ['hole', 'bolt', 'star', 'heart', 'crescent', 'egg'] as const;

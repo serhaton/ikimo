@@ -10,7 +10,7 @@ import type { PackProductId } from './products';
 export interface Pack {
   id: ThemeId;
   stamp: StampShape;
-  /** Klasik ücretsizdir. */
+  /** Klasik, Ramazan ve Paskalya ücretsizdir (ürünü yok). */
   product: PackProductId | null;
 }
 
@@ -19,8 +19,8 @@ export const PACKS: Record<ThemeId, Pack> = {
   goals: { id: 'goals', stamp: 'bolt', product: 'pack.goals' },
   newyear: { id: 'newyear', stamp: 'star', product: 'pack.newyear' },
   valentine: { id: 'valentine', stamp: 'heart', product: 'pack.valentine' },
-  ramadan: { id: 'ramadan', stamp: 'crescent', product: 'pack.ramadan' },
-  easter: { id: 'easter', stamp: 'egg', product: 'pack.easter' },
+  ramadan: { id: 'ramadan', stamp: 'crescent', product: null },
+  easter: { id: 'easter', stamp: 'egg', product: null },
 };
 
 /** Yeni yıl geri sayımı için: bir sonraki 1 Ocak (cihaz saatiyle). */

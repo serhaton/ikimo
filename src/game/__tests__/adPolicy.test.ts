@@ -1,6 +1,6 @@
 import { AD_RULES, bannerEligible, canOfferRewarded, isAdFreeContext, retryDelay, shouldShowBanner, shouldShowInterstitial, shouldStartAds, type AdPlace, type AdUser } from '../adPolicy';
 
-const eligible: AdUser = { purchasedAnything: false, sessionCount: 4, cardCount: 2, invitedFirstSession: false };
+const eligible: AdUser = { plus: false, sessionCount: 4, cardCount: 2, invitedFirstSession: false };
 const PLACES: AdPlace[] = ['welcome', 'home', 'newCard', 'limit', 'card', 'punch', 'reward', 'share', 'signIn', 'invite', 'join', 'waiting', 'who', 'item', 'packs', 'packDetail', 'plus', 'settings', 'widget'];
 
 describe('reklam kuralları', () => {
@@ -18,8 +18,8 @@ describe('reklam kuralları', () => {
     expect(shouldShowBanner('home', { ...eligible, cardCount: 2 }, true)).toBe(true);
   });
 
-  test('banner: herhangi bir satın alma yapana hiç gösterilmez', () => {
-    expect(shouldShowBanner('home', { ...eligible, purchasedAnything: true }, true)).toBe(false);
+  test('banner: Plus abonesine hiç gösterilmez', () => {
+    expect(shouldShowBanner('home', { ...eligible, plus: true }, true)).toBe(false);
   });
 
   test('banner: reklam SDK\'sı başlamadıysa yok (alan da ayrılmaz)', () => {
@@ -64,14 +64,14 @@ describe('reklam kuralları', () => {
   });
 
   test('reklam SDK\'sı ve izin soruları ilk açılışta başlamaz', () => {
-    const fresh: AdUser = { purchasedAnything: false, sessionCount: 1, cardCount: 0, invitedFirstSession: false };
+    const fresh: AdUser = { plus: false, sessionCount: 1, cardCount: 0, invitedFirstSession: false };
     expect(bannerEligible(fresh)).toBe(false);
     expect(shouldStartAds(fresh, false, false)).toBe(false);
     expect(shouldStartAds(eligible, false, false)).toBe(true);
     // Kullanıcı ödüllü reklam düğmesine basarsa başlar.
     expect(shouldStartAds(fresh, false, true)).toBe(true);
     // Satın alan kullanıcıda izin daha önce alınmadıysa kendiliğinden başlamaz.
-    expect(shouldStartAds({ ...eligible, purchasedAnything: true }, false, false)).toBe(false);
+    expect(shouldStartAds({ ...eligible, plus: true }, false, false)).toBe(false);
   });
 
   test('yükleme başarısız olursa artan aralıklarla yeniden denenir', () => {

@@ -17,7 +17,7 @@ import { links, openLink } from '@/services/links';
 import { notifications } from '@/services/notifications';
 import { review } from '@/services/review';
 import { deleteAccount, saveNotifyPrefs, signOut } from '@/services/session';
-import { useEntitlements, usePurchasedAnything } from '@/services/store';
+import { useEntitlements } from '@/services/store';
 import { ask, confirm } from '@/store/prompt';
 import { useSettings } from '@/store/settings';
 import { spacing, useTheme } from '@/theme';
@@ -42,7 +42,6 @@ export function SettingsScreen() {
   const settings = useSettings();
   const user = useAuth((x) => x.user);
   const entitlements = useEntitlements();
-  const purchased = usePurchasedAnything();
   const adPrivacy = useAdPrivacyOptions();
   const { restoreAll } = usePurchase();
   const [busy, setBusy] = useState(false);
@@ -128,7 +127,7 @@ export function SettingsScreen() {
           <Row icon="crown" title={t('plus.title')} detail={entitlements.plus ? t('plus.active') : undefined} onPress={() => go('/plus')} />
           <Row icon="undo" title={t('store.restore')} onPress={() => void restoreAll()} testID="restore" />
           <Row icon="settings" title={t('settings.manage')} onPress={() => openLink(links.manageSubscriptions())} testID="manage-subscription" />
-          {purchased ? <Notice text={t('settings.adsRemoved')} icon="check" /> : null}
+          {entitlements.plus ? <Notice text={t('settings.adsRemoved')} icon="check" /> : null}
         </Group>
 
         <Group title={t('settings.about')}>

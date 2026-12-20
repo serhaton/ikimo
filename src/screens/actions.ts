@@ -219,10 +219,10 @@ export function useShownCards(): CardBundle[] {
 }
 
 /** Reklam kuralları için kullanıcının durumu (React dışı). */
-export function adUserNow(): { purchasedAnything: boolean; sessionCount: number; cardCount: number; invitedFirstSession: boolean } {
+export function adUserNow(): { plus: boolean; sessionCount: number; cardCount: number; invitedFirstSession: boolean } {
   const { sessions, invitedSession } = useSettings.getState();
   const e = getEntitlements();
-  return { purchasedAnything: e.plus || e.packs.length > 0 || useSettings.getState().everPurchased, sessionCount: sessions, cardCount: allCards().filter((b) => !b.card.archived).length, invitedFirstSession: invitedSession !== null && invitedSession === sessions };
+  return { plus: e.plus, sessionCount: sessions, cardCount: allCards().filter((b) => !b.card.archived).length, invitedFirstSession: invitedSession !== null && invitedSession === sessions };
 }
 
 /** Ebeveyn kapısı: iki basamaklı toplama. Doğru yanıtta `true`. */

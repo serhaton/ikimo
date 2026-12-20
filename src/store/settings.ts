@@ -50,8 +50,6 @@ export interface SettingsState {
   /** Reklamla açılan ek kart yuvasının bitişi (ms). */
   adSlotUntil: number;
   trials: ThemeTrial[];
-  /** Bu cihazda bir kez bile satın alma görüldü (reklamlar kalıcı olarak kapalı). */
-  everPurchased: boolean;
   /** Reklam rızası ve izleme izni akışı tamamlandı. */
   adConsentDone: boolean;
   reviewAsked: number;
@@ -92,7 +90,6 @@ export const useSettings = create<SettingsState>()(
       place: null,
       adSlotUntil: 0,
       trials: [],
-      everPurchased: false,
       adConsentDone: false,
       reviewAsked: 0,
       reviewLastAt: 0,

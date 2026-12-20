@@ -5,19 +5,17 @@
  */
 import { View } from 'react-native';
 
-import { Group, Notice, Row } from '@/components/common';
+import { Group, Label, Notice, Row } from '@/components/common';
+import { PlanCompare, tierOf } from '@/components/common/Plans';
 import { AppText, BigButton, Header, Icon, Screen } from '@/components/ui';
-import { FREE_LIMITS } from '@/core/limits';
-import { MAX_MEMBERS } from '@/core/types';
 import { yearlySavingPercent } from '@/data/products';
-import { useTranslation, type TranslationKey } from '@/i18n';
+import { useTranslation } from '@/i18n';
 import { links, openLink } from '@/services/links';
 import { useEntitlements, useStore } from '@/services/store';
 import { spacing, useTheme } from '@/theme';
 
+import { go } from './actions';
 import { usePurchase } from './PacksScreen';
-
-const BENEFITS: readonly TranslationKey[] = ['plus.benefit.cards', 'plus.benefit.shared', 'plus.benefit.group', 'plus.benefit.packs', 'plus.benefit.ads'];
 
 export function PlusScreen() {
   const { t, language } = useTranslation();
@@ -40,19 +38,13 @@ export function PlusScreen() {
             {t('plus.headline')}
           </AppText>
         </View>
-        <Group>
-          {BENEFITS.map((key) => (
-            <View key={key} style={{ flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start' }}>
-              <Icon name="check" color={colors.primary} size={20} />
-              <AppText variant="body" style={{ flex: 1 }}>
-                {t(key, { n: FREE_LIMITS.soloCards, max: MAX_MEMBERS })}
-              </AppText>
-            </View>
-          ))}
+        <View style={{ gap: spacing.sm }}>
+          <Label>{t('plans.title')}</Label>
+          <PlanCompare current={tierOf(entitlements)} />
           <AppText variant="caption" color={colors.muted}>
             {t('plus.packsNote')}
           </AppText>
-        </Group>
+        </View>
 
         {entitlements.plus ? (
           <Notice text={t('plus.active')} icon="check" tone={colors.primary} />
@@ -67,6 +59,7 @@ export function PlusScreen() {
           {t('plus.legal')}
         </AppText>
         <Group>
+          <Row icon="gift" title={t('plans.seePacks')} onPress={() => go('/packs')} testID="plus-packs" />
           <Row icon="undo" title={t('store.restore')} onPress={() => void restoreAll()} testID="restore" />
           <Row icon="settings" title={t('settings.manage')} onPress={() => openLink(links.manageSubscriptions())} />
           <Row icon="doc" title={t('settings.terms')} onPress={() => openLink(links.terms(language))} />

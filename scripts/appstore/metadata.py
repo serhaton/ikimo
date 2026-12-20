@@ -75,9 +75,9 @@ WIDGETS
 • On a shared card the widget tells you when it is your turn.
 
 PACKS
-• Classic is always included.
-• Goals, New Year, Valentine's Day, Ramadan and Easter packs add a theme, a stamp shape, ready-made cards and a matching widget. Pick a pack right on the New card screen; every card shows which pack it belongs to.
-• Ikimo Plus opens every pack for as long as your subscription is active.
+• Classic, Ramadan and Easter are free for everyone.
+• Goals, New Year and Valentine's Day packs add a theme, a stamp shape, ready-made cards and a matching widget. Pick a pack right on the New card screen; every card shows which pack it belongs to.
+• Free: 3 solo cards and 1 shared card open at a time. A pack adds one more shared card of each kind in its look. Ikimo Plus: unlimited cards, every pack, no ads.
 • The Ramadan pack has 30 crescents and family rows, with no streaks and no penalties. An optional iftar countdown shows its source and calculation method; always verify with your local timetable.
 
 GOOD TO KNOW
@@ -85,10 +85,10 @@ GOOD TO KNOW
 • Try sharing first with a demo partner, right on your own phone. A short animated tour shows cards, packs and widgets; watch it again anytime in Settings.
 • Order your cards the way you like: press and hold a card, then drag.
 • English and Turkish.
-• The app shows ads: one small banner at the bottom of your card list and optional rewarded videos you choose to watch. Never full-screen ads, never on a card. Any purchase (a pack or Plus) removes the banner permanently.
+• The app shows ads: one small banner at the bottom of your card list and optional rewarded videos you choose to watch. Never full-screen ads, never on a card. Ikimo Plus removes the banner.
 
 IKIMO PLUS
-Ikimo Plus is an optional auto-renewable subscription, monthly or yearly: unlimited cards, unlimited shared and weekly cards, groups larger than two, and every theme pack while the subscription is active. Payment is charged to your store account at confirmation. The subscription renews automatically unless it is cancelled at least 24 hours before the end of the current period. You can manage or cancel it in your store account settings.
+Ikimo Plus is an optional auto-renewable subscription, monthly or yearly: unlimited cards, unlimited shared and weekly cards, groups larger than two, every theme pack and no ads while the subscription is active. Payment is charged to your store account at confirmation. The subscription renews automatically unless it is cancelled at least 24 hours before the end of the current period. You can manage or cancel it in your store account settings.
 
 Terms of use: https://ikimo-app.com/en/terms.html
 Privacy policy: https://ikimo-app.com/en/privacy.html"""
@@ -120,9 +120,9 @@ WIDGET'LAR
 • Ortak kartta sıra sana geldiğinde widget söyler.
 
 PAKETLER
-• Klasik her zaman açık.
-• Hedefler, Yılbaşı, 14 Şubat, Ramazan ve Paskalya paketleri bir tema, bir damga şekli, hazır kartlar ve uyumlu bir widget ekler. Paketi Yeni kart ekranında seç; her kart hangi pakete ait olduğunu gösterir.
-• Ikimo Plus, aboneliğin sürdüğü sürece bütün paketleri açar.
+• Klasik, Ramazan ve Paskalya herkese ücretsiz.
+• Hedefler, Yılbaşı ve 14 Şubat paketleri bir tema, bir damga şekli, hazır kartlar ve uyumlu bir widget ekler. Paketi Yeni kart ekranında seç; her kart hangi pakete ait olduğunu gösterir.
+• Ücretsiz: aynı anda 3 tek kişilik kart ve 1 ortak kart. Paket, kendi görünümüyle her türden bir ortak kart daha ekler. Ikimo Plus: sınırsız kart, bütün paketler, reklamsız.
 • Ramazan paketinde 30 hilal ve aile satırları var; seri ve ceza yok. İsteğe bağlı iftar sayacı kaynağını ve hesap yöntemini gösterir; vakti her zaman yerel takviminle doğrula.
 
 BİLMEN GEREKENLER
@@ -130,10 +130,10 @@ BİLMEN GEREKENLER
 • Paylaşmayı önce demo eşle, kendi telefonunda dene. Kısa, hareketli bir tanıtım kartları, paketleri ve widget'ları gösterir; Ayarlar'dan istediğin zaman yeniden izle.
 • Kartlarını istediğin sıraya koy: karta basılı tut ve sürükle.
 • Türkçe ve İngilizce.
-• Uygulama reklam gösterir: kart listenin en altında küçük bir banner ve izlemeyi senin seçtiğin ödüllü videolar. Tam ekran reklam yok, kartın üstünde reklam yok. Herhangi bir satın alma (bir paket ya da Plus) banner'ı kalıcı olarak kaldırır.
+• Uygulama reklam gösterir: kart listenin en altında küçük bir banner ve izlemeyi senin seçtiğin ödüllü videolar. Tam ekran reklam yok, kartın üstünde reklam yok. Ikimo Plus banner'ı kaldırır.
 
 IKIMO PLUS
-Ikimo Plus isteğe bağlı, kendiliğinden yenilenen bir aboneliktir (aylık ya da yıllık): sınırsız kart, sınırsız ortak ve haftalık kart, ikiden büyük gruplar ve abonelik sürdükçe bütün tema paketleri. Ödeme, onayladığında mağaza hesabından alınır. Abonelik, dönem bitmeden en az 24 saat önce iptal edilmezse kendiliğinden yenilenir. Mağaza hesabının ayarlarından yönetebilir ya da iptal edebilirsin.
+Ikimo Plus isteğe bağlı, kendiliğinden yenilenen bir aboneliktir (aylık ya da yıllık): sınırsız kart, sınırsız ortak ve haftalık kart, ikiden büyük gruplar, abonelik sürdükçe bütün tema paketleri ve reklamsız kullanım. Ödeme, onayladığında mağaza hesabından alınır. Abonelik, dönem bitmeden en az 24 saat önce iptal edilmezse kendiliğinden yenilenir. Mağaza hesabının ayarlarından yönetebilir ya da iptal edebilirsin.
 
 Kullanım koşulları: https://ikimo-app.com/tr/terms.html
 Gizlilik politikası: https://ikimo-app.com/tr/privacy.html"""
@@ -168,67 +168,51 @@ TEXTS = {
 PRODUCTS = [
     {
         'id': 'pack.goals', 'type': 'Non-Consumable',
-        'en': {'name': 'Goals Pack', 'description': 'Goals theme and bolt stamp. Removes ads.',
-               'playTitle': 'Goals Pack', 'playDescription': 'Neon Goals theme, bolt stamp, ready-made workout, reading and water cards and a matching widget. Any purchase removes ads permanently.'},
-        'tr': {'name': 'Hedefler Paketi', 'description': 'Hedefler teması. Reklamları kalıcı kaldırır.',
-               'playTitle': 'Hedefler Paketi', 'playDescription': 'Neon Hedefler teması, şimşek damga, hazır spor, kitap ve su kartları ve uyumlu widget. Her satın alma reklamları kalıcı olarak kaldırır.'},
-        'what': 'the neon Goals theme, the bolt stamp shape, three ready-made cards (workout, reading, water) and the matching widget look',
+        'en': {'name': 'Goals Pack', 'description': 'Goals look + 1 more shared card per kind.',
+               'playTitle': 'Goals Pack', 'playDescription': 'Neon Goals theme, bolt stamp, ready-made workout, reading and water cards and a matching widget. Also lets you open one more shared card of each kind in a pack look.'},
+        'tr': {'name': 'Hedefler Paketi', 'description': 'Hedefler teması, her türden 1 ek ortak kart.',
+               'playTitle': 'Hedefler Paketi', 'playDescription': 'Neon Hedefler teması, şimşek damga, hazır spor, kitap ve su kartları ve uyumlu widget. Ayrıca paket görünümüyle her türden bir ortak kart daha açtırır.'},
+        'what': 'the neon Goals theme, the bolt stamp shape, three ready-made cards (workout, reading, water) and the matching widget look; it also lets the owner keep one more shared card of each kind open, in a pack look (the free version keeps one shared card open in total; this extra does not grow with more packs)',
     },
     {
         'id': 'pack.newyear', 'type': 'Non-Consumable',
-        'en': {'name': 'New Year Pack', 'description': 'New Year theme and bingo. Removes ads.',
-               'playTitle': 'New Year Pack', 'playDescription': 'New Year theme, star stamp, a ready-made year bingo with 25 editable goals and a countdown widget. Any purchase removes ads permanently.'},
-        'tr': {'name': 'Yılbaşı Paketi', 'description': 'Yılbaşı teması. Reklamları kalıcı kaldırır.',
-               'playTitle': 'Yılbaşı Paketi', 'playDescription': 'Yılbaşı teması, yıldız damga, düzenlenebilir 25 hedefli hazır yıl bingosu ve geri sayım widget\'ı. Her satın alma reklamları kalıcı olarak kaldırır.'},
-        'what': 'the New Year theme, the star stamp shape, a ready-made year bingo card with 25 editable goals and a New Year countdown widget',
+        'en': {'name': 'New Year Pack', 'description': 'New Year look + 1 more shared card per kind.',
+               'playTitle': 'New Year Pack', 'playDescription': 'New Year theme, star stamp, a ready-made year bingo with 25 editable goals and a countdown widget. Also lets you open one more shared card of each kind in a pack look.'},
+        'tr': {'name': 'Yılbaşı Paketi', 'description': 'Yılbaşı teması, her türden 1 ek ortak kart.',
+               'playTitle': 'Yılbaşı Paketi', 'playDescription': 'Yılbaşı teması, yıldız damga, düzenlenebilir 25 hedefli hazır yıl bingosu ve geri sayım widget\'ı. Ayrıca paket görünümüyle her türden bir ortak kart daha açtırır.'},
+        'what': 'the New Year theme, the star stamp shape, a ready-made year bingo card with 25 editable goals and a New Year countdown widget; it also lets the owner keep one more shared card of each kind open, in a pack look (the free version keeps one shared card open in total; this extra does not grow with more packs)',
     },
     {
         'id': 'pack.valentine', 'type': 'Non-Consumable',
-        'en': {'name': "Valentine's Pack", 'description': 'Half-heart stamps for two. Removes ads.',
-               'playTitle': "Valentine's Day Pack", 'playDescription': "Valentine's theme, half-heart stamp and a ready-made card for two with 14 editable things to do. Any purchase removes ads permanently."},
-        'tr': {'name': '14 Şubat Paketi', 'description': '14 Şubat teması. Reklamları kalıcı kaldırır.',
-               'playTitle': '14 Şubat Paketi', 'playDescription': '14 Şubat teması, yarım kalp damga ve düzenlenebilir 14 işli hazır iki kişilik kart. Her satın alma reklamları kalıcı olarak kaldırır.'},
-        'what': "the Valentine's theme, the half-heart stamp shape, a ready-made card for two with 14 editable tasks and the matching widget look",
-    },
-    {
-        'id': 'pack.ramadan', 'type': 'Non-Consumable',
-        'en': {'name': 'Ramadan Pack', 'description': '30 crescents, family rows. Removes ads.',
-               'playTitle': 'Ramadan Pack', 'playDescription': 'Ramadan theme, crescent stamp, a 30-crescent card with family rows and an optional iftar countdown. Any purchase removes ads permanently.'},
-        'tr': {'name': 'Ramazan Paketi', 'description': 'Ramazan teması. Reklamları kalıcı kaldırır.',
-               'playTitle': 'Ramazan Paketi', 'playDescription': 'Ramazan teması, hilal damga, aile satırlı 30 hilalli kart ve isteğe bağlı iftar sayacı. Her satın alma reklamları kalıcı olarak kaldırır.'},
-        'what': 'the Ramadan theme, the crescent stamp shape, a 30-crescent card with family rows, and an optional iftar countdown (asks for location only if the user turns it on)',
-    },
-    {
-        'id': 'pack.easter', 'type': 'Non-Consumable',
-        'en': {'name': 'Easter Pack', 'description': 'Easter theme and egg stamps. Removes ads.',
-               'playTitle': 'Easter Pack', 'playDescription': 'Easter theme, egg stamp, a 14-egg countdown card and a family approval card. Any purchase removes ads permanently.'},
-        'tr': {'name': 'Paskalya Paketi', 'description': 'Paskalya teması. Reklamları kalıcı kaldırır.',
-               'playTitle': 'Paskalya Paketi', 'playDescription': 'Paskalya teması, yumurta damga, 14 yumurtalı geri sayım kartı ve aile onay kartı. Her satın alma reklamları kalıcı olarak kaldırır.'},
-        'what': 'the Easter theme, the egg stamp shape, a 14-egg countdown card and a family approval card',
+        'en': {'name': "Valentine's Pack", 'description': 'Half hearts + 1 more shared card per kind.',
+               'playTitle': "Valentine's Day Pack", 'playDescription': "Valentine's theme, half-heart stamp and a ready-made card for two with 14 editable things to do. Also lets you open one more shared card of each kind in a pack look."},
+        'tr': {'name': '14 Şubat Paketi', 'description': '14 Şubat teması, her türden 1 ek ortak kart.',
+               'playTitle': '14 Şubat Paketi', 'playDescription': '14 Şubat teması, yarım kalp damga ve düzenlenebilir 14 işli hazır iki kişilik kart. Ayrıca paket görünümüyle her türden bir ortak kart daha açtırır.'},
+        'what': "the Valentine's theme, the half-heart stamp shape, a ready-made card for two with 14 editable tasks and the matching widget look; it also lets the owner keep one more shared card of each kind open, in a pack look (the free version keeps one shared card open in total; this extra does not grow with more packs)",
     },
     {
         'id': 'pack.all', 'type': 'Non-Consumable',
-        'en': {'name': 'All Packs', 'description': 'Every theme pack at once. Removes ads.',
-               'playTitle': 'All Packs', 'playDescription': 'Goals, New Year, Valentine\'s Day, Ramadan and Easter packs in one purchase. Any purchase removes ads permanently.'},
-        'tr': {'name': 'Hepsi Bir Arada', 'description': 'Bütün temalar. Reklamları kalıcı kaldırır.',
-               'playTitle': 'Hepsi Bir Arada', 'playDescription': 'Hedefler, Yılbaşı, 14 Şubat, Ramazan ve Paskalya paketleri tek satın almada. Her satın alma reklamları kalıcı olarak kaldırır.'},
-        'what': 'all five theme packs (Goals, New Year, Valentine\'s Day, Ramadan, Easter)',
+        'en': {'name': 'All Packs', 'description': 'All paid looks + 1 shared card per kind.',
+               'playTitle': 'All Packs', 'playDescription': 'Goals, New Year and Valentine\'s Day packs in one purchase. Also lets you open one more shared card of each kind in a pack look.'},
+        'tr': {'name': 'Hepsi Bir Arada', 'description': 'Bütün temalar, her türden 1 ek ortak kart.',
+               'playTitle': 'Hepsi Bir Arada', 'playDescription': 'Hedefler, Yılbaşı ve 14 Şubat paketleri tek satın almada. Ayrıca paket görünümüyle her türden bir ortak kart daha açtırır.'},
+        'what': 'all three paid theme packs (Goals, New Year, Valentine\'s Day); the Ramadan and Easter themes are free for everyone; it also lets the owner keep one more shared card of each kind open, in a pack look (the free version keeps one shared card open in total; this extra does not grow with more packs)',
     },
     {
         'id': 'plus.monthly', 'type': 'Auto-Renewable Subscription (1 month), group "Ikimo Plus"',
         'en': {'name': 'Ikimo Plus Monthly', 'description': 'Unlimited cards, all packs. Removes ads.',
-               'playTitle': 'Ikimo Plus (Monthly)', 'playDescription': 'Unlimited cards, shared and weekly cards, groups larger than two, and every theme pack while subscribed. Renews monthly. Any purchase removes ads permanently.'},
-        'tr': {'name': 'Ikimo Plus Aylık', 'description': 'Tüm paketler. Reklamları kalıcı kaldırır.',
-               'playTitle': 'Ikimo Plus (Aylık)', 'playDescription': 'Sınırsız kart, ortak ve haftalık kart, ikiden büyük gruplar ve abonelik sürdükçe bütün paketler. Her ay yenilenir. Her satın alma reklamları kalıcı olarak kaldırır.'},
-        'what': 'Ikimo Plus for one month: unlimited cards, unlimited shared and weekly cards, groups larger than two, and every theme pack (Goals, New Year, Valentine\'s Day, Ramadan, Easter) while the subscription is active; packs bought separately stay owned forever',
+               'playTitle': 'Ikimo Plus (Monthly)', 'playDescription': 'Unlimited cards, shared and weekly cards, groups larger than two, and every theme pack and no ads while subscribed. Renews monthly.'},
+        'tr': {'name': 'Ikimo Plus Aylık', 'description': 'Sınırsız kart, tüm paketler, reklamsız.',
+               'playTitle': 'Ikimo Plus (Aylık)', 'playDescription': 'Sınırsız kart, ortak ve haftalık kart, ikiden büyük gruplar ve abonelik sürdükçe bütün paketler ve reklamsız kullanım. Her ay yenilenir.'},
+        'what': 'Ikimo Plus for one month: unlimited cards, unlimited shared and weekly cards, groups larger than two (up to 8 people on a card), every paid theme pack (Goals, New Year, Valentine\'s Day) and no ads while the subscription is active; packs bought separately stay owned forever',
     },
     {
         'id': 'plus.yearly', 'type': 'Auto-Renewable Subscription (1 year), group "Ikimo Plus"',
         'en': {'name': 'Ikimo Plus Yearly', 'description': 'Unlimited cards, all packs. Removes ads.',
-               'playTitle': 'Ikimo Plus (Yearly)', 'playDescription': 'Unlimited cards, shared and weekly cards, groups larger than two, and every theme pack while subscribed. Renews yearly. Any purchase removes ads permanently.'},
-        'tr': {'name': 'Ikimo Plus Yıllık', 'description': 'Tüm paketler. Reklamları kalıcı kaldırır.',
-               'playTitle': 'Ikimo Plus (Yıllık)', 'playDescription': 'Sınırsız kart, ortak ve haftalık kart, ikiden büyük gruplar ve abonelik sürdükçe bütün paketler. Her yıl yenilenir. Her satın alma reklamları kalıcı olarak kaldırır.'},
-        'what': 'Ikimo Plus for one year: unlimited cards, unlimited shared and weekly cards, groups larger than two, and every theme pack (Goals, New Year, Valentine\'s Day, Ramadan, Easter) while the subscription is active; packs bought separately stay owned forever',
+               'playTitle': 'Ikimo Plus (Yearly)', 'playDescription': 'Unlimited cards, shared and weekly cards, groups larger than two, and every theme pack and no ads while subscribed. Renews yearly.'},
+        'tr': {'name': 'Ikimo Plus Yıllık', 'description': 'Sınırsız kart, tüm paketler, reklamsız.',
+               'playTitle': 'Ikimo Plus (Yıllık)', 'playDescription': 'Sınırsız kart, ortak ve haftalık kart, ikiden büyük gruplar ve abonelik sürdükçe bütün paketler ve reklamsız kullanım. Her yıl yenilenir.'},
+        'what': 'Ikimo Plus for one year: unlimited cards, unlimited shared and weekly cards, groups larger than two (up to 8 people on a card), every paid theme pack (Goals, New Year, Valentine\'s Day) and no ads while the subscription is active; packs bought separately stay owned forever',
     },
 ]
 
@@ -279,11 +263,12 @@ def product_review_note(p):
         '',
         f"What it unlocks: {p['what']}.",
         '',
-        'Ads: any purchase removes the banner at the bottom of the "My cards" list permanently. Optional rewarded videos stay available; they are always started by the user and never shown automatically.',
+        ('Ads: an active Ikimo Plus subscription removes the banner at the bottom of the "My cards" list; when Plus ends the banner returns.' if sub
+         else 'Ads: a pack does not remove ads; the Packs screen says so next to the buy button. Only Ikimo Plus removes the banner.') + ' Optional rewarded videos are always started by the user and never shown automatically.',
         '',
     ]
     if sub:
-        lines.append('The Plus screen shows price, period, renewal terms, links to the Terms of Use and Privacy Policy, "Restore purchases" and "Manage subscription". Monthly and yearly are in the same subscription group. People invited to a shared card never need Plus to join it.')
+        lines.append('The Plus screen shows a Free / With a pack / Plus comparison table, price, period, renewal terms, links to the Terms of Use and Privacy Policy, "Restore purchases" and "Manage subscription". Monthly and yearly are in the same subscription group. People invited to a shared card never need Plus to join it.')
     else:
         lines.append('"Restore purchases" is on the Packs screen, the Plus screen and in Settings. After purchase the pack is shown as owned. An active Ikimo Plus subscription also opens every pack (shown as "Plus" on the Packs screen); a pack bought separately stays owned after Plus ends.')
     return '\n'.join(lines)
@@ -297,51 +282,49 @@ First release (1.0.0).
 
 2. WHAT THE APP IS
 A lifestyle app for a general audience. Not directed at children under 13; not in the Kids category.
+Age rating: Dating No: the Valentine's pack is for existing couples; no profiles, search or matching. Social media No: no feed or public content; a card is seen only by members its owner invites by link or code. Messaging No: no chat; a member can add a short note to a task. User content Yes. Controls: Card settings > "Leave card"; owners can remove members or delete the card; Settings > "Report a problem".
 
 3. ACCOUNT
 No account is needed to review the app. Sign-in (Apple or Google) is optional: asked only when sharing or joining a card, or from Settings > "Back up your cards".
-Shared card without a second account: create a shared card, then tap "Try with a demo partner" on the invite screen. A local simulated partner ("demo") fills its halves.
+Shared card without a second account: create a shared card, then tap "Try with a demo partner" on the invite screen. A simulated partner fills its halves.
 Account deletion: Settings > "Delete account". Web: https://ikimo-app.com/en/account-deletion.html
 
 4. HOW TO USE IT
-First launch: a sample card, "Who will you fill it with?", then a first card. The first time "My cards" opens, a short animated tour plays once ("Skip" closes it; Settings > "Watch the intro" replays it).
-"My cards": "New card" at the top; press and hold a card and drag to reorder; gear icon = Settings.
-New card: pack chips at the top; each ready-made card shows its pack. Cards from packs you do not own work in the Classic look.
-Card for two: each stamp has two halves. "Send the link" shares a link and an 8-character code; the other person opens it or uses "I have an invite code".
-Weekly card: tap a past week for its summary.
-Approval card: one taps "I did it", the other approves. On one device the parent approves after a simple addition question; no child account.
-Settings > Purchases: "Packs" (one-time), "Ikimo Plus" (monthly/yearly; while active it also opens every pack), "Restore purchases", "Manage subscription".
+"My cards": gear icon = Settings.
+New card: cards from packs you do not own work in the Classic look.
+Card for two: each stamp has two halves. "Send the link" shares a link and a code; the other person opens it or taps "I have an invite code".
+Approval card: one taps "I did it", the other approves. On one device the parent approves after an addition question; no child account.
+Free: 3 solo cards and 1 shared card open at a time; Classic, Ramadan, Easter looks. Pack (one-time): its look + one more shared card of each kind in a pack look. Ikimo Plus (monthly/yearly): unlimited cards, up to 8 people, every pack, no ads. The Plus screen compares all three.
+Settings > Purchases: "Packs", "Ikimo Plus", "Restore purchases", "Manage subscription".
 
 5. TESTED ON
 Devices: iPhone 16, iOS 27.2.1; iPad Air (5th generation), iPadOS 27.2.1.
-Simulator: iPhone 17 Pro Max.
 
 6. EXTERNAL SERVICES
 - Supabase (database, sign-in; EU): only for signed-in users.
 - Sign in with Apple, Google Sign-In, Apple push.
-- StoreKit: 6 non-consumables, 2 subscriptions.
+- StoreKit: 4 non-consumables, 2 subscriptions.
 - Google AdMob with Google's consent form (UMP).
 - Official prayer times of Türkiye (Diyanet), via our server: only with the iftar countdown on.
 - Firebase Analytics: anonymous usage events.
-No chat or public content.
 
 7. PERMISSIONS
 Nothing is asked at first launch.
 - Notifications: after the first stamp on a shared card, after a short explanation.
-- Location (While Using; approximate is enough): only after "Turn on iftar countdown" in the Ramadan pack. If declined, the user picks a city.
+- Location (While Using; approximate is enough): only after "Turn on iftar countdown" in the free Ramadan pack. If declined, the user picks a city.
 - App Tracking Transparency: right before the first ad, after Google's consent form (where required) and a short explanation. If declined, ads are non-personalized.
 Not requested: camera, microphone, contacts, photos, Face ID, background location.
-Background mode: remote notifications only. When a partner stamps a shared card, the push briefly wakes the app to refresh the card and its widget.
+Background mode: remote notifications only; a partner's stamp briefly wakes the app to refresh the card and widget.
 
 8. ADS
 - Rewarded video, always the user's choice: at the free limit, one opens an extra card slot for 7 days; one lets the user try a theme they do not own on one card for 48 hours.
-- One small banner: only at the bottom of "My cards", only for users who never purchased, not in the first 3 sessions, only with at least 2 cards.
+- One small banner: only at the bottom of "My cards", only without Ikimo Plus, not in the first 3 sessions, only with at least 2 cards.
 - Never: interstitials; ads on card, punch, reward, share, sign-in, invite, join or waiting screens; in an invited user's first session; on Ramadan screens, approval cards or widgets.
-Ads rated G only. Any purchase removes the banner permanently. On "no fill" the banner collapses and rewarded buttons hide.
+Ads rated G only. Only Ikimo Plus removes the banner; packs do not. On "no fill" the banner collapses and rewarded buttons hide.
 
 9. REGIONS AND CONTENT RIGHTS
 English and Turkish. Seasonal packs are listed by region; Settings > "Show all packs" lists all (Plus subscribers always see all). The iftar countdown names its source and says "Verify with your local timetable".
-All art and sounds are original. Card content is visible only to people the user invites. Members can leave a card, owners can remove members; Settings has "Report a problem".
+All art and sounds are original.
 
 The Home Screen name is "Ikimo", the first word of the store name."""
 
@@ -402,12 +385,13 @@ def check():
             repeated = [k for k in m['keywords'].lower().split(',') if k in used]
             if repeated:
                 problems.append(f'season.{season}.{lang}.keywords: adda/alt başlıkta zaten var: ' + ','.join(repeated))
-    # Ürün açıklamaları reklam etkisini söylemeli (E-6).
+    # Reklamı yalnızca Plus kaldırır: Plus açıklamaları bunu söylemeli, paket açıklamaları reklamdan söz etmemeli (E-6).
     for p in PRODUCTS:
-        for lang, needle in (('en', 'removes ads'), ('tr', 'reklamları kalıcı')):
+        plus = p['id'].startswith('plus.')
+        for lang, needle in (('en', 'ads'), ('tr', 'reklam')):
             for field in ('description', 'playDescription'):
-                if needle not in p[lang][field].lower():
-                    problems.append(f"product.{p['id']}.{lang}.{field}: reklam cümlesi yok")
+                if (needle in p[lang][field].lower()) != plus:
+                    problems.append(f"product.{p['id']}.{lang}.{field}: " + ('reklam cümlesi yok' if plus else 'paket reklamdan söz etmemeli'))
     # İnceleme notundaki sayılar adPolicy.ts ile aynı mı?
     policy_path = os.path.join(ROOT, 'src', 'game', 'adPolicy.ts')
     if os.path.exists(policy_path):
@@ -514,8 +498,8 @@ def check_extra():
             for field in ('name', 'description'):
                 if not item.get(field, '').strip() or len(item[field]) > PRODUCT_LIMITS[field]:
                     problems.append(f"{lang}.products[{p['id']}].{field}: boş ya da {len(item.get(field, ''))} > {PRODUCT_LIMITS[field]}")
-            if m.get('adsWord', '-') not in item.get('description', '').lower():
-                problems.append(f"{lang}.products[{p['id']}].description: reklam cümlesi yok")
+            if (m.get('adsWord', '-') in item.get('description', '').lower()) != p['id'].startswith('plus.'):
+                problems.append(f"{lang}.products[{p['id']}].description: reklamı yalnızca Plus açıklaması söyler")
         if not m.get('subscriptionGroup'):
             problems.append(f'{lang}.subscriptionGroup: yok')
     return problems

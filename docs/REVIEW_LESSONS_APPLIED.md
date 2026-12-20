@@ -73,7 +73,7 @@ Komutlar depo kökünden çalışır. "Mağaza prebuild'i": `IKIMO_RELEASE=1 npx
 |---|---|---|
 | E-3 Geri yükleme | "Satın alımları geri yükle" önce mağazayla eşitlenir; Paketler, Plus ve Ayarlar'da var. | `grep -rn "store.restore'" src/screens` |
 | E-4 Ürün yüklenemezse | Düğme kapalı, nedeni yazılı; uygulama takılmaz. | `grep -n "store.unavailable" -r src/screens` |
-| E-6 Kapsam net | "Herhangi bir satın alma banner reklamı kalıcı olarak kaldırır" paket ekranında, teşekkür penceresinde ve mağaza metninde aynı. | `grep -n "packs.once\|store.thanks.body" src/i18n/tr.ts` |
+| E-6 Kapsam net | Paketin ne verdiği (görünüm + paket temalarıyla her türden 1 ortak kart) ve neyi vermediği (reklamı yalnızca Plus kaldırır) paket ekranında, teşekkür penceresinde, Plus ekranındaki tabloda ve mağaza metninde aynı. | `grep -n "packs.gives\|store.thanks" src/i18n/tr.ts`; `python3 scripts/appstore/metadata.py --check` |
 | E-7 Kısıtlı ekranlar | Kart ekranlarında (tek cihaz kipi dahil) satın alma teklifi yok; teklif yalnızca Paketler, Plus ve yeni kart sınırında. Katılma ekranında hiç teklif yok. | `grep -n "go(./plus\|go(./packs" src/screens/CardScreen.tsx src/screens/JoinScreen.tsx` → boş |
 | E-8 Fiyat | Fiyat mağazadan gelen yerel biçimle; abonelikte süre ve yenileme koşulu düğmenin yanında. | `grep -n "plus.legal" src/screens/PlusScreen.tsx` |
 

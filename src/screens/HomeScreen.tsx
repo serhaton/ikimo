@@ -17,7 +17,7 @@ import { PunchCard } from '@/components/card/PunchCard';
 import { Stamp } from '@/components/card/Stamp';
 import { AppText, BigButton, Icon, IconButton, PressableScale, Screen } from '@/components/ui';
 import { SCREENSHOT_MODE } from '@/config';
-import { ownsTheme } from '@/core/limits';
+import { isFreeTheme, ownsTheme, planUsage } from '@/core/limits';
 import { applyOrder } from '@/core/order';
 import { daysUntil, featuredPack, valentineDay } from '@/core/seasons';
 import { localDayKey } from '@/core/weekly';
@@ -28,9 +28,10 @@ import { deviceRegion, useTranslation } from '@/i18n';
 import { seasonsData } from '@/services/account';
 import { ads } from '@/services/ads';
 import { useAuth } from '@/services/auth';
-import { useEntitlements, usePurchasedAnything } from '@/services/store';
+import { useEntitlements } from '@/services/store';
 import { useCards } from '@/store/cards';
 import { confirm } from '@/store/prompt';
+import { useNow } from '@/services/clock';
 import { invitedFirstSession, useSettings } from '@/store/settings';
 import { paletteFor, palettes, radius, s, spacing, ThemeProvider, useTheme } from '@/theme';
 
@@ -62,14 +63,23 @@ export function HomeScreen() {
   const scrollMax = useDerivedValue(() => Math.max(0, contentHeight.get() - viewportHeight.get()));
   const home = useCards((x) => x.home);
   const offline = useCards((x) => x.offline);
-  const purchased = usePurchasedAnything();
   const entitlements = useEntitlements();
   const width = useCardWidth();
   const bundles = useCards((x) => x.bundles);
   const archived = useMemo(() => Object.values(bundles).filter((b) => b.card.archived), [bundles]);
   const [showArchived, setShowArchived] = useState(false);
+  const now = useNow();
+  // Plan özeti: Plus'ta sınır yok, kartı olmayana da gösterilmez. Cihazdaki ve hesaptaki kartlar birlikte sayılır.
+  const usage = useMemo(() => {
+    if (entitlements.plus || cards.length === 0) return null;
+    const all = Object.values(bundles);
+    const device = planUsage(all, deviceUserId, entitlements, now);
+    if (!userId || userId === deviceUserId) return device;
+    const account = planUsage(all, userId, entitlements, now);
+    return { ...device, solo: device.solo + account.solo, shared: device.shared + account.shared, packShared: device.packShared + account.packShared };
+  }, [entitlements, cards.length, bundles, deviceUserId, userId, now]);
 
-  const adUser: AdUser = useMemo(() => ({ purchasedAnything: purchased, sessionCount: sessions, cardCount: cards.length, invitedFirstSession: invitedFirstSession() }), [purchased, sessions, cards.length]);
+  const adUser: AdUser = useMemo(() => ({ plus: entitlements.plus, sessionCount: sessions, cardCount: cards.length, invitedFirstSession: invitedFirstSession() }), [entitlements.plus, sessions, cards.length]);
 
   // Banner koşulları ilk kez tutunca: kısa bir açıklama, ardından rıza formu → izleme izni → SDK.
   // Yalnızca ana ekran öndeyken: başka bir ekranın ya da pencerenin üstüne açılmaz (ders A-19).
@@ -134,7 +144,9 @@ export function HomeScreen() {
             ) : null}
           </View>
           ) : null;
-  const showFeatured = featured && !ownsTheme(entitlements, featured) && !(showCouple && valentine && featured === 'valentine');
+  // Ücretsiz mevsim paketi, o temada kartı olmayana önerilir; ücretli paket, sahibi olmayana.
+  const featuredDone = featured ? (isFreeTheme(featured) ? cards.some((b) => b.card.theme === featured) : ownsTheme(entitlements, featured)) : true;
+  const showFeatured = featured && !featuredDone && !(showCouple && valentine && featured === 'valentine');
 
   return (
     <Screen footer={<AdBanner user={adUser} />} narrow>
@@ -256,6 +268,15 @@ export function HomeScreen() {
         ) : null}
         <View style={{ alignSelf: 'stretch', gap: spacing.md }}>
           <Group>
+            {usage ? (
+              <Row
+                icon="crown"
+                title={t(usage.ownsPack ? 'home.plan.pack' : 'home.plan.free')}
+                detail={t(usage.ownsPack ? 'home.plan.usage.pack' : 'home.plan.usage', { solo: usage.solo, soloMax: usage.soloMax, shared: usage.shared, sharedMax: usage.sharedMax, packShared: usage.packShared })}
+                onPress={() => go('/plus')}
+                testID="home-plan"
+              />
+            ) : null}
             <Row icon="key" title={t('home.code')} detail={t('home.code.detail')} onPress={() => go('/k')} testID="enter-code" />
           </Group>
         </View>

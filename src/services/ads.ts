@@ -24,7 +24,7 @@ import { AD_RULES, retryDelay } from '@/game/adPolicy';
 import { useSettings } from '@/store/settings';
 
 import { adUnits } from './ads.config';
-import { purchasedAnything, startStore } from './store';
+import { adFree, startStore } from './store';
 
 type Gma = typeof import('react-native-google-mobile-ads');
 type Rewarded = ReturnType<Gma['RewardedAd']['createForAdRequest']>;
@@ -133,7 +133,7 @@ export const ads = {
 
   /** Önceki oturumda rıza akışı tamamlandıysa SDK açıklama gerekmeden yeniden başlar. */
   resume(): void {
-    if (useSettings.getState().adConsentDone && !purchasedAnything()) void ads.start();
+    if (useSettings.getState().adConsentDone && !adFree()) void ads.start();
   },
 
   /**

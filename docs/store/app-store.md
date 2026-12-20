@@ -113,7 +113,7 @@ Abonelik koşulları ve iki bağlantı (kullanım koşulları, gizlilik) açıkl
 **English (U.S.)**
 
 <!-- meta:en.description -->
-(3194/4000)
+(3265/4000)
 
 ```
 Ikimo turns a goal or a to-do list into a punch card. Every finished task is a punch or a stamp. Fill the card and the reward opens.
@@ -143,9 +143,9 @@ WIDGETS
 • On a shared card the widget tells you when it is your turn.
 
 PACKS
-• Classic is always included.
-• Goals, New Year, Valentine's Day, Ramadan and Easter packs add a theme, a stamp shape, ready-made cards and a matching widget. Pick a pack right on the New card screen; every card shows which pack it belongs to.
-• Ikimo Plus opens every pack for as long as your subscription is active.
+• Classic, Ramadan and Easter are free for everyone.
+• Goals, New Year and Valentine's Day packs add a theme, a stamp shape, ready-made cards and a matching widget. Pick a pack right on the New card screen; every card shows which pack it belongs to.
+• Free: 3 solo cards and 1 shared card open at a time. A pack adds one more shared card of each kind in its look. Ikimo Plus: unlimited cards, every pack, no ads.
 • The Ramadan pack has 30 crescents and family rows, with no streaks and no penalties. An optional iftar countdown shows its source and calculation method; always verify with your local timetable.
 
 GOOD TO KNOW
@@ -153,10 +153,10 @@ GOOD TO KNOW
 • Try sharing first with a demo partner, right on your own phone. A short animated tour shows cards, packs and widgets; watch it again anytime in Settings.
 • Order your cards the way you like: press and hold a card, then drag.
 • English and Turkish.
-• The app shows ads: one small banner at the bottom of your card list and optional rewarded videos you choose to watch. Never full-screen ads, never on a card. Any purchase (a pack or Plus) removes the banner permanently.
+• The app shows ads: one small banner at the bottom of your card list and optional rewarded videos you choose to watch. Never full-screen ads, never on a card. Ikimo Plus removes the banner.
 
 IKIMO PLUS
-Ikimo Plus is an optional auto-renewable subscription, monthly or yearly: unlimited cards, unlimited shared and weekly cards, groups larger than two, and every theme pack while the subscription is active. Payment is charged to your store account at confirmation. The subscription renews automatically unless it is cancelled at least 24 hours before the end of the current period. You can manage or cancel it in your store account settings.
+Ikimo Plus is an optional auto-renewable subscription, monthly or yearly: unlimited cards, unlimited shared and weekly cards, groups larger than two, every theme pack and no ads while the subscription is active. Payment is charged to your store account at confirmation. The subscription renews automatically unless it is cancelled at least 24 hours before the end of the current period. You can manage or cancel it in your store account settings.
 
 Terms of use: https://ikimo-app.com/en/terms.html
 Privacy policy: https://ikimo-app.com/en/privacy.html
@@ -166,7 +166,7 @@ Privacy policy: https://ikimo-app.com/en/privacy.html
 **Türkçe**
 
 <!-- meta:tr.description -->
-(3190/4000)
+(3277/4000)
 
 ```
 Ikimo, bir hedefi ya da yapılacaklar listesini delgi kartına çevirir. Biten her iş kartta bir delik ya da damga olur. Kart dolunca ödül açılır.
@@ -196,9 +196,9 @@ WIDGET'LAR
 • Ortak kartta sıra sana geldiğinde widget söyler.
 
 PAKETLER
-• Klasik her zaman açık.
-• Hedefler, Yılbaşı, 14 Şubat, Ramazan ve Paskalya paketleri bir tema, bir damga şekli, hazır kartlar ve uyumlu bir widget ekler. Paketi Yeni kart ekranında seç; her kart hangi pakete ait olduğunu gösterir.
-• Ikimo Plus, aboneliğin sürdüğü sürece bütün paketleri açar.
+• Klasik, Ramazan ve Paskalya herkese ücretsiz.
+• Hedefler, Yılbaşı ve 14 Şubat paketleri bir tema, bir damga şekli, hazır kartlar ve uyumlu bir widget ekler. Paketi Yeni kart ekranında seç; her kart hangi pakete ait olduğunu gösterir.
+• Ücretsiz: aynı anda 3 tek kişilik kart ve 1 ortak kart. Paket, kendi görünümüyle her türden bir ortak kart daha ekler. Ikimo Plus: sınırsız kart, bütün paketler, reklamsız.
 • Ramazan paketinde 30 hilal ve aile satırları var; seri ve ceza yok. İsteğe bağlı iftar sayacı kaynağını ve hesap yöntemini gösterir; vakti her zaman yerel takviminle doğrula.
 
 BİLMEN GEREKENLER
@@ -206,10 +206,10 @@ BİLMEN GEREKENLER
 • Paylaşmayı önce demo eşle, kendi telefonunda dene. Kısa, hareketli bir tanıtım kartları, paketleri ve widget'ları gösterir; Ayarlar'dan istediğin zaman yeniden izle.
 • Kartlarını istediğin sıraya koy: karta basılı tut ve sürükle.
 • Türkçe ve İngilizce.
-• Uygulama reklam gösterir: kart listenin en altında küçük bir banner ve izlemeyi senin seçtiğin ödüllü videolar. Tam ekran reklam yok, kartın üstünde reklam yok. Herhangi bir satın alma (bir paket ya da Plus) banner'ı kalıcı olarak kaldırır.
+• Uygulama reklam gösterir: kart listenin en altında küçük bir banner ve izlemeyi senin seçtiğin ödüllü videolar. Tam ekran reklam yok, kartın üstünde reklam yok. Ikimo Plus banner'ı kaldırır.
 
 IKIMO PLUS
-Ikimo Plus isteğe bağlı, kendiliğinden yenilenen bir aboneliktir (aylık ya da yıllık): sınırsız kart, sınırsız ortak ve haftalık kart, ikiden büyük gruplar ve abonelik sürdükçe bütün tema paketleri. Ödeme, onayladığında mağaza hesabından alınır. Abonelik, dönem bitmeden en az 24 saat önce iptal edilmezse kendiliğinden yenilenir. Mağaza hesabının ayarlarından yönetebilir ya da iptal edebilirsin.
+Ikimo Plus isteğe bağlı, kendiliğinden yenilenen bir aboneliktir (aylık ya da yıllık): sınırsız kart, sınırsız ortak ve haftalık kart, ikiden büyük gruplar, abonelik sürdükçe bütün tema paketleri ve reklamsız kullanım. Ödeme, onayladığında mağaza hesabından alınır. Abonelik, dönem bitmeden en az 24 saat önce iptal edilmezse kendiliğinden yenilenir. Mağaza hesabının ayarlarından yönetebilir ya da iptal edebilirsin.
 
 Kullanım koşulları: https://ikimo-app.com/tr/terms.html
 Gizlilik politikası: https://ikimo-app.com/tr/privacy.html
@@ -270,6 +270,9 @@ Anketi dürüstçe doldur; aşağıdaki yanıtlar uygulamanın gerçek davranı�
 | Advertising | **Yes** (AdMob; içerik G ile sınırlı) |
 | User-generated content | **Yes**: kart başlıkları, işler, ödüller ve notlar kullanıcı tarafından yazılır ve yalnızca kartın davet edilen üyelerine görünür. Herkese açık alan, arama ya da yabancılarla eşleşme yok. |
 | Messaging and chat | No (serbest sohbet yok; tamamlanan işe kısa not düşülebilir, yalnızca kart üyeleri görür) |
+| Dating and relationships | No. 14 Şubat paketi ve "Sevgilinle" kartları zaten birbirini tanıyan çiftler içindir; profil, arama ya da eşleştirme yok. Romantik tema bu soruyu tetiklemez. |
+| Social media | No (akış, takip ya da herkese açık içerik yok; kartı yalnızca sahibinin bağlantı ya da kodla davet ettiği kişiler görür) |
+| Mature or suggestive themes | None (14 Şubat maddeleri gündelik: kahvaltı, yürüyüş, film gecesi; kuponlarda imalı içerik yok) |
 | In-app controls (varsa sorulur) | Üye karttan ayrılabilir, sahibi üye çıkarabilir, kart silinebilir; Ayarlar'da "Sorun bildir" e-posta bağlantısı |
 | Made for Kids | No |
 
@@ -324,16 +327,16 @@ Yanıtların makinece okunur hâli: [app-privacy.json](app-privacy.json). Site: 
 | `pack.goals` | Non-Consumable | Hedefler paketi |
 | `pack.newyear` | Non-Consumable | Yılbaşı paketi |
 | `pack.valentine` | Non-Consumable | 14 Şubat paketi |
-| `pack.ramadan` | Non-Consumable | Ramazan paketi |
-| `pack.easter` | Non-Consumable | Paskalya paketi |
-| `pack.all` | Non-Consumable | Beş paketin hepsi |
+| `pack.all` | Non-Consumable | Üç ücretli paketin hepsi (Ramazan ve Paskalya ücretsiz, ürünü yok) |
 | `plus.monthly` | Auto-Renewable Subscription, 1 ay | Abonelik grubu: `Ikimo Plus` |
 | `plus.yearly` | Auto-Renewable Subscription, 1 yıl | Aynı grup; grupta yıllık üstte (level 1), aylık altta olsun ki geçişler yükseltme sayılsın |
 
 Kurallar:
 
 - Ürün kimlikleri uygulamadaki yazımla aynı olmalı (`src/data/products.ts`); Apple kimliği sonradan değiştirtmez.
-- **Herhangi bir satın alma banner'ı kalıcı olarak kaldırır**; her ürün açıklaması bunu söyler (ders E-6). İsteğe bağlı ödüllü videolar kalır.
+- **Banner'ı yalnızca Ikimo Plus kaldırır** (abonelik sürdükçe); Plus açıklamaları bunu söyler, paket açıklamaları reklamdan söz etmez (`--check` denetler, ders E-6). İsteğe bağlı ödüllü videolar kalır.
+- **Paket ne verir:** temasını kalıcı açar ve paket temalarıyla her türden 1 ortak kart daha açtırır (ücretsiz sürümde toplam 1 ortak kart; hak paket sayısıyla artmaz). Ramazan ve Paskalya ücretsizdir, ürünü yoktur.
+- **Fiyatlar (ABD / Türkiye):** paket 1,99 $ / 59,99 ₺; Hepsi Bir Arada 3,99 $ / 129,99 ₺; Plus aylık 2,99 $ / 99,99 ₺; Plus yıllık 19,99 $ / 599,99 ₺. Türkiye fiyatları elle girilir; diğer bölgeler Apple'ın dolar karşılığıdır.
 - Abonelik grubunun görünen adı iki dilde girilir: `Ikimo Plus`.
 - Her ürün için inceleme ekran görüntüsü gerekir (fiyat gösterebilir; mağaza sayfası setine girmez).
 - Family Sharing açıldıktan sonra kapatılamaz; karar sahibindir.
@@ -355,10 +358,10 @@ Goals Pack
 **Açıklama / Description (English (U.S.))**
 
 <!-- meta:product.pack.goals.en.description -->
-(40/45)
+(41/45)
 
 ```
-Goals theme and bolt stamp. Removes ads.
+Goals look + 1 more shared card per kind.
 ```
 <!-- /meta -->
 
@@ -378,23 +381,23 @@ Hedefler Paketi
 (44/45)
 
 ```
-Hedefler teması. Reklamları kalıcı kaldırır.
+Hedefler teması, her türden 1 ek ortak kart.
 ```
 <!-- /meta -->
 
 **Ürün inceleme notu / Review Notes**
 
 <!-- meta:product.pack.goals.reviewNote -->
-(913/4000)
+(1104/4000)
 
 ```
 Non-consumable, one-time purchase. Product ID: pack.goals
 
 Where to find it: launch the app, "My cards" > gear icon (Settings) > Purchases > "Packs" > tap the pack > the buy button on the pack screen (also: "New card" > tap a locked pack chip > "Unlock the … look"). No account or sign-in is needed to buy.
 
-What it unlocks: the neon Goals theme, the bolt stamp shape, three ready-made cards (workout, reading, water) and the matching widget look.
+What it unlocks: the neon Goals theme, the bolt stamp shape, three ready-made cards (workout, reading, water) and the matching widget look; it also lets the owner keep one more shared card of each kind open, in a pack look (the free version keeps one shared card open in total; this extra does not grow with more packs).
 
-Ads: any purchase removes the banner at the bottom of the "My cards" list permanently. Optional rewarded videos stay available; they are always started by the user and never shown automatically.
+Ads: a pack does not remove ads; the Packs screen says so next to the buy button. Only Ikimo Plus removes the banner. Optional rewarded videos are always started by the user and never shown automatically.
 
 "Restore purchases" is on the Packs screen, the Plus screen and in Settings. After purchase the pack is shown as owned. An active Ikimo Plus subscription also opens every pack (shown as "Plus" on the Packs screen); a pack bought separately stays owned after Plus ends.
 ```
@@ -415,10 +418,10 @@ New Year Pack
 **Açıklama / Description (English (U.S.))**
 
 <!-- meta:product.pack.newyear.en.description -->
-(38/45)
+(44/45)
 
 ```
-New Year theme and bingo. Removes ads.
+New Year look + 1 more shared card per kind.
 ```
 <!-- /meta -->
 
@@ -438,23 +441,23 @@ Yılbaşı Paketi
 (43/45)
 
 ```
-Yılbaşı teması. Reklamları kalıcı kaldırır.
+Yılbaşı teması, her türden 1 ek ortak kart.
 ```
 <!-- /meta -->
 
 **Ürün inceleme notu / Review Notes**
 
 <!-- meta:product.pack.newyear.reviewNote -->
-(919/4000)
+(1110/4000)
 
 ```
 Non-consumable, one-time purchase. Product ID: pack.newyear
 
 Where to find it: launch the app, "My cards" > gear icon (Settings) > Purchases > "Packs" > tap the pack > the buy button on the pack screen (also: "New card" > tap a locked pack chip > "Unlock the … look"). No account or sign-in is needed to buy.
 
-What it unlocks: the New Year theme, the star stamp shape, a ready-made year bingo card with 25 editable goals and a New Year countdown widget.
+What it unlocks: the New Year theme, the star stamp shape, a ready-made year bingo card with 25 editable goals and a New Year countdown widget; it also lets the owner keep one more shared card of each kind open, in a pack look (the free version keeps one shared card open in total; this extra does not grow with more packs).
 
-Ads: any purchase removes the banner at the bottom of the "My cards" list permanently. Optional rewarded videos stay available; they are always started by the user and never shown automatically.
+Ads: a pack does not remove ads; the Packs screen says so next to the buy button. Only Ikimo Plus removes the banner. Optional rewarded videos are always started by the user and never shown automatically.
 
 "Restore purchases" is on the Packs screen, the Plus screen and in Settings. After purchase the pack is shown as owned. An active Ikimo Plus subscription also opens every pack (shown as "Plus" on the Packs screen); a pack bought separately stays owned after Plus ends.
 ```
@@ -475,10 +478,10 @@ Valentine's Pack
 **Açıklama / Description (English (U.S.))**
 
 <!-- meta:product.pack.valentine.en.description -->
-(39/45)
+(42/45)
 
 ```
-Half-heart stamps for two. Removes ads.
+Half hearts + 1 more shared card per kind.
 ```
 <!-- /meta -->
 
@@ -498,143 +501,23 @@ Half-heart stamps for two. Removes ads.
 (44/45)
 
 ```
-14 Şubat teması. Reklamları kalıcı kaldırır.
+14 Şubat teması, her türden 1 ek ortak kart.
 ```
 <!-- /meta -->
 
 **Ürün inceleme notu / Review Notes**
 
 <!-- meta:product.pack.valentine.reviewNote -->
-(924/4000)
+(1115/4000)
 
 ```
 Non-consumable, one-time purchase. Product ID: pack.valentine
 
 Where to find it: launch the app, "My cards" > gear icon (Settings) > Purchases > "Packs" > tap the pack > the buy button on the pack screen (also: "New card" > tap a locked pack chip > "Unlock the … look"). No account or sign-in is needed to buy.
 
-What it unlocks: the Valentine's theme, the half-heart stamp shape, a ready-made card for two with 14 editable tasks and the matching widget look.
+What it unlocks: the Valentine's theme, the half-heart stamp shape, a ready-made card for two with 14 editable tasks and the matching widget look; it also lets the owner keep one more shared card of each kind open, in a pack look (the free version keeps one shared card open in total; this extra does not grow with more packs).
 
-Ads: any purchase removes the banner at the bottom of the "My cards" list permanently. Optional rewarded videos stay available; they are always started by the user and never shown automatically.
-
-"Restore purchases" is on the Packs screen, the Plus screen and in Settings. After purchase the pack is shown as owned. An active Ikimo Plus subscription also opens every pack (shown as "Plus" on the Packs screen); a pack bought separately stays owned after Plus ends.
-```
-<!-- /meta -->
-
-### `pack.ramadan`
-
-**Görünen ad / Display Name (English (U.S.))**
-
-<!-- meta:product.pack.ramadan.en.name -->
-(12/30)
-
-```
-Ramadan Pack
-```
-<!-- /meta -->
-
-**Açıklama / Description (English (U.S.))**
-
-<!-- meta:product.pack.ramadan.en.description -->
-(39/45)
-
-```
-30 crescents, family rows. Removes ads.
-```
-<!-- /meta -->
-
-**Görünen ad / Display Name (Türkçe)**
-
-<!-- meta:product.pack.ramadan.tr.name -->
-(14/30)
-
-```
-Ramazan Paketi
-```
-<!-- /meta -->
-
-**Açıklama / Description (Türkçe)**
-
-<!-- meta:product.pack.ramadan.tr.description -->
-(43/45)
-
-```
-Ramazan teması. Reklamları kalıcı kaldırır.
-```
-<!-- /meta -->
-
-**Ürün inceleme notu / Review Notes**
-
-<!-- meta:product.pack.ramadan.reviewNote -->
-(956/4000)
-
-```
-Non-consumable, one-time purchase. Product ID: pack.ramadan
-
-Where to find it: launch the app, "My cards" > gear icon (Settings) > Purchases > "Packs" > tap the pack > the buy button on the pack screen (also: "New card" > tap a locked pack chip > "Unlock the … look"). No account or sign-in is needed to buy.
-
-What it unlocks: the Ramadan theme, the crescent stamp shape, a 30-crescent card with family rows, and an optional iftar countdown (asks for location only if the user turns it on).
-
-Ads: any purchase removes the banner at the bottom of the "My cards" list permanently. Optional rewarded videos stay available; they are always started by the user and never shown automatically.
-
-"Restore purchases" is on the Packs screen, the Plus screen and in Settings. After purchase the pack is shown as owned. An active Ikimo Plus subscription also opens every pack (shown as "Plus" on the Packs screen); a pack bought separately stays owned after Plus ends.
-```
-<!-- /meta -->
-
-### `pack.easter`
-
-**Görünen ad / Display Name (English (U.S.))**
-
-<!-- meta:product.pack.easter.en.name -->
-(11/30)
-
-```
-Easter Pack
-```
-<!-- /meta -->
-
-**Açıklama / Description (English (U.S.))**
-
-<!-- meta:product.pack.easter.en.description -->
-(41/45)
-
-```
-Easter theme and egg stamps. Removes ads.
-```
-<!-- /meta -->
-
-**Görünen ad / Display Name (Türkçe)**
-
-<!-- meta:product.pack.easter.tr.name -->
-(15/30)
-
-```
-Paskalya Paketi
-```
-<!-- /meta -->
-
-**Açıklama / Description (Türkçe)**
-
-<!-- meta:product.pack.easter.tr.description -->
-(44/45)
-
-```
-Paskalya teması. Reklamları kalıcı kaldırır.
-```
-<!-- /meta -->
-
-**Ürün inceleme notu / Review Notes**
-
-<!-- meta:product.pack.easter.reviewNote -->
-(882/4000)
-
-```
-Non-consumable, one-time purchase. Product ID: pack.easter
-
-Where to find it: launch the app, "My cards" > gear icon (Settings) > Purchases > "Packs" > tap the pack > the buy button on the pack screen (also: "New card" > tap a locked pack chip > "Unlock the … look"). No account or sign-in is needed to buy.
-
-What it unlocks: the Easter theme, the egg stamp shape, a 14-egg countdown card and a family approval card.
-
-Ads: any purchase removes the banner at the bottom of the "My cards" list permanently. Optional rewarded videos stay available; they are always started by the user and never shown automatically.
+Ads: a pack does not remove ads; the Packs screen says so next to the buy button. Only Ikimo Plus removes the banner. Optional rewarded videos are always started by the user and never shown automatically.
 
 "Restore purchases" is on the Packs screen, the Plus screen and in Settings. After purchase the pack is shown as owned. An active Ikimo Plus subscription also opens every pack (shown as "Plus" on the Packs screen); a pack bought separately stays owned after Plus ends.
 ```
@@ -655,10 +538,10 @@ All Packs
 **Açıklama / Description (English (U.S.))**
 
 <!-- meta:product.pack.all.en.description -->
-(38/45)
+(40/45)
 
 ```
-Every theme pack at once. Removes ads.
+All paid looks + 1 shared card per kind.
 ```
 <!-- /meta -->
 
@@ -678,23 +561,23 @@ Hepsi Bir Arada
 (42/45)
 
 ```
-Bütün temalar. Reklamları kalıcı kaldırır.
+Bütün temalar, her türden 1 ek ortak kart.
 ```
 <!-- /meta -->
 
 **Ürün inceleme notu / Review Notes**
 
 <!-- meta:product.pack.all.reviewNote -->
-(778/4000)
+(1011/4000)
 
 ```
 Non-consumable, one-time purchase. Product ID: pack.all
 
 Where to find it: launch the app, "My cards" > gear icon (Settings) > Purchases > "Packs" > "All in one" > "Get all packs". No account or sign-in is needed to buy.
 
-What it unlocks: all five theme packs (Goals, New Year, Valentine's Day, Ramadan, Easter).
+What it unlocks: all three paid theme packs (Goals, New Year, Valentine's Day); the Ramadan and Easter themes are free for everyone; it also lets the owner keep one more shared card of each kind open, in a pack look (the free version keeps one shared card open in total; this extra does not grow with more packs).
 
-Ads: any purchase removes the banner at the bottom of the "My cards" list permanently. Optional rewarded videos stay available; they are always started by the user and never shown automatically.
+Ads: a pack does not remove ads; the Packs screen says so next to the buy button. Only Ikimo Plus removes the banner. Optional rewarded videos are always started by the user and never shown automatically.
 
 "Restore purchases" is on the Packs screen, the Plus screen and in Settings. After purchase the pack is shown as owned. An active Ikimo Plus subscription also opens every pack (shown as "Plus" on the Packs screen); a pack bought separately stays owned after Plus ends.
 ```
@@ -735,28 +618,28 @@ Ikimo Plus Aylık
 **Açıklama / Description (Türkçe)**
 
 <!-- meta:product.plus.monthly.tr.description -->
-(41/45)
+(39/45)
 
 ```
-Tüm paketler. Reklamları kalıcı kaldırır.
+Sınırsız kart, tüm paketler, reklamsız.
 ```
 <!-- /meta -->
 
 **Ürün inceleme notu / Review Notes**
 
 <!-- meta:product.plus.monthly.reviewNote -->
-(918/4000)
+(1009/4000)
 
 ```
 Auto-renewable subscription. Product ID: plus.monthly
 
 Where to find it: launch the app, "My cards" > gear icon (Settings) > Purchases > "Ikimo Plus". No account or sign-in is needed to buy.
 
-What it unlocks: Ikimo Plus for one month: unlimited cards, unlimited shared and weekly cards, groups larger than two, and every theme pack (Goals, New Year, Valentine's Day, Ramadan, Easter) while the subscription is active; packs bought separately stay owned forever.
+What it unlocks: Ikimo Plus for one month: unlimited cards, unlimited shared and weekly cards, groups larger than two (up to 8 people on a card), every paid theme pack (Goals, New Year, Valentine's Day) and no ads while the subscription is active; packs bought separately stay owned forever.
 
-Ads: any purchase removes the banner at the bottom of the "My cards" list permanently. Optional rewarded videos stay available; they are always started by the user and never shown automatically.
+Ads: an active Ikimo Plus subscription removes the banner at the bottom of the "My cards" list; when Plus ends the banner returns. Optional rewarded videos are always started by the user and never shown automatically.
 
-The Plus screen shows price, period, renewal terms, links to the Terms of Use and Privacy Policy, "Restore purchases" and "Manage subscription". Monthly and yearly are in the same subscription group. People invited to a shared card never need Plus to join it.
+The Plus screen shows a Free / With a pack / Plus comparison table, price, period, renewal terms, links to the Terms of Use and Privacy Policy, "Restore purchases" and "Manage subscription". Monthly and yearly are in the same subscription group. People invited to a shared card never need Plus to join it.
 ```
 <!-- /meta -->
 
@@ -795,28 +678,28 @@ Ikimo Plus Yıllık
 **Açıklama / Description (Türkçe)**
 
 <!-- meta:product.plus.yearly.tr.description -->
-(41/45)
+(39/45)
 
 ```
-Tüm paketler. Reklamları kalıcı kaldırır.
+Sınırsız kart, tüm paketler, reklamsız.
 ```
 <!-- /meta -->
 
 **Ürün inceleme notu / Review Notes**
 
 <!-- meta:product.plus.yearly.reviewNote -->
-(916/4000)
+(1007/4000)
 
 ```
 Auto-renewable subscription. Product ID: plus.yearly
 
 Where to find it: launch the app, "My cards" > gear icon (Settings) > Purchases > "Ikimo Plus". No account or sign-in is needed to buy.
 
-What it unlocks: Ikimo Plus for one year: unlimited cards, unlimited shared and weekly cards, groups larger than two, and every theme pack (Goals, New Year, Valentine's Day, Ramadan, Easter) while the subscription is active; packs bought separately stay owned forever.
+What it unlocks: Ikimo Plus for one year: unlimited cards, unlimited shared and weekly cards, groups larger than two (up to 8 people on a card), every paid theme pack (Goals, New Year, Valentine's Day) and no ads while the subscription is active; packs bought separately stay owned forever.
 
-Ads: any purchase removes the banner at the bottom of the "My cards" list permanently. Optional rewarded videos stay available; they are always started by the user and never shown automatically.
+Ads: an active Ikimo Plus subscription removes the banner at the bottom of the "My cards" list; when Plus ends the banner returns. Optional rewarded videos are always started by the user and never shown automatically.
 
-The Plus screen shows price, period, renewal terms, links to the Terms of Use and Privacy Policy, "Restore purchases" and "Manage subscription". Monthly and yearly are in the same subscription group. People invited to a shared card never need Plus to join it.
+The Plus screen shows a Free / With a pack / Plus comparison table, price, period, renewal terms, links to the Terms of Use and Privacy Policy, "Restore purchases" and "Manage subscription". Monthly and yearly are in the same subscription group. People invited to a shared card never need Plus to join it.
 ```
 <!-- /meta -->
 
@@ -834,7 +717,7 @@ The Plus screen shows price, period, renewal terms, links to the Terms of Use an
 **Notes** (rehberdeki dokuz başlık sırasıyla)
 
 <!-- meta:review.notes -->
-(3969/4000)
+(3950/4000)
 
 ```
 Ikimo turns a goal or to-do list into a punch card; a full card opens a reward. Alone or shared.
@@ -844,51 +727,49 @@ First release (1.0.0).
 
 2. WHAT THE APP IS
 A lifestyle app for a general audience. Not directed at children under 13; not in the Kids category.
+Age rating: Dating No: the Valentine's pack is for existing couples; no profiles, search or matching. Social media No: no feed or public content; a card is seen only by members its owner invites by link or code. Messaging No: no chat; a member can add a short note to a task. User content Yes. Controls: Card settings > "Leave card"; owners can remove members or delete the card; Settings > "Report a problem".
 
 3. ACCOUNT
 No account is needed to review the app. Sign-in (Apple or Google) is optional: asked only when sharing or joining a card, or from Settings > "Back up your cards".
-Shared card without a second account: create a shared card, then tap "Try with a demo partner" on the invite screen. A local simulated partner ("demo") fills its halves.
+Shared card without a second account: create a shared card, then tap "Try with a demo partner" on the invite screen. A simulated partner fills its halves.
 Account deletion: Settings > "Delete account". Web: https://ikimo-app.com/en/account-deletion.html
 
 4. HOW TO USE IT
-First launch: a sample card, "Who will you fill it with?", then a first card. The first time "My cards" opens, a short animated tour plays once ("Skip" closes it; Settings > "Watch the intro" replays it).
-"My cards": "New card" at the top; press and hold a card and drag to reorder; gear icon = Settings.
-New card: pack chips at the top; each ready-made card shows its pack. Cards from packs you do not own work in the Classic look.
-Card for two: each stamp has two halves. "Send the link" shares a link and an 8-character code; the other person opens it or uses "I have an invite code".
-Weekly card: tap a past week for its summary.
-Approval card: one taps "I did it", the other approves. On one device the parent approves after a simple addition question; no child account.
-Settings > Purchases: "Packs" (one-time), "Ikimo Plus" (monthly/yearly; while active it also opens every pack), "Restore purchases", "Manage subscription".
+"My cards": gear icon = Settings.
+New card: cards from packs you do not own work in the Classic look.
+Card for two: each stamp has two halves. "Send the link" shares a link and a code; the other person opens it or taps "I have an invite code".
+Approval card: one taps "I did it", the other approves. On one device the parent approves after an addition question; no child account.
+Free: 3 solo cards and 1 shared card open at a time; Classic, Ramadan, Easter looks. Pack (one-time): its look + one more shared card of each kind in a pack look. Ikimo Plus (monthly/yearly): unlimited cards, up to 8 people, every pack, no ads. The Plus screen compares all three.
+Settings > Purchases: "Packs", "Ikimo Plus", "Restore purchases", "Manage subscription".
 
 5. TESTED ON
 Devices: iPhone 16, iOS 27.2.1; iPad Air (5th generation), iPadOS 27.2.1.
-Simulator: iPhone 17 Pro Max.
 
 6. EXTERNAL SERVICES
 - Supabase (database, sign-in; EU): only for signed-in users.
 - Sign in with Apple, Google Sign-In, Apple push.
-- StoreKit: 6 non-consumables, 2 subscriptions.
+- StoreKit: 4 non-consumables, 2 subscriptions.
 - Google AdMob with Google's consent form (UMP).
 - Official prayer times of Türkiye (Diyanet), via our server: only with the iftar countdown on.
 - Firebase Analytics: anonymous usage events.
-No chat or public content.
 
 7. PERMISSIONS
 Nothing is asked at first launch.
 - Notifications: after the first stamp on a shared card, after a short explanation.
-- Location (While Using; approximate is enough): only after "Turn on iftar countdown" in the Ramadan pack. If declined, the user picks a city.
+- Location (While Using; approximate is enough): only after "Turn on iftar countdown" in the free Ramadan pack. If declined, the user picks a city.
 - App Tracking Transparency: right before the first ad, after Google's consent form (where required) and a short explanation. If declined, ads are non-personalized.
 Not requested: camera, microphone, contacts, photos, Face ID, background location.
-Background mode: remote notifications only. When a partner stamps a shared card, the push briefly wakes the app to refresh the card and its widget.
+Background mode: remote notifications only; a partner's stamp briefly wakes the app to refresh the card and widget.
 
 8. ADS
 - Rewarded video, always the user's choice: at the free limit, one opens an extra card slot for 7 days; one lets the user try a theme they do not own on one card for 48 hours.
-- One small banner: only at the bottom of "My cards", only for users who never purchased, not in the first 3 sessions, only with at least 2 cards.
+- One small banner: only at the bottom of "My cards", only without Ikimo Plus, not in the first 3 sessions, only with at least 2 cards.
 - Never: interstitials; ads on card, punch, reward, share, sign-in, invite, join or waiting screens; in an invited user's first session; on Ramadan screens, approval cards or widgets.
-Ads rated G only. Any purchase removes the banner permanently. On "no fill" the banner collapses and rewarded buttons hide.
+Ads rated G only. Only Ikimo Plus removes the banner; packs do not. On "no fill" the banner collapses and rewarded buttons hide.
 
 9. REGIONS AND CONTENT RIGHTS
 English and Turkish. Seasonal packs are listed by region; Settings > "Show all packs" lists all (Plus subscribers always see all). The iftar countdown names its source and says "Verify with your local timetable".
-All art and sounds are original. Card content is visible only to people the user invites. Members can leave a card, owners can remove members; Settings has "Report a problem".
+All art and sounds are original.
 
 The Home Screen name is "Ikimo", the first word of the store name.
 ```
@@ -915,5 +796,5 @@ Yükleme (derleme ve inceleme gönderimi yapmaz):
 
 ```bash
 python3 scripts/appstore/metadata.py --upload            # 11 yerelin metni + inceleme notu
-python3 scripts/appstore/metadata.py --upload-products   # 8 ürünün inceleme notu ve EN/TR ad/açıklaması
+python3 scripts/appstore/metadata.py --upload-products   # 6 ürünün inceleme notu ve EN/TR ad/açıklaması
 ```

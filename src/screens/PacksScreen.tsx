@@ -1,5 +1,7 @@
 /**
- * Paketler: klasik ücretsizdir; diğerleri tek seferlik satın alınır. Paket ekranı o paketin
+ * Paketler: Klasik, Ramazan ve Paskalya ücretsizdir; diğerleri tek seferlik satın alınır. Paket
+ * görünümü kalıcı açar ve paket temalarıyla her türden bir ortak kart daha açtırır; reklamı
+ * kaldırmaz (onu yalnızca Plus yapar). Bunlar satın alma düğmesinin yanında açıkça yazar. Paket ekranı o paketin
  * renklerine bürünür ve örnek kartı ile widget görünümünü gösterir. Sahip olunmayan paket,
  * ödüllü reklamla tek bir kartta 48 saat denenebilir (düğme üstünde ödülü yazar).
  */
@@ -10,13 +12,14 @@ import { View } from 'react-native';
 import { PunchCard } from '@/components/card/PunchCard';
 import { Stamp } from '@/components/card/Stamp';
 import { Group, Label, Notice, Row, Tag } from '@/components/common';
+import { PackGives } from '@/components/common/Plans';
 import { AppText, BigButton, Header, Icon, PressableScale, Screen } from '@/components/ui';
-import { ownsTheme, ownsThemeForever } from '@/core/limits';
+import { isFreeTheme, ownsTheme, ownsThemeForever } from '@/core/limits';
 import { featuredPack, visiblePacks } from '@/core/seasons';
 import { THEME_IDS, type ThemeId } from '@/core/types';
 import { localDayKey } from '@/core/weekly';
 import { PACKS } from '@/data/packs';
-import { packProduct, type ProductId } from '@/data/products';
+import { type ProductId } from '@/data/products';
 import { draftFromTemplate, templatesFor } from '@/data/templates';
 import { canOfferRewarded } from '@/game/adPolicy';
 import { deviceRegion, useTranslation } from '@/i18n';
@@ -40,7 +43,7 @@ export function usePurchase(): { busy: ProductId | 'restore' | null; purchase: (
     try {
       const result = await buy(id);
       if (result.status === 'purchased') {
-        await confirm({ icon: 'check', title: t('store.thanks.title'), body: t('store.thanks.body'), confirm: t('common.ok') });
+        await confirm({ icon: 'check', title: t('store.thanks.title'), body: t(id.startsWith('plus.') ? 'store.thanks.plus' : 'store.thanks.body'), confirm: t('common.ok') });
         return true;
       }
       if (result.status === 'pending') await confirm({ icon: 'clock', title: t('store.pending.title'), body: t('store.pending.body'), confirm: t('common.ok') });
@@ -101,12 +104,19 @@ export function PacksScreen() {
                   </AppText>
                 </View>
                 <AppText variant="counter" color={palette.ink}>
-                  {id === 'classic' ? t('packs.free') : ownsThemeForever(entitlements, id) ? t('packs.owned') : owned ? t('packs.plus') : product ? (prices[product]?.display ?? '') : ''}
+                  {isFreeTheme(id) ? t('packs.free') : ownsThemeForever(entitlements, id) ? t('packs.owned') : owned ? t('packs.plus') : product ? (prices[product]?.display ?? '') : ''}
                 </AppText>
               </View>
             </PressableScale>
           );
         })}
+
+        {!entitlements.plus ? (
+          <Group title={t('packs.gives.title')}>
+            <PackGives />
+            <Row icon="crown" title={t('limit.compare')} onPress={() => go('/plus')} testID="packs-compare" />
+          </Group>
+        ) : null}
 
         {!ownsAll ? (
           <Group title={t('packs.all.title')}>
@@ -166,7 +176,7 @@ export function PackScreen() {
   const palette = paletteFor(id);
   const templates = templatesFor(id);
   const owned = ownsTheme(entitlements, id);
-  const product = id === 'classic' ? null : packProduct(id);
+  const product = PACKS[id].product;
   const price = product ? prices[product] : undefined;
   const partner = t('demo.partner');
   const sample = useMemo(() => {
@@ -220,7 +230,7 @@ export function PackScreen() {
           <View style={{ gap: spacing.sm }}>
             <BigButton label={t('packs.start')} sublabel={firstTitle} icon={first.rule === 'pair' ? 'heart' : 'plus'} onPress={() => go(`/new?template=${first.id}`)} testID={`use-${first.id}`} />
             <AppText variant="caption" color={palette.muted} center>
-              {id === 'classic' || owned ? t('packs.start.note.owned') : t('packs.start.note')}
+              {owned ? t('packs.start.note.owned') : t('packs.start.note')}
             </AppText>
           </View>
         ) : null}
@@ -245,8 +255,8 @@ export function PackScreen() {
               </AppText>
             </View>
           </View>
-          {id === 'classic' ? (
-            <Notice text={t('packs.classic.free')} icon="check" />
+          {isFreeTheme(id) ? (
+            <Notice text={t('packs.free.note')} icon="check" />
           ) : ownsThemeForever(entitlements, id) ? (
             <Notice text={t('packs.owned.note')} icon="check" />
           ) : owned ? (
@@ -259,6 +269,10 @@ export function PackScreen() {
               <AppText variant="caption" color={palette.muted} center>
                 {t('packs.once')}
               </AppText>
+              <Group title={t('packs.gives.title')}>
+                <PackGives />
+                <Row icon="crown" title={t('limit.compare')} onPress={() => go('/plus')} testID="pack-compare" />
+              </Group>
             </View>
           )}
         </View>

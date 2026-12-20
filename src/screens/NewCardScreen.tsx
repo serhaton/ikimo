@@ -12,7 +12,7 @@ import { PunchCard } from '@/components/card/PunchCard';
 import { Stamp } from '@/components/card/Stamp';
 import { ColorPicker, Field, Group, Label, Notice, Row, Steps, Toggle } from '@/components/common';
 import { AppText, BigButton, Header, Icon, IconButton, PressableScale, Screen, Segmented } from '@/components/ui';
-import { canUseTheme, FREE_LIMITS } from '@/core/limits';
+import { canUseTheme, FREE_LIMITS, type LimitReason } from '@/core/limits';
 import { visiblePacks } from '@/core/seasons';
 import { localDayKey } from '@/core/weekly';
 import { MAX_MEMBERS, MAX_SLOTS, MIN_SLOTS, type CompletionRule, type ItemKind, type ThemeId } from '@/core/types';
@@ -194,11 +194,22 @@ export function NewCardScreen() {
     patch({ theme: template.pack, stamp: draft.rule === 'pair' ? 'heart' : PACKS[template.pack].stamp });
   };
 
+  /** Sınır denetimine giden istek. Denemeyle açılan tema satın alınmış sayılmaz: klasik gibi sayılır. */
+  const limitRequest = (d: CardDraft) => ({ kind: d.kind, shared: d.rule !== 'solo' && !d.singleDevice, maxMembers: d.maxMembers, theme: trial ? ('classic' as const) : d.theme });
+  /** Sınırın sebebi, kullanıcının durumuna göre: paketi olan, ortak kart hakkını nasıl kullanacağını da okur. */
+  const limitText = (reason: LimitReason, d: CardDraft): string => {
+    if (reason === 'sharedLimit' && entitlements.packs.length > 0) return t('limit.sharedLimit.owner');
+    return t(`limit.${reason}`, { n: FREE_LIMITS.soloCards, kind: t(`kind.${d.kind}`) });
+  };
+  // Düğmeye basmadan önce de görünsün: bu kart şu anki plana sığıyor mu?
+  const heads = checkLimit(limitRequest({ ...draft, singleDevice: single }), profileFor(user && !single ? 'account' : 'device').id);
+  const headsUp = !heads.ok && heads.reason !== 'theme' && heads.reason !== 'groupSize' ? limitText(heads.reason, draft) : null;
+
   /** Sınır: sebep açıkça söylenir; uygunsa ödüllü reklam ya da Plus önerilir. `true` ise devam edilir. */
   const passLimit = async (final: CardDraft, ownerId: string): Promise<boolean> => {
-    const check = checkLimit({ kind: final.kind, shared: final.rule !== 'solo' && !final.singleDevice, maxMembers: final.maxMembers, theme: trial ? 'classic' : final.theme }, ownerId);
+    const check = checkLimit(limitRequest(final), ownerId);
     if (check.ok) return true;
-    const reason = t(`limit.${check.reason}`, { n: FREE_LIMITS.soloCards });
+    const reason = limitText(check.reason, final);
     if (check.rewardable && check.reason === 'soloLimit' && offerable && canOfferRewarded('extraSlot', 'limit', adUserNow())) {
       const watch = await confirm({ icon: 'play', title: t('limit.title'), body: `${reason} ${t('limit.adOffer')}`, confirm: t('limit.watch'), cancel: t('limit.seePlus') });
       if (!watch) {
@@ -325,6 +336,15 @@ export function NewCardScreen() {
           <Group>
             <Row icon="crown" title={t('new.theme.title', { pack: t(`pack.${template.pack}.name`) })} detail={t('new.theme.locked')} onPress={() => go(`/packs/${template.pack}`)} testID="theme-see" />
             {trialOffer ? <BigButton label={t('new.theme.trial')} icon="play" tone="secondary" compact onPress={() => void startTrial()} testID="theme-trial" /> : null}
+          </Group>
+        ) : null}
+
+        {headsUp ? (
+          <Group title={t('limit.heads')}>
+            <AppText variant="caption" color={colors.ink}>
+              {headsUp}
+            </AppText>
+            <Row icon="crown" title={t('limit.compare')} onPress={() => go('/plus')} testID="limit-compare" />
           </Group>
         ) : null}
 

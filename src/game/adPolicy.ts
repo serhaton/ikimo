@@ -10,8 +10,10 @@
  *     - ücretsiz sınıra takılan kullanıcı reklam izleyerek 7 günlüğüne bir kart yuvası açar,
  *     - sahip olmadığı bir temayı reklam izleyerek tek bir kartta 48 saat dener.
  *  2. Tek bir küçük banner: yalnızca "Kartlarım" listesinin en altında, yalnızca
- *     hiç satın alma yapmamış kullanıcıya, ilk üç oturumda değil ve kullanıcının
+ *     Plus abonesi olmayan kullanıcıya, ilk üç oturumda değil ve kullanıcının
  *     en az iki kartı olduktan sonra.
+ *
+ * Reklamı yalnızca Ikimo Plus kaldırır (abonelik sürdükçe). Paket satın almak kaldırmaz.
  *
  * Hiçbir zaman: tam ekran geçiş reklamı; kart, delme, ödül ve paylaşım
  * ekranlarında reklam; giriş, davet, katılma ve bekleme ekranlarında reklam;
@@ -58,8 +60,8 @@ export type AdPlace =
   | 'widget';
 
 export interface AdUser {
-  /** Bir paket ya da Plus aldı mı (şimdi ya da geçmişte)? */
-  purchasedAnything: boolean;
+  /** Ikimo Plus etkin mi? Reklamı yalnızca Plus kaldırır. */
+  plus: boolean;
   /** Bu dahil, uygulamanın kaçıncı açılışı. */
   sessionCount: number;
   /** Kullanıcının kart sayısı. */
@@ -89,7 +91,7 @@ export function shouldShowBanner(place: AdPlace, user: AdUser, adsStarted: boole
 
 /** Banner koşulları (yerinden bağımsız): reklam SDK'sının ne zaman başlatılacağını da bu belirler. */
 export function bannerEligible(user: AdUser): boolean {
-  if (user.purchasedAnything || user.invitedFirstSession) return false;
+  if (user.plus || user.invitedFirstSession) return false;
   return user.sessionCount > AD_RULES.bannerAfterSessions && user.cardCount >= AD_RULES.bannerMinCards;
 }
 
@@ -121,7 +123,7 @@ export function shouldShowInterstitial(): false {
 export function shouldStartAds(user: AdUser, consentDone: boolean, rewardedRequested: boolean): boolean {
   if (user.invitedFirstSession) return false;
   if (rewardedRequested) return true;
-  if (user.purchasedAnything) return consentDone;
+  if (user.plus) return false;
   return consentDone || bannerEligible(user);
 }
 

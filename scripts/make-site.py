@@ -328,7 +328,7 @@ PRIVACY = {
     <li>Avrupa Ekonomik Alanı, Birleşik Krallık ve İsviçre'de reklamdan önce Google'ın izin formu gösterilir. Seçimini Ayarlar › "Reklam gizlilik seçenekleri" ile değiştirebilirsin.</li>
     <li>iPhone ve iPad'de izleme izni ilk reklamdan hemen önce sorulur. Hayır dersen reklamlar kişiselleştirilmez.</li>
     <li>Reklam içerikleri genel izleyiciye uygun (G) olanlarla sınırlıdır.</li>
-    <li>Herhangi bir satın alma (bir paket ya da Plus) banner'ı kalıcı olarak kaldırır. Ramazan temalı ekranlarda, onay kartlarında ve widget'larda hiç reklam yoktur.</li>
+    <li>Banner'ı yalnızca Ikimo Plus kaldırır (abonelik sürdükçe); paket satın almak kaldırmaz. Ramazan temalı ekranlarda, onay kartlarında ve widget'larda hiç reklam yoktur.</li>
   </ul>
 
   <h2>Satın almalar</h2>
@@ -410,7 +410,7 @@ PRIVACY = {
     <li>In the European Economic Area, the United Kingdom and Switzerland, Google's consent form is shown before any ad. You can change your choice under Settings › "Ad privacy options".</li>
     <li>On iPhone and iPad the tracking permission is asked right before the first ad. If you decline, ads are not personalised.</li>
     <li>Ad content is limited to material suitable for general audiences (G).</li>
-    <li>Any purchase (a pack or Plus) removes the banner permanently. There are never ads on Ramadan-themed screens, approval cards or widgets.</li>
+    <li>Only Ikimo Plus removes the banner, for as long as the subscription is active; buying a pack does not. There are never ads on Ramadan-themed screens, approval cards or widgets.</li>
   </ul>
 
   <h2>Purchases</h2>
@@ -453,7 +453,7 @@ SUPPORT = {
         ('Satın aldığım paket görünmüyor.', 'Ayarlar › "Satın alımları geri yükle"ye dokun. Satın alırken kullandığın App Store ya da Google Play hesabıyla oturum açmış olmalısın.'),
         ('Plus paketleri de açar mı?', 'Evet. Plus sürerken bütün tema paketleri, bölgen ne olursa olsun açıktır. Plus bitince yalnızca ayrıca satın aldığın paketler açık kalır; kartların ve içerikleri silinmez, yalnızca görünümleri klasik temaya döner.'),
         ('Aboneliği nasıl iptal ederim?', 'Ayarlar › "Aboneliği yönet" seni mağazanın abonelik sayfasına götürür. Uygulamayı silmek aboneliği iptal etmez.'),
-        ('Reklamlar ne zaman çıkar?', 'Yalnızca kart listesinin altında küçük bir banner ve izlemeyi senin seçtiğin ödüllü videolar vardır. Tam ekran reklam yoktur. Herhangi bir satın alma banner\'ı kalıcı olarak kaldırır.'),
+        ('Reklamlar ne zaman çıkar?', 'Yalnızca kart listesinin altında küçük bir banner ve izlemeyi senin seçtiğin ödüllü videolar vardır. Tam ekran reklam yoktur. Banner\'ı yalnızca Ikimo Plus kaldırır; paket satın almak kaldırmaz.'),
         ('Karttan nasıl ayrılırım ya da birini çıkarırım?', 'Kartın menüsünden "Karttan ayrıl"ı seç. Kartın sahibiysen aynı menüden üye çıkarabilir ya da kartı silebilirsin.'),
         ('Hesabımı nasıl silerim?', 'Ayarlar › "Hesabı sil". Ayrıntılar için <a href="account-deletion.html">hesap silme</a> sayfasına bak.'),
     ], 'Sorun bildir', 'Yanıtını bulamadıysan ya da uygunsuz bir içerik bildirmek istiyorsan bize yaz. Cihaz modelini, işletim sistemi sürümünü ve uygulama sürümünü (Ayarlar\'ın en altında) eklersen daha hızlı yardımcı oluruz.'),
@@ -469,7 +469,7 @@ SUPPORT = {
         ('A pack I bought is missing.', 'Tap Settings › "Restore purchases". You must be signed in to the same App Store or Google Play account you bought it with.'),
         ('Does Plus include the packs?', 'Yes. While Plus is active, every theme pack is open wherever you are. When it ends, only packs you bought separately stay open; your cards and their content stay, they just switch to the Classic look.'),
         ('How do I cancel the subscription?', 'Settings › "Manage subscription" takes you to the store\'s subscription page. Deleting the app does not cancel a subscription.'),
-        ('When do ads appear?', 'There is only one small banner at the bottom of the card list, and rewarded videos you choose to watch. There are no full-screen ads. Any purchase removes the banner permanently.'),
+        ('When do ads appear?', 'There is only one small banner at the bottom of the card list, and rewarded videos you choose to watch. There are no full-screen ads. Only Ikimo Plus removes the banner; buying a pack does not.'),
         ('How do I leave a card or remove someone?', 'Choose "Leave card" from the card\'s menu. If you own the card you can remove a member or delete the card from the same menu.'),
         ('How do I delete my account?', 'Settings › "Delete account". See the <a href="account-deletion.html">account deletion</a> page for details.'),
     ], 'Report a problem', 'If you did not find your answer, or want to report inappropriate content, write to us. Including your device model, OS version and app version (at the bottom of Settings) helps us answer faster.'),
@@ -518,7 +518,9 @@ TERMS = {
     <li>Abonelik, geçerli dönem bitmeden en az 24 saat önce iptal edilmezse aynı süre için kendiliğinden yenilenir.</li>
     <li>Aboneliği mağaza hesabının ayarlarından yönetir ve iptal edersin. İptal, geçerli dönemin sonunda yürürlüğe girer.</li>
     <li>Fiyatlar satın alma ekranında, mağazadan geldiği gibi gösterilir. İadeler App Store ve Google Play'in kurallarına göre, mağaza üzerinden yapılır.</li>
-    <li>Herhangi bir satın alma, kart listesindeki banner reklamı kalıcı olarak kaldırır.</li>
+    <li>Ücretsiz sürümde aynı anda 3 tek kişilik kart ve 1 ortak kart açık olabilir; Klasik, Ramazan ve Paskalya temaları ücretsizdir. Bir karta katılmak her zaman ücretsizdir ve sınıra sayılmaz.</li>
+    <li>Bir tema paketi, paket temalarıyla her türden bir ortak kart daha açmanı sağlar. Bu hak paket sayısıyla artmaz.</li>
+    <li>Kart listesindeki banner reklamı yalnızca Ikimo Plus, abonelik sürdükçe kaldırır. Paket satın almak reklamı kaldırmaz.</li>
   </ul>
 
   <h2>7. İftar sayacı</h2>
@@ -562,7 +564,9 @@ TERMS = {
     <li>The subscription renews automatically for the same period unless it is cancelled at least 24 hours before the end of the current period.</li>
     <li>You manage and cancel the subscription in your store account settings. Cancellation takes effect at the end of the current period.</li>
     <li>Prices are shown on the purchase screen as provided by the store. Refunds are handled by the App Store and Google Play under their rules.</li>
-    <li>Any purchase permanently removes the banner ad from the card list.</li>
+    <li>The free version keeps 3 solo cards and 1 shared card open at a time; the Classic, Ramadan and Easter themes are free. Joining a card is always free and never counts toward a limit.</li>
+    <li>A theme pack also lets you keep one more shared card of each kind open, in a pack theme. This does not grow with more packs.</li>
+    <li>Only Ikimo Plus removes the banner ad from the card list, for as long as the subscription is active. Buying a pack does not remove ads.</li>
   </ul>
 
   <h2>7. Iftar countdown</h2>

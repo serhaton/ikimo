@@ -18,7 +18,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { DEV_BACKEND, SCREENSHOT_MODE } from '@/config';
-import { activeTrials, hasPurchasedAnything, type Entitlements } from '@/core/limits';
+import { activeTrials, type Entitlements } from '@/core/limits';
 import { entitlementsFrom, productForStoreId, products, storeId, type ProductId } from '@/data/products';
 import { zustandKvStorage } from '@/services/storage';
 import { useSettings } from '@/store/settings';
@@ -60,8 +60,6 @@ export function onOwnedChange(listener: () => void): () => void {
 
 function setOwned(owned: ProductId[]): void {
   useStore.setState({ owned });
-  // Herhangi bir satın alma reklamları kalıcı olarak kaldırır: abonelik bitse de bu işaret kalır.
-  if (owned.length > 0 && !useSettings.getState().everPurchased) useSettings.getState().set({ everPurchased: true });
   listeners.forEach((listener) => listener());
 }
 
@@ -159,15 +157,13 @@ export function useEntitlements(): Entitlements {
   return useMemo(() => ({ ...entitlementsFrom(owned), adSlotUntil, trials: activeTrials(trials, now) }), [owned, adSlotUntil, trials, now]);
 }
 
-/** Bu cihazda bir satın alma yapıldı mı (reklamlar kalıcı olarak kapalı)? */
-export function purchasedAnything(): boolean {
-  return hasPurchasedAnything(entitlementsFrom(useStore.getState().owned), useSettings.getState().everPurchased);
+/** Reklamsız mı? Reklamı yalnızca etkin Ikimo Plus kaldırır; paket satın almak kaldırmaz. */
+export function adFree(): boolean {
+  return entitlementsFrom(useStore.getState().owned).plus;
 }
 
-export function usePurchasedAnything(): boolean {
-  const owned = useStore((s) => s.owned);
-  const ever = useSettings((s) => s.everPurchased);
-  return owned.length > 0 || ever;
+export function useAdFree(): boolean {
+  return useStore((s) => s.owned.some((id) => id.startsWith('plus.')));
 }
 
 export type { BuyResult, StorePrice } from './types';

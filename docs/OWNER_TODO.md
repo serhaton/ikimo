@@ -84,7 +84,7 @@ Yapılanlar (takım `UL2V6DD422`):
 - Uygulama kimliği `com.serhatonal.ikimo`: Sign in with Apple, Push Notifications, Associated Domains, App Groups açık. App Group `group.com.serhatonal.ikimo` kayıtlı ve hem uygulamaya hem widget kimliğine (`com.serhatonal.ikimo.ExpoWidgetsTarget`) bağlı.
 - App Store Connect kaydı: "Ikimo: Shared Punch Cards", Apple ID `6843742179`, SKU `ikimo`, birincil dil English (U.S.). Sürüm `1.0.0`, elle yayın, ücretsiz, bütün bölgeler.
 - Ad, alt başlık, açıklama, anahtar kelimeler, tanıtım metni ve adresler iki dilde girildi; kategori Lifestyle / Productivity.
-- Ürünler (`com.serhatonal.ikimo.` önekli, iki dilde, 175 bölgede): `pack.goals`, `pack.newyear`, `pack.valentine`, `pack.ramadan`, `pack.easter` (1,99 $), `pack.all` (5,99 $); "Ikimo Plus" grubunda `plus.yearly` (19,99 $, düzey 1) ve `plus.monthly` (2,99 $, düzey 2). Family Sharing kapalı (açılırsa geri alınamaz; karar senin).
+- Ürünler (`com.serhatonal.ikimo.` önekli, iki dilde, 175 bölgede): `pack.goals`, `pack.newyear`, `pack.valentine` (1,99 $; Ramazan ve Paskalya ücretsiz, ürünü yok), `pack.all` (3,99 $); "Ikimo Plus" grubunda `plus.yearly` (19,99 $, düzey 1) ve `plus.monthly` (2,99 $, düzey 2). Family Sharing kapalı (açılırsa geri alınamaz; karar senin).
 - `src/config.ts` → `STORE_LINKS.appleId` ve `scripts/make-site.py` → `APP_STORE_URL` yazıldı.
 
 Kalanlar:

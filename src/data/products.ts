@@ -7,7 +7,8 @@
  *  - App Store Connect: com.serhatonal.ikimo.pack.goals   (Apple'da kimlik geliştirici hesabında tekildir)
  *  - Play Console:      pack.goals
  *
- * Herhangi bir satın alma (bir paket ya da Plus) reklamları kalıcı olarak kaldırır.
+ * Reklamı yalnızca etkin Plus kaldırır. Paket, temasını ve paket temalarıyla her türden bir ortak
+ * kart hakkını verir; Ramazan ve Paskalya ücretsizdir, ürünü yoktur.
  */
 import { Platform } from 'react-native';
 
@@ -16,7 +17,7 @@ import type { ThemeId } from '@/core/types';
 
 export const STORE_PREFIX = Platform.OS === 'android' ? '' : 'com.serhatonal.ikimo.';
 
-export const PACK_PRODUCTS = ['pack.goals', 'pack.newyear', 'pack.valentine', 'pack.ramadan', 'pack.easter', 'pack.all'] as const;
+export const PACK_PRODUCTS = ['pack.goals', 'pack.newyear', 'pack.valentine', 'pack.all'] as const;
 export const PLUS_PRODUCTS = ['plus.monthly', 'plus.yearly'] as const;
 
 export type PackProductId = (typeof PACK_PRODUCTS)[number];
@@ -35,9 +36,7 @@ export const products: readonly Product[] = [
   { id: 'pack.goals', type: 'in-app', devPrice: '$1.99', devAmount: 1.99 },
   { id: 'pack.newyear', type: 'in-app', devPrice: '$1.99', devAmount: 1.99 },
   { id: 'pack.valentine', type: 'in-app', devPrice: '$1.99', devAmount: 1.99 },
-  { id: 'pack.ramadan', type: 'in-app', devPrice: '$1.99', devAmount: 1.99 },
-  { id: 'pack.easter', type: 'in-app', devPrice: '$1.99', devAmount: 1.99 },
-  { id: 'pack.all', type: 'in-app', devPrice: '$5.99', devAmount: 5.99 },
+  { id: 'pack.all', type: 'in-app', devPrice: '$3.99', devAmount: 3.99 },
   { id: 'plus.monthly', type: 'subs', devPrice: '$2.99', devAmount: 2.99 },
   { id: 'plus.yearly', type: 'subs', devPrice: '$19.99', devAmount: 19.99 },
 ];
@@ -48,7 +47,6 @@ export function productForStoreId(id: string): Product | undefined {
   return products.find((product) => storeId(product.id) === id);
 }
 
-export const packProduct = (theme: Exclude<ThemeId, 'classic'>): PackProductId => `pack.${theme}`;
 
 /** Sahip olunan ürünlerden hak durumu (paketler ve Plus). */
 export function entitlementsFrom(owned: readonly ProductId[]): Pick<Entitlements, 'plus' | 'packs'> {

@@ -51,7 +51,7 @@ Punch cards for goals and chores. Fill them alone or half-and-half with someone.
 **Full description**
 
 <!-- meta:en.playFull -->
-(3194/4000)
+(3265/4000)
 
 ```
 Ikimo turns a goal or a to-do list into a punch card. Every finished task is a punch or a stamp. Fill the card and the reward opens.
@@ -81,9 +81,9 @@ WIDGETS
 • On a shared card the widget tells you when it is your turn.
 
 PACKS
-• Classic is always included.
-• Goals, New Year, Valentine's Day, Ramadan and Easter packs add a theme, a stamp shape, ready-made cards and a matching widget. Pick a pack right on the New card screen; every card shows which pack it belongs to.
-• Ikimo Plus opens every pack for as long as your subscription is active.
+• Classic, Ramadan and Easter are free for everyone.
+• Goals, New Year and Valentine's Day packs add a theme, a stamp shape, ready-made cards and a matching widget. Pick a pack right on the New card screen; every card shows which pack it belongs to.
+• Free: 3 solo cards and 1 shared card open at a time. A pack adds one more shared card of each kind in its look. Ikimo Plus: unlimited cards, every pack, no ads.
 • The Ramadan pack has 30 crescents and family rows, with no streaks and no penalties. An optional iftar countdown shows its source and calculation method; always verify with your local timetable.
 
 GOOD TO KNOW
@@ -91,10 +91,10 @@ GOOD TO KNOW
 • Try sharing first with a demo partner, right on your own phone. A short animated tour shows cards, packs and widgets; watch it again anytime in Settings.
 • Order your cards the way you like: press and hold a card, then drag.
 • English and Turkish.
-• The app shows ads: one small banner at the bottom of your card list and optional rewarded videos you choose to watch. Never full-screen ads, never on a card. Any purchase (a pack or Plus) removes the banner permanently.
+• The app shows ads: one small banner at the bottom of your card list and optional rewarded videos you choose to watch. Never full-screen ads, never on a card. Ikimo Plus removes the banner.
 
 IKIMO PLUS
-Ikimo Plus is an optional auto-renewable subscription, monthly or yearly: unlimited cards, unlimited shared and weekly cards, groups larger than two, and every theme pack while the subscription is active. Payment is charged to your store account at confirmation. The subscription renews automatically unless it is cancelled at least 24 hours before the end of the current period. You can manage or cancel it in your store account settings.
+Ikimo Plus is an optional auto-renewable subscription, monthly or yearly: unlimited cards, unlimited shared and weekly cards, groups larger than two, every theme pack and no ads while the subscription is active. Payment is charged to your store account at confirmation. The subscription renews automatically unless it is cancelled at least 24 hours before the end of the current period. You can manage or cancel it in your store account settings.
 
 Terms of use: https://ikimo-app.com/en/terms.html
 Privacy policy: https://ikimo-app.com/en/privacy.html
@@ -126,7 +126,7 @@ Hedefler ve ev işleri için delgi kartları. Tek başına ya da yarı yarıya d
 **Tam açıklama**
 
 <!-- meta:tr.playFull -->
-(3190/4000)
+(3277/4000)
 
 ```
 Ikimo, bir hedefi ya da yapılacaklar listesini delgi kartına çevirir. Biten her iş kartta bir delik ya da damga olur. Kart dolunca ödül açılır.
@@ -156,9 +156,9 @@ WIDGET'LAR
 • Ortak kartta sıra sana geldiğinde widget söyler.
 
 PAKETLER
-• Klasik her zaman açık.
-• Hedefler, Yılbaşı, 14 Şubat, Ramazan ve Paskalya paketleri bir tema, bir damga şekli, hazır kartlar ve uyumlu bir widget ekler. Paketi Yeni kart ekranında seç; her kart hangi pakete ait olduğunu gösterir.
-• Ikimo Plus, aboneliğin sürdüğü sürece bütün paketleri açar.
+• Klasik, Ramazan ve Paskalya herkese ücretsiz.
+• Hedefler, Yılbaşı ve 14 Şubat paketleri bir tema, bir damga şekli, hazır kartlar ve uyumlu bir widget ekler. Paketi Yeni kart ekranında seç; her kart hangi pakete ait olduğunu gösterir.
+• Ücretsiz: aynı anda 3 tek kişilik kart ve 1 ortak kart. Paket, kendi görünümüyle her türden bir ortak kart daha ekler. Ikimo Plus: sınırsız kart, bütün paketler, reklamsız.
 • Ramazan paketinde 30 hilal ve aile satırları var; seri ve ceza yok. İsteğe bağlı iftar sayacı kaynağını ve hesap yöntemini gösterir; vakti her zaman yerel takviminle doğrula.
 
 BİLMEN GEREKENLER
@@ -166,10 +166,10 @@ BİLMEN GEREKENLER
 • Paylaşmayı önce demo eşle, kendi telefonunda dene. Kısa, hareketli bir tanıtım kartları, paketleri ve widget'ları gösterir; Ayarlar'dan istediğin zaman yeniden izle.
 • Kartlarını istediğin sıraya koy: karta basılı tut ve sürükle.
 • Türkçe ve İngilizce.
-• Uygulama reklam gösterir: kart listenin en altında küçük bir banner ve izlemeyi senin seçtiğin ödüllü videolar. Tam ekran reklam yok, kartın üstünde reklam yok. Herhangi bir satın alma (bir paket ya da Plus) banner'ı kalıcı olarak kaldırır.
+• Uygulama reklam gösterir: kart listenin en altında küçük bir banner ve izlemeyi senin seçtiğin ödüllü videolar. Tam ekran reklam yok, kartın üstünde reklam yok. Ikimo Plus banner'ı kaldırır.
 
 IKIMO PLUS
-Ikimo Plus isteğe bağlı, kendiliğinden yenilenen bir aboneliktir (aylık ya da yıllık): sınırsız kart, sınırsız ortak ve haftalık kart, ikiden büyük gruplar ve abonelik sürdükçe bütün tema paketleri. Ödeme, onayladığında mağaza hesabından alınır. Abonelik, dönem bitmeden en az 24 saat önce iptal edilmezse kendiliğinden yenilenir. Mağaza hesabının ayarlarından yönetebilir ya da iptal edebilirsin.
+Ikimo Plus isteğe bağlı, kendiliğinden yenilenen bir aboneliktir (aylık ya da yıllık): sınırsız kart, sınırsız ortak ve haftalık kart, ikiden büyük gruplar, abonelik sürdükçe bütün tema paketleri ve reklamsız kullanım. Ödeme, onayladığında mağaza hesabından alınır. Abonelik, dönem bitmeden en az 24 saat önce iptal edilmezse kendiliğinden yenilenir. Mağaza hesabının ayarlarından yönetebilir ya da iptal edebilirsin.
 
 Kullanım koşulları: https://ikimo-app.com/tr/terms.html
 Gizlilik politikası: https://ikimo-app.com/tr/privacy.html
@@ -182,11 +182,11 @@ Play Console → Monetize → Products.
 
 | Ürün kimliği | Tür | Not |
 |---|---|---|
-| `pack.goals`, `pack.newyear`, `pack.valentine`, `pack.ramadan`, `pack.easter`, `pack.all` | In-app product (tek seferlik, tüketilmeyen) | Fiyat kademesi App Store ile aynı olsun |
+| `pack.goals`, `pack.newyear`, `pack.valentine`, `pack.all` (Ramazan ve Paskalya ücretsiz, ürünü yok) | In-app product (tek seferlik, tüketilmeyen) | Fiyat kademesi App Store ile aynı olsun |
 | `plus.monthly` | Subscription; base plan: aylık, kendiliğinden yenilenir | Abonelik kimliği uygulamadaki yazımla aynı |
 | `plus.yearly` | Subscription; base plan: yıllık, kendiliğinden yenilenir | |
 
-Play ürün kimliklerinde nokta kullanılabilir; kimlikler uygulamadaki `src/data/products.ts` ile aynı olmalı. Her açıklama satın almanın reklama etkisini söyler (ders E-6). Sınama için License testing listesine testçi hesapları eklenir.
+Play ürün kimliklerinde nokta kullanılabilir; kimlikler uygulamadaki `src/data/products.ts` ile aynı olmalı. Reklamı yalnızca Plus kaldırır: Plus açıklamaları bunu söyler, paket açıklamaları reklamdan söz etmez; paket açıklamaları ek ortak kart hakkını söyler (ders E-6). Sınama için License testing listesine testçi hesapları eklenir.
 
 ### `pack.goals`
 
@@ -203,10 +203,10 @@ Goals Pack
 **Description (en-US)**
 
 <!-- meta:product.pack.goals.en.playDescription -->
-(134/200)
+(165/200)
 
 ```
-Neon Goals theme, bolt stamp, ready-made workout, reading and water cards and a matching widget. Any purchase removes ads permanently.
+Neon Goals theme, bolt stamp, ready-made workout, reading and water cards and a matching widget. Also lets you open one more shared card of each kind in a pack look.
 ```
 <!-- /meta -->
 
@@ -223,10 +223,10 @@ Hedefler Paketi
 **Description (tr-TR)**
 
 <!-- meta:product.pack.goals.tr.playDescription -->
-(136/200)
+(151/200)
 
 ```
-Neon Hedefler teması, şimşek damga, hazır spor, kitap ve su kartları ve uyumlu widget. Her satın alma reklamları kalıcı olarak kaldırır.
+Neon Hedefler teması, şimşek damga, hazır spor, kitap ve su kartları ve uyumlu widget. Ayrıca paket görünümüyle her türden bir ortak kart daha açtırır.
 ```
 <!-- /meta -->
 
@@ -245,10 +245,10 @@ New Year Pack
 **Description (en-US)**
 
 <!-- meta:product.pack.newyear.en.playDescription -->
-(136/200)
+(167/200)
 
 ```
-New Year theme, star stamp, a ready-made year bingo with 25 editable goals and a countdown widget. Any purchase removes ads permanently.
+New Year theme, star stamp, a ready-made year bingo with 25 editable goals and a countdown widget. Also lets you open one more shared card of each kind in a pack look.
 ```
 <!-- /meta -->
 
@@ -265,10 +265,10 @@ Yılbaşı Paketi
 **Description (tr-TR)**
 
 <!-- meta:product.pack.newyear.tr.playDescription -->
-(147/200)
+(162/200)
 
 ```
-Yılbaşı teması, yıldız damga, düzenlenebilir 25 hedefli hazır yıl bingosu ve geri sayım widget'ı. Her satın alma reklamları kalıcı olarak kaldırır.
+Yılbaşı teması, yıldız damga, düzenlenebilir 25 hedefli hazır yıl bingosu ve geri sayım widget'ı. Ayrıca paket görünümüyle her türden bir ortak kart daha açtırır.
 ```
 <!-- /meta -->
 
@@ -287,10 +287,10 @@ Valentine's Day Pack
 **Description (en-US)**
 
 <!-- meta:product.pack.valentine.en.playDescription -->
-(134/200)
+(165/200)
 
 ```
-Valentine's theme, half-heart stamp and a ready-made card for two with 14 editable things to do. Any purchase removes ads permanently.
+Valentine's theme, half-heart stamp and a ready-made card for two with 14 editable things to do. Also lets you open one more shared card of each kind in a pack look.
 ```
 <!-- /meta -->
 
@@ -307,94 +307,10 @@ Valentine's theme, half-heart stamp and a ready-made card for two with 14 editab
 **Description (tr-TR)**
 
 <!-- meta:product.pack.valentine.tr.playDescription -->
-(133/200)
+(148/200)
 
 ```
-14 Şubat teması, yarım kalp damga ve düzenlenebilir 14 işli hazır iki kişilik kart. Her satın alma reklamları kalıcı olarak kaldırır.
-```
-<!-- /meta -->
-
-### `pack.ramadan`
-
-**Title (en-US)**
-
-<!-- meta:product.pack.ramadan.en.playTitle -->
-(12/55)
-
-```
-Ramadan Pack
-```
-<!-- /meta -->
-
-**Description (en-US)**
-
-<!-- meta:product.pack.ramadan.en.playDescription -->
-(137/200)
-
-```
-Ramadan theme, crescent stamp, a 30-crescent card with family rows and an optional iftar countdown. Any purchase removes ads permanently.
-```
-<!-- /meta -->
-
-**Title (tr-TR)**
-
-<!-- meta:product.pack.ramadan.tr.playTitle -->
-(14/55)
-
-```
-Ramazan Paketi
-```
-<!-- /meta -->
-
-**Description (tr-TR)**
-
-<!-- meta:product.pack.ramadan.tr.playDescription -->
-(137/200)
-
-```
-Ramazan teması, hilal damga, aile satırlı 30 hilalli kart ve isteğe bağlı iftar sayacı. Her satın alma reklamları kalıcı olarak kaldırır.
-```
-<!-- /meta -->
-
-### `pack.easter`
-
-**Title (en-US)**
-
-<!-- meta:product.pack.easter.en.playTitle -->
-(11/55)
-
-```
-Easter Pack
-```
-<!-- /meta -->
-
-**Description (en-US)**
-
-<!-- meta:product.pack.easter.en.playDescription -->
-(114/200)
-
-```
-Easter theme, egg stamp, a 14-egg countdown card and a family approval card. Any purchase removes ads permanently.
-```
-<!-- /meta -->
-
-**Title (tr-TR)**
-
-<!-- meta:product.pack.easter.tr.playTitle -->
-(15/55)
-
-```
-Paskalya Paketi
-```
-<!-- /meta -->
-
-**Description (tr-TR)**
-
-<!-- meta:product.pack.easter.tr.playDescription -->
-(131/200)
-
-```
-Paskalya teması, yumurta damga, 14 yumurtalı geri sayım kartı ve aile onay kartı. Her satın alma reklamları kalıcı olarak kaldırır.
+14 Şubat teması, yarım kalp damga ve düzenlenebilir 14 işli hazır iki kişilik kart. Ayrıca paket görünümüyle her türden bir ortak kart daha açtırır.
 ```
 <!-- /meta -->
 
@@ -413,10 +329,10 @@ All Packs
 **Description (en-US)**
 
 <!-- meta:product.pack.all.en.playDescription -->
-(113/200)
+(127/200)
 
 ```
-Goals, New Year, Valentine's Day, Ramadan and Easter packs in one purchase. Any purchase removes ads permanently.
+Goals, New Year and Valentine's Day packs in one purchase. Also lets you open one more shared card of each kind in a pack look.
 ```
 <!-- /meta -->
 
@@ -433,10 +349,10 @@ Hepsi Bir Arada
 **Description (tr-TR)**
 
 <!-- meta:product.pack.all.tr.playDescription -->
-(126/200)
+(122/200)
 
 ```
-Hedefler, Yılbaşı, 14 Şubat, Ramazan ve Paskalya paketleri tek satın almada. Her satın alma reklamları kalıcı olarak kaldırır.
+Hedefler, Yılbaşı ve 14 Şubat paketleri tek satın almada. Ayrıca paket görünümüyle her türden bir ortak kart daha açtırır.
 ```
 <!-- /meta -->
 
@@ -455,10 +371,10 @@ Ikimo Plus (Monthly)
 **Description (en-US)**
 
 <!-- meta:product.plus.monthly.en.playDescription -->
-(158/200)
+(131/200)
 
 ```
-Unlimited cards, shared and weekly cards, groups larger than two, and every theme pack while subscribed. Renews monthly. Any purchase removes ads permanently.
+Unlimited cards, shared and weekly cards, groups larger than two, and every theme pack and no ads while subscribed. Renews monthly.
 ```
 <!-- /meta -->
 
@@ -475,10 +391,10 @@ Ikimo Plus (Aylık)
 **Description (tr-TR)**
 
 <!-- meta:product.plus.monthly.tr.playDescription -->
-(164/200)
+(136/200)
 
 ```
-Sınırsız kart, ortak ve haftalık kart, ikiden büyük gruplar ve abonelik sürdükçe bütün paketler. Her ay yenilenir. Her satın alma reklamları kalıcı olarak kaldırır.
+Sınırsız kart, ortak ve haftalık kart, ikiden büyük gruplar ve abonelik sürdükçe bütün paketler ve reklamsız kullanım. Her ay yenilenir.
 ```
 <!-- /meta -->
 
@@ -497,10 +413,10 @@ Ikimo Plus (Yearly)
 **Description (en-US)**
 
 <!-- meta:product.plus.yearly.en.playDescription -->
-(157/200)
+(130/200)
 
 ```
-Unlimited cards, shared and weekly cards, groups larger than two, and every theme pack while subscribed. Renews yearly. Any purchase removes ads permanently.
+Unlimited cards, shared and weekly cards, groups larger than two, and every theme pack and no ads while subscribed. Renews yearly.
 ```
 <!-- /meta -->
 
@@ -517,10 +433,10 @@ Ikimo Plus (Yıllık)
 **Description (tr-TR)**
 
 <!-- meta:product.plus.yearly.tr.playDescription -->
-(165/200)
+(137/200)
 
 ```
-Sınırsız kart, ortak ve haftalık kart, ikiden büyük gruplar ve abonelik sürdükçe bütün paketler. Her yıl yenilenir. Her satın alma reklamları kalıcı olarak kaldırır.
+Sınırsız kart, ortak ve haftalık kart, ikiden büyük gruplar ve abonelik sürdükçe bütün paketler ve reklamsız kullanım. Her yıl yenilenir.
 ```
 <!-- /meta -->
 
@@ -619,7 +535,7 @@ Kaynak: Google'ın AdMob SDK'sı için yayımladığı veri listesi (`developers
 
 Notlar:
 
-- **"Required" neden:** reklam verisi, kullanıcı bir şey satın almadıkça kapatılamaz; satın alan kullanıcıda da ödüllü video seçeneği yüzünden SDK çalışabilir.
+- **"Required" neden:** reklam verisi, kullanıcı Plus abonesi olmadıkça kapatılamaz.
 - **Kart içerikleri "Shared" değil:** veri yalnızca kullanıcının kendi davet ettiği kişilere görünür ve hizmet sağlayıcımızda (Supabase, AB) durur; Play'in tanımında bu "paylaşım" sayılmaz.
 - Bu form [gizlilik politikası](../en/privacy.html) ve [App Privacy yanıtları](app-store.md) ile aynı gerçeği anlatır.
 

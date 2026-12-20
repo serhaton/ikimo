@@ -1,4 +1,4 @@
-import { canCreateCard, canUseTheme, countsTowardLimit, hasPurchasedAnything, NO_ENTITLEMENTS, ownsTheme, ownsThemeForever, soloSlots, type Entitlements } from '../limits';
+import { canCreateCard, canUseTheme, countsTowardLimit, NO_ENTITLEMENTS, ownsTheme, ownsThemeForever, planUsage, soloSlots, usesPackSlot, type Entitlements } from '../limits';
 import type { CardBundle } from '../types';
 import { makeBundle, punch } from './helpers';
 
@@ -31,11 +31,47 @@ describe('ücretsiz sınırlar', () => {
     expect(canCreateCard(solo, [...soloCards(2), full, archived, demo, joined], me, NO_ENTITLEMENTS, NOW)).toEqual({ ok: true });
   });
 
-  test('her türden 1 ortak kart', () => {
+  test('ücretsiz: türden bağımsız toplam 1 ortak kart', () => {
     const list = makeBundle('pair', [me], [], { id: 'p1', kind: 'list', maxMembers: 2 });
     expect(canCreateCard(pair, [], me, NO_ENTITLEMENTS, NOW)).toEqual({ ok: true });
     expect(canCreateCard(pair, [list], me, NO_ENTITLEMENTS, NOW)).toEqual({ ok: false, reason: 'sharedLimit', rewardable: false });
-    expect(canCreateCard({ ...pair, kind: 'bingo' }, [list], me, NO_ENTITLEMENTS, NOW)).toEqual({ ok: true });
+    expect(canCreateCard({ ...pair, kind: 'bingo' }, [list], me, NO_ENTITLEMENTS, NOW)).toEqual({ ok: false, reason: 'sharedLimit', rewardable: false });
+    // Ücretsiz temalar (Ramazan, Paskalya) da aynı tek haktan düşer.
+    expect(canCreateCard({ ...pair, theme: 'ramadan' }, [list], me, NO_ENTITLEMENTS, NOW)).toEqual({ ok: false, reason: 'sharedLimit', rewardable: false });
+  });
+
+  test('paket: paket temalarıyla her türden 1 ortak kart daha; paket sayısı hakkı artırmaz', () => {
+    const owner: Entitlements = { ...NO_ENTITLEMENTS, packs: ['goals', 'valentine'] };
+    const freeShared = makeBundle('pair', [me], [], { id: 'f1', kind: 'list', maxMembers: 2 });
+    const goalsList = makeBundle('pair', [me], [], { id: 'g1', kind: 'list', maxMembers: 2, theme: 'goals' });
+    // Ücretsiz hak doluyken paket temasıyla açılır.
+    expect(canCreateCard({ ...pair, theme: 'goals' }, [freeShared], me, owner, NOW)).toEqual({ ok: true });
+    // Aynı türden ikinci paket temalı kart açılmaz; başka paketin teması da aynı haktan düşer.
+    expect(canCreateCard({ ...pair, theme: 'goals' }, [goalsList], me, owner, NOW)).toEqual({ ok: false, reason: 'packSharedLimit', rewardable: false });
+    expect(canCreateCard({ ...pair, theme: 'valentine' }, [goalsList], me, owner, NOW)).toEqual({ ok: false, reason: 'packSharedLimit', rewardable: false });
+    // Başka türden paket temalı kart açılır.
+    expect(canCreateCard({ ...pair, theme: 'valentine', kind: 'bingo' }, [goalsList], me, owner, NOW)).toEqual({ ok: true });
+    // Paket hakkı ücretsiz temaya taşınmaz: klasik ortak kart yine toplam 1.
+    expect(canCreateCard(pair, [freeShared, goalsList], me, owner, NOW)).toEqual({ ok: false, reason: 'sharedLimit', rewardable: false });
+    expect(canCreateCard(pair, [goalsList], me, owner, NOW)).toEqual({ ok: true });
+    expect(canCreateCard({ ...pair, theme: 'newyear' }, [], me, { ...NO_ENTITLEMENTS, packs: ['all'] }, NOW)).toEqual({ ok: true });
+  });
+
+  test('paket hakkı yalnızca satın alınan temayla gelir: deneme ve biten Plus ücretsiz haktan düşer', () => {
+    expect(usesPackSlot(NO_ENTITLEMENTS, 'goals')).toBe(false);
+    expect(usesPackSlot({ packs: ['goals'] }, 'goals')).toBe(true);
+    expect(usesPackSlot({ packs: ['goals'] }, 'classic')).toBe(false);
+    expect(usesPackSlot({ packs: ['all'] }, 'easter')).toBe(false);
+    // Denemeyle açılmış paket temalı ortak kart, paketi olmayan kullanıcıda ücretsiz hakkı doldurur.
+    const trialCard = makeBundle('pair', [me], [], { id: 't1', kind: 'list', maxMembers: 2, theme: 'goals' });
+    expect(canCreateCard(pair, [trialCard], me, NO_ENTITLEMENTS, NOW)).toEqual({ ok: false, reason: 'sharedLimit', rewardable: false });
+  });
+
+  test('özet: tek kişilik, ücretsiz ortak ve paket ortak kartlar ayrı sayılır', () => {
+    const owner: Entitlements = { ...NO_ENTITLEMENTS, packs: ['goals'] };
+    const cards = [...soloCards(2), makeBundle('pair', [me], [], { id: 'f1', kind: 'list', maxMembers: 2 }), makeBundle('pair', [me], [], { id: 'g1', kind: 'bingo', maxMembers: 2, theme: 'goals' })];
+    expect(planUsage(cards, me, owner, NOW)).toEqual({ solo: 2, soloMax: 3, shared: 1, sharedMax: 1, packShared: 1, ownsPack: true });
+    expect(planUsage(cards, me, NO_ENTITLEMENTS, NOW)).toEqual({ solo: 2, soloMax: 3, shared: 2, sharedMax: 1, packShared: 0, ownsPack: false });
   });
 
   test("katılınan ortak kart, kendi ortak kartını açmayı engellemez (davetli duvara takılmaz)", () => {
@@ -54,11 +90,15 @@ describe('ücretsiz sınırlar', () => {
     expect(canCreateCard(solo, soloCards(40), me, plus, NOW)).toEqual({ ok: true });
   });
 
-  test('tema: Klasik herkese açık; diğerleri paketle, "hepsi"yle ya da 48 saatlik denemeyle', () => {
-    expect(ownsTheme(NO_ENTITLEMENTS, 'classic')).toBe(true);
+  test('tema: Klasik, Ramazan ve Paskalya herkese açık; diğerleri paketle, "hepsi"yle ya da 48 saatlik denemeyle', () => {
+    for (const theme of ['classic', 'ramadan', 'easter'] as const) {
+      expect(ownsTheme(NO_ENTITLEMENTS, theme)).toBe(true);
+      expect(ownsThemeForever(NO_ENTITLEMENTS, theme)).toBe(true);
+      expect(canCreateCard({ ...solo, theme }, [], me, NO_ENTITLEMENTS, NOW)).toEqual({ ok: true });
+    }
     expect(ownsTheme(NO_ENTITLEMENTS, 'goals')).toBe(false);
     expect(ownsTheme({ ...NO_ENTITLEMENTS, packs: ['goals'] }, 'goals')).toBe(true);
-    expect(ownsTheme({ ...NO_ENTITLEMENTS, packs: ['all'] }, 'easter')).toBe(true);
+    expect(ownsTheme({ ...NO_ENTITLEMENTS, packs: ['all'] }, 'valentine')).toBe(true);
     const trial: Entitlements = { ...NO_ENTITLEMENTS, trials: [{ cardId: 'c9', theme: 'goals', until: NOW + 10 }] };
     expect(canUseTheme(trial, 'goals', 'c9', NOW)).toBe(true);
     expect(canUseTheme(trial, 'goals', 'baska', NOW)).toBe(false);
@@ -68,22 +108,17 @@ describe('ücretsiz sınırlar', () => {
 
   test('Plus: abonelik sürdükçe bütün paketler açık; bitince yalnızca satın alınanlar kalır', () => {
     const plus: Entitlements = { ...NO_ENTITLEMENTS, plus: true };
-    for (const theme of ['goals', 'newyear', 'valentine', 'ramadan', 'easter'] as const) {
+    for (const theme of ['goals', 'newyear', 'valentine'] as const) {
       expect(ownsTheme(plus, theme)).toBe(true);
       expect(canUseTheme(plus, theme, null, NOW)).toBe(true);
       expect(ownsThemeForever(plus, theme)).toBe(false);
     }
-    expect(canCreateCard({ ...solo, theme: 'easter' }, [], me, plus, NOW)).toEqual({ ok: true });
+    expect(canCreateCard({ ...solo, theme: 'newyear' }, [], me, plus, NOW)).toEqual({ ok: true });
     // Plus bitti: kalıcı alınan paket açık kalır, diğerleri kilitlenir.
     const after: Entitlements = { ...NO_ENTITLEMENTS, packs: ['valentine'] };
     expect(ownsTheme(after, 'valentine')).toBe(true);
-    expect(ownsTheme(after, 'easter')).toBe(false);
+    expect(ownsTheme(after, 'goals')).toBe(false);
+    expect(ownsTheme(after, 'easter')).toBe(true);
   });
 
-  test('herhangi bir satın alma reklamları kaldırır', () => {
-    expect(hasPurchasedAnything(NO_ENTITLEMENTS)).toBe(false);
-    expect(hasPurchasedAnything({ plus: false, packs: ['easter'] })).toBe(true);
-    expect(hasPurchasedAnything({ plus: true, packs: [] })).toBe(true);
-    expect(hasPurchasedAnything(NO_ENTITLEMENTS, true)).toBe(true);
-  });
 });
