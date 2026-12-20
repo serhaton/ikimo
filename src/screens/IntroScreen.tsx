@@ -5,7 +5,7 @@
  *
  * Hareketi azalt açıksa sayfa içi döngüler durur; içerik aynı kalır.
  */
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Platform, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, FadeInRight, FadeOut, FadeOutLeft, FadeOutUp, useReducedMotion } from 'react-native-reanimated';
@@ -184,7 +184,9 @@ const TEXT: Record<Page, { title: TranslationKey; body: TranslationKey }> = {
 export function IntroScreen() {
   const { t } = useTranslation();
   const reduced = useReducedMotion();
-  const [index, setIndex] = useState(0);
+  // ?page=1..4 turu o sayfadan açar (mağaza görüntüsü: ikimo://intro?page=4 → widget sayfası).
+  const { page: startPage } = useLocalSearchParams<{ page?: string }>();
+  const [index, setIndex] = useState(() => Math.min(PAGES.length - 1, Math.max(0, (Number(startPage) || 1) - 1)));
   const page = PAGES[index] ?? 'shared';
   const last = index === PAGES.length - 1;
 

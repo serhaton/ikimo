@@ -34,7 +34,7 @@ from pathlib import Path
 
 SCHEME = "ikimo"
 # Fiyat gösteren ekranlar (packs, newyear) listede yok.
-SCENES = ["home", "pair", "who", "bingo", "weekly", "family", "ramadan", "valentine", "share"]
+SCENES = ["home", "pair", "bingo", "widget", "valentine", "weekly", "family", "ramadan", "share"]
 
 
 def simctl(*args: str) -> subprocess.CompletedProcess:

@@ -142,7 +142,7 @@ TEXTS = {
     'en': {
         'name': 'Ikimo: Shared Punch Cards',
         'subtitle': 'Goals, habits & chores for two',
-        'keywords': 'couple,habit,tracker,bingo,stamp,reward,roommate,family,coupon,widget,todo,partner,ramadan,list',
+        'keywords': 'couples,app,relationship,tracker,chart,reward,widget,todo,list,stamp,family,roommate,routine,love',
         'promotionalText': 'Turn any goal into a punch card and fill it with someone. Two phones, one card, half a stamp each. Works solo too, with widgets for your Home and Lock Screen.',
         'description': DESCRIPTION_EN,
         'whatsNew': 'First release.',
@@ -153,7 +153,7 @@ TEXTS = {
     'tr': {
         'name': 'Ikimo: Ortak Damga Kartları',
         'subtitle': 'İki kişilik hedef ve iş kartı',
-        'keywords': 'çift,sevgili,alışkanlık,bingo,ödül,ev arkadaşı,aile,kupon,widget,yapılacaklar,ramazan,liste,delgi',
+        'keywords': 'çift,sevgili,uygulama,alışkanlık,takibi,ev,işleri,yapılacaklar,listesi,rutin,aile,ilişki,widget,aşk',
         'promotionalText': 'Her hedefi delgi kartına çevir ve biriyle birlikte doldur. İki telefon, tek kart, herkese yarım damga. Tek başına da çalışır; ana ekran ve kilit ekranı widget\'larıyla.',
         'description': DESCRIPTION_TR,
         'whatsNew': 'İlk sürüm.',
@@ -504,6 +504,20 @@ def check_extra():
         for locale, kw in m.get('keywordsByLocale', {}).items():
             if len(kw) > LIMITS['keywords'] or ', ' in kw:
                 problems.append(f'{lang}.keywordsByLocale[{locale}]: {len(kw)} karakter ya da boşluklu')
+        # Ürün adları ve açıklamaları: her ürün var, sınır içinde, reklam etkisini söylüyor (E-6).
+        products = m.get('products', {})
+        for p in PRODUCTS:
+            item = products.get(p['id'])
+            if not item:
+                problems.append(f"{lang}.products[{p['id']}]: yok")
+                continue
+            for field in ('name', 'description'):
+                if not item.get(field, '').strip() or len(item[field]) > PRODUCT_LIMITS[field]:
+                    problems.append(f"{lang}.products[{p['id']}].{field}: boş ya da {len(item.get(field, ''))} > {PRODUCT_LIMITS[field]}")
+            if m.get('adsWord', '-') not in item.get('description', '').lower():
+                problems.append(f"{lang}.products[{p['id']}].description: reklam cümlesi yok")
+        if not m.get('subscriptionGroup'):
+            problems.append(f'{lang}.subscriptionGroup: yok')
     return problems
 
 
@@ -547,7 +561,11 @@ PRODUCT_IDS = {}  # ürün kimliği (ör. pack.all) → App Store Connect kimli�
 
 
 def upload_products():
-    """Ürünlerin inceleme notunu ve EN/TR ad + açıklamasını App Store Connect'e yazar."""
+    """Ürünlerin inceleme notunu, bütün mağaza dillerinde ad + açıklamasını ve abonelik grubunun
+    görünen adını App Store Connect'e yazar. İncelemeye gönderim YOK."""
+    texts = {'en': {'subscriptionGroup': 'Ikimo Plus', 'products': {p['id']: p['en'] for p in PRODUCTS}},
+             'tr': {'subscriptionGroup': 'Ikimo Plus', 'products': {p['id']: p['tr'] for p in PRODUCTS}},
+             **extra_texts()}
     iaps = {a['attributes']['productId']: a['id'] for a in asc('iap', 'list', '--app', APP_ID).get('data', [])}
     subs = {a['attributes']['productId']: a['id'] for a in asc('subscriptions', 'list', '--app', APP_ID).get('data', [])}
     for p in PRODUCTS:
@@ -563,8 +581,9 @@ def upload_products():
         else:
             sys.exit(f'{product_id} App Store Connect\'te yok')
         existing = {a['attributes']['locale']: a['id'] for a in asc(kind, 'versions', 'localizations', 'list', '--version-id', version).get('data', [])}
-        for lang, locale in (('en', 'en-US'), ('tr', 'tr')):
-            fields = ['--name', p[lang]['name'], '--description', p[lang]['description']]
+        for lang, locale in ((lang, locale) for lang in texts for locale in STORE_LOCALES[lang]):
+            item = texts[lang]['products'][p['id']]
+            fields = ['--name', item['name'], '--description', item['description']]
             if locale in existing:
                 id_flag = '--localization-id' if kind == 'iap' else '--id'
                 asc(kind, 'versions', 'localizations', 'update', id_flag, existing[locale], *fields)
@@ -572,6 +591,15 @@ def upload_products():
                 asc(kind, 'versions', 'localizations', 'create', '--version-id', version, '--locale', locale, *fields)
         PRODUCT_IDS[p['id']] = asc_id
         print(f'{p["id"]:14} güncellendi')
+    for group in asc('subscriptions', 'groups', 'list', '--app', APP_ID).get('data', []):
+        version = asc('subscriptions', 'groups', 'versions', 'list', '--group-id', group['id'])['data'][0]['id']
+        existing = {a['attributes']['locale'] for a in asc('subscriptions', 'groups', 'versions', 'localizations', 'list', '--version-id', version).get('data', [])}
+        for lang in texts:
+            for locale in STORE_LOCALES[lang]:
+                if locale not in existing:
+                    asc('subscriptions', 'groups', 'versions', 'localizations', 'create', '--version-id', version,
+                        '--locale', locale, '--name', texts[lang]['subscriptionGroup'])
+        print(f"abonelik grubu {group['attributes']['referenceName']}: eksik diller eklendi")
 
 
 def main():

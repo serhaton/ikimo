@@ -72,6 +72,7 @@ const TARGET: Record<string, (cards: Record<string, CardBundle>) => string> = {
   easter: (c) => `/card/${c.easter!.card.id}`,
   newcard: () => '/new',
   intro: () => '/intro',
+  widget: () => '/intro?page=4',
   share: (c) => `/card/${c.bingo!.card.id}/share`,
   packs: () => '/packs',
   plus: () => '/plus',

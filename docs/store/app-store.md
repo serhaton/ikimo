@@ -89,20 +89,20 @@ Virgülden sonra boşluk yok; adda ve alt başlıkta geçen kelimeler yinelenmez
 **English (U.S.)**
 
 <!-- meta:en.keywords -->
-(95/100)
+(97/100)
 
 ```
-couple,habit,tracker,bingo,stamp,reward,roommate,family,coupon,widget,todo,partner,ramadan,list
+couples,app,relationship,tracker,chart,reward,widget,todo,list,stamp,family,roommate,routine,love
 ```
 <!-- /meta -->
 
 **Türkçe**
 
 <!-- meta:tr.keywords -->
-(97/100)
+(99/100)
 
 ```
-çift,sevgili,alışkanlık,bingo,ödül,ev arkadaşı,aile,kupon,widget,yapılacaklar,ramazan,liste,delgi
+çift,sevgili,uygulama,alışkanlık,takibi,ev,işleri,yapılacaklar,listesi,rutin,aile,ilişki,widget,aşk
 ```
 <!-- /meta -->
 
