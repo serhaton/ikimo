@@ -1,2 +1,1 @@
-# Served at https://ikimo-app.com/app-ads.txt. AdMob looks for it on the developer website listed in the store entries (https://ikimo-app.com/).
 google.com, pub-4475107857161348, DIRECT, f08c47fec0942fa0
