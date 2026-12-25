@@ -28,7 +28,7 @@ EFFECTIVE = {'tr': '18 Aralık 2026', 'en': 'December 18, 2026'}
 # Mağaza bağlantıları. App Store kimliği uygulama kaydı açılınca belli olur (yer tutucu).
 APP_STORE_URL = 'https://apps.apple.com/app/id6843742179'
 PLAY_URL = 'https://play.google.com/store/apps/details?id=com.serhatonal.ikimo'
-LIVE = {'ios': False, 'android': False}
+LIVE = {'ios': True, 'android': False}
 
 FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">\n'
          '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
@@ -460,7 +460,6 @@ SUPPORT = {
         ('Hesap açmam gerekiyor mu?', 'Hayır. Tek kişilik kartlar, widget\'lar, paketler ve satın alma hesapsız çalışır. Giriş yalnızca bir kartı biriyle paylaşırken, bir karta katılırken ya da kartlarını yedeklemek istediğinde gerekir.'),
         ('Birini karta nasıl davet ederim?', 'Ortak kartı hazırlayınca "Bağlantıyı gönder"e dokun. Bir bağlantı ve 8 karakterli bir kod oluşur; ikisi de 7 gün geçerlidir. Karşı taraf bağlantıyı açar ya da uygulamada "Davet kodum var"a dokunup kodu yazar.'),
         ('Davet bağlantısı uygulamayı açmadı.', 'Uygulamayı aç, "Davet kodum var"a dokun ve bağlantının sonundaki 8 karakterli kodu yaz. Kodda 0, O, 1 ve I bulunmaz.'),
-        ('Demo eş nedir?', 'Davet ekranındaki "Demo eşle dene" seçeneği, yalnızca senin cihazında çalışan ve açıkça "demo" etiketli sahte bir karşı taraf ekler. Ortak kartın nasıl çalıştığını gerçek biri katılmadan görmeni sağlar.'),
         ('Gizli iş ve kilitli ödül nasıl çalışır?', 'Gizli işin başlığını yalnızca yazan görür; iş yapılınca karşı tarafa açılır. İki kişilik kartta herkes diğerine bir ödül yazar; ödüller kart dolunca ya da seçilen tarihte açılır.'),
         ('Bildirim gelmiyor.', 'Bildirimler yalnızca giriş yapmış kullanıcılara ve ortak kartlar için gönderilir. Telefonun ayarlarından Ikimo için bildirimlerin açık olduğuna, uygulamada Ayarlar › Bildirimler\'e bak. Sessiz saatlerde (23:00–08:00) bildirim sessiz gelir.'),
         ('Widget\'ı nasıl eklerim, hangi kartı gösterir?', 'Ana ekranda ya da kilit ekranında widget ekle ve Ikimo\'yu seç. Varsayılan olarak sabitlediğin kartı gösterir; iPhone\'da widget\'a basılı tutup "Widget\'ı Düzenle" ile, Android\'de uygulamadaki Ayarlar\'dan başka bir kart seçebilirsin.'),
@@ -476,7 +475,6 @@ SUPPORT = {
         ('Do I need an account?', 'No. Solo cards, widgets, packs and purchases work without one. Sign-in is only needed to share a card, to join a card, or to back up your cards.'),
         ('How do I invite someone to a card?', 'When a shared card is ready, tap "Send the link". This creates a link and an 8-character code, both valid for 7 days. The other person opens the link, or taps "I have an invite code" in the app and types the code.'),
         ('The invite link did not open the app.', 'Open the app, tap "I have an invite code" and type the 8-character code at the end of the link. Codes never contain 0, O, 1 or I.'),
-        ('What is the demo partner?', '"Try with a demo partner" on the invite screen adds a simulated partner that runs only on your device and is clearly labelled "demo". It shows how a shared card works before a real person joins.'),
         ('How do secret tasks and locked rewards work?', 'Only the writer sees the title of a secret task; it is revealed to the other person once the task is done. On a card for two, each person writes a reward for the other; rewards open when the card is full or on the date you chose.'),
         ('I am not getting notifications.', 'Notifications are sent only to signed-in users, for shared cards. Check that notifications are allowed for Ikimo in your phone\'s settings and under Settings › Notifications in the app. During quiet hours (23:00–08:00) notifications arrive silently.'),
         ('How do I add a widget, and which card does it show?', 'Add a widget on your Home Screen or Lock Screen and choose Ikimo. By default it shows your pinned card; on iPhone touch and hold the widget and choose "Edit Widget", on Android pick the card under Settings in the app.'),
