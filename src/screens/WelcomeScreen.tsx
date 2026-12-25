@@ -9,7 +9,7 @@ import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 
 import { Stamp } from '@/components/card/Stamp';
-import { Label, Tag } from '@/components/common';
+import { Tag } from '@/components/common';
 import { AppText, BigButton, Icon, PressableScale, Screen, type IconName } from '@/components/ui';
 import { APP_NAME } from '@/config';
 import { packMatchesLocale, valentineSeason } from '@/core/seasons';
@@ -104,14 +104,12 @@ function DemoCard({ onDone }: { onDone: () => void }) {
   );
 }
 
-/** Tanıtım olduğunu söyleyen üst şerit: "Tanıtım · 1/2", ilerleme çizgileri ve geç/geri. */
+/** Üst şerit: ilerleme çizgileri ve geç/geri. */
 function IntroBar({ step, action, onAction, actionId }: { step: 1 | 2; action: string; onAction: () => void; actionId: string }) {
-  const { t } = useTranslation();
   const { colors } = useTheme();
   return (
     <View style={{ gap: spacing.sm }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: HIT }}>
-        <Label>{t('welcome.step', { n: step, total: 2 })}</Label>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', minHeight: HIT }}>
         <PressableScale onPress={onAction} accessibilityLabel={action} testID={actionId} hitSlop={12}>
           <AppText variant="bodyBold" color={colors.muted}>
             {action}
@@ -176,9 +174,6 @@ export function WelcomeScreen() {
                 track('onboarding_step', { step: 'demo_done' });
               }}
             />
-            <AppText variant="caption" color={colors.muted} style={{ textAlign: 'center' }}>
-              {t('welcome.demo.note')}
-            </AppText>
           </View>
           <View style={{ gap: spacing.sm }}>
             <BigButton label={t('welcome.demo.next')} onPress={() => next('demo_next')} tone={tried ? 'primary' : 'secondary'} testID="welcome-next" />
@@ -193,14 +188,9 @@ export function WelcomeScreen() {
     <Screen scroll>
       <View style={{ gap: spacing.lg, paddingTop: spacing.md }}>
         <IntroBar step={2} action={t('welcome.back')} onAction={() => setStep('demo')} actionId="welcome-back" />
-        <View style={{ gap: spacing.sm }}>
-          <AppText variant="display" accessibilityRole="header">
-            {t('welcome.title')}
-          </AppText>
-          <AppText variant="body" color={colors.muted}>
-            {t('welcome.body')}
-          </AppText>
-        </View>
+        <AppText variant="display" accessibilityRole="header">
+          {t('welcome.title')}
+        </AppText>
         <View style={{ gap: spacing.sm }}>
           {options.map((option) => {
             const hero = option.intent === 'partner';
@@ -226,9 +216,6 @@ export function WelcomeScreen() {
                     {hero && valentine ? <Tag text={t('welcome.partner.tag')} color={tone?.onCard} /> : null}
                     <AppText variant="heading" color={tone ? tone.onCard : colors.ink}>
                       {t(option.label)}
-                    </AppText>
-                    <AppText variant="caption" color={tone ? tone.onCard : colors.muted}>
-                      {t(hero && valentine ? 'welcome.partner.valentine' : option.hint)}
                     </AppText>
                   </View>
                   <Icon name="chevron" color={tone ? tone.onCard : colors.muted} size={18} />

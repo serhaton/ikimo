@@ -68,9 +68,6 @@ export function WaitingScreen() {
             <AppText variant="title" center accessibilityRole="header">
               {t('waiting.title')}
             </AppText>
-            <AppText variant="body" color={palette.muted} center>
-              {t('waiting.body')}
-            </AppText>
           </View>
         )}
         <View style={{ alignSelf: 'stretch', gap: spacing.sm }}>

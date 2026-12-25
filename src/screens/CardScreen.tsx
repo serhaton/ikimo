@@ -127,7 +127,7 @@ function ItemRow({ bundle, item, me, period, palette, assignee }: { bundle: Card
   const done = status.state === 'full';
   const detail = [
     assignee ? t('card.thisWeek', { name: assignee }) : null,
-    item.kind === 'mutual' ? t('item.mutual') : item.kind === 'secret' ? t('item.secret') : null,
+    item.kind === 'secret' ? t('item.secret') : null,
     status.state === 'partial' ? (mine ? t('card.waitingOther') : t('card.waitingYou')) : null,
     status.state === 'pending' ? t('card.a11y.pending') : null,
   ].filter(Boolean);
@@ -274,7 +274,7 @@ export function CardScreen() {
 
   // Hiç damga yokken ne yapılacağı tek satırla söylenir; ilk damgadan sonra kaybolur.
   const untouched = (card.kind === 'bingo' ? progress.done - 1 : progress.done) === 0 && bundle.punches.every((p) => (card.kind === 'weekly' ? !inWeekOf(p.period, today) : p.period !== period)) && !card.archived;
-  const hint = !untouched || locked ? null : card.kind === 'bingo' ? t('card.hint.bingo') : card.kind === 'weekly' ? t('card.hint.weekly') : listed ? (card.rule === 'pair' ? t('card.hint.pair') : t('card.hint.list')) : single ? null : card.rule === 'pair' ? t('card.hint.pairPunch') : card.rule === 'approver' ? t('card.hint.approver') : t('card.hint.punch');
+  const hint = !untouched || locked || waiting ? null : card.kind === 'bingo' ? t('card.hint.bingo') : card.kind === 'weekly' ? t('card.hint.weekly') : listed ? (card.rule === 'pair' ? t('card.hint.pair') : t('card.hint.list')) : single ? t('card.hint.single', { name: child?.name ?? '' }) : card.rule === 'pair' ? t('card.hint.pairPunch') : card.rule === 'approver' ? t('card.hint.approver') : t('card.hint.punch');
 
   return (
     <Screen scroll palette={palette} overlay={openWeek ? <WeekSheet bundle={bundle} me={me} week={openWeek} onClose={() => setOpenWeek(null)} /> : undefined}>
@@ -294,35 +294,26 @@ export function CardScreen() {
 
         <View style={{ alignSelf: 'stretch', gap: spacing.md }}>
           {card.archived ? <Notice text={t('card.archived')} /> : null}
-          {card.demo ? <Notice text={t('card.demo.note')} icon="people" /> : null}
-          {single && child ? <Notice text={t('card.single.note', { name: child.name })} icon="lock" /> : null}
           {waiting ? (
             <View style={{ gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.primary }}>
               <AppText variant="heading">{t('card.waiting.title')}</AppText>
-              <AppText variant="body" color={palette.muted}>
-                {t('card.waiting.detail')}
-              </AppText>
               <BigButton label={t('card.waiting.invite')} icon="share" onPress={() => go(`/card/${card.id}/invite`)} testID="waiting-row" />
             </View>
           ) : null}
           {locked && startsOn ? (
             <View style={{ gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.primary }} testID="card-locked">
-              <AppText variant="heading">{t('card.locked.title')}</AppText>
-              <AppText variant="body" color={palette.muted}>
-                {t('card.locked.body', { date: formatDay(startsOn, language), n: daysUntil(today, startsOn) })} {card.kind === 'bingo' || listed ? t('card.locked.prepare') : ''}
-              </AppText>
-              {reminded ? (
-                <AppText variant="caption" color={palette.muted}>
-                  {t('card.locked.reminded')}
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+                <Icon name="calendar" color={palette.primary} size={20} />
+                <AppText variant="bodyBold" style={{ flex: 1 }}>
+                  {t('card.locked.line', { date: formatDay(startsOn, language), n: daysUntil(today, startsOn) })}
                 </AppText>
-              ) : (
-                <BigButton label={t('card.locked.remind')} icon="bell" tone="secondary" compact onPress={() => void remindOnStart(bundle)} testID="card-remind" />
-              )}
+              </View>
+              {reminded ? null : <BigButton label={t('card.locked.remind')} icon="bell" tone="secondary" compact onPress={() => void remindOnStart(bundle)} testID="card-remind" />}
             </View>
           ) : null}
           {hint ? <Notice text={hint} icon="info" tone={palette.primary} /> : null}
           {progress.complete && card.kind !== 'weekly' ? <BigButton label={t('reward.open')} icon="gift" onPress={() => go(`/card/${card.id}/reward`)} testID="open-reward" /> : null}
-          {card.opensOn && !progress.complete && !untouched ? <Notice text={today >= card.opensOn ? t('card.opened') : t('card.opensOn', { date: formatDay(card.opensOn, language) })} icon="gift" /> : null}
+          {card.opensOn && !progress.complete && today >= card.opensOn ? <Notice text={t('card.opened')} icon="gift" /> : null}
           {turn ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
               <Avatar name={turn.name || t('common.you')} color={turn.color} />

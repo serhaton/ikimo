@@ -11,11 +11,13 @@
  */
 import * as Application from 'expo-application';
 import { router, type Href } from 'expo-router';
-import { Platform } from 'react-native';
+import { AppState, Platform } from 'react-native';
 
 import { SCREENSHOT_MODE } from '@/config';
+import { reminderPlan } from '@/core/reminders';
+import { localDayKey } from '@/core/weekly';
 import { t } from '@/i18n';
-import { refreshCards } from '@/store/cards';
+import { refreshCards, useCards } from '@/store/cards';
 import { useSettings } from '@/store/settings';
 
 import { registerDevice, unregisterDevice } from './account';
@@ -82,6 +84,15 @@ export const notifications = {
       // Sessiz saatlerde gelenler: ses ve titreşim yok.
       void n.setNotificationChannelAsync('quiet', { name: t('notify.channel.quiet'), importance: n.AndroidImportance.LOW });
     }
+    // Yerel hatırlatmalar kartlarla birlikte güncellenir; gün değişmiş olabilir diye öne gelince de.
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const sync = () => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => void notifications.syncReminders(), 1000);
+    };
+    useCards.subscribe(sync);
+    AppState.addEventListener('change', (state) => state === 'active' && sync());
+    sync();
     // Uygulama öndeyken bildirim geldi: kartlar (ve onlarla birlikte widget) yenilenir.
     n.addNotificationReceivedListener(() => void refreshCards());
     n.addNotificationResponseReceivedListener((response) => open(response.notification.request));
@@ -164,34 +175,74 @@ export const notifications = {
     }
   },
 
-  /** Kart için her gün aynı saatte yerel hatırlatma (girişsiz kullanım). `hour` null ise kaldırır. */
-  async setLocalReminder(cardId: string, title: string, hour: number | null): Promise<boolean> {
-    const n = lib();
-    const state = useSettings.getState();
-    const next = { ...state.localReminders };
-    const identifier = `local-${cardId}`;
-    try {
-      await n?.cancelScheduledNotificationAsync(identifier);
-    } catch {
-      // yok say
-    }
-    if (hour === null || !n) {
-      delete next[cardId];
-      state.set({ localReminders: next });
-      return hour === null;
-    }
-    if (!(await notifications.granted()) && !(await notifications.request())) return false;
-    try {
-      await n.scheduleNotificationAsync({
-        identifier,
-        content: { title: t('notify.local.title'), body: t('notify.local.body', { card: title }), data: { url: `ikimo://card/${cardId}` } },
-        trigger: { type: n.SchedulableTriggerInputTypes.DAILY, hour, minute: 0 },
-      });
-      next[cardId] = hour;
-      state.set({ localReminders: next });
-      return true;
-    } catch {
-      return false;
-    }
+  /**
+   * Kart için her gün aynı saatte yerel hatırlatma (girişsiz kullanım). `hour` null ise kaldırır.
+   * Kart henüz başlamadıysa ilk hatırlatma başladığı gün gelir (bkz. core/reminders.ts).
+   */
+  async setLocalReminder(cardId: string, hour: number | null): Promise<boolean> {
+    if (hour !== null && !(await notifications.granted()) && !(await notifications.request())) return false;
+    const { localReminders, set } = useSettings.getState();
+    const next = { ...localReminders };
+    if (hour === null) delete next[cardId];
+    else next[cardId] = hour;
+    set({ localReminders: next });
+    await notifications.syncReminders();
+    return true;
+  },
+
+  /**
+   * Kurulu yerel hatırlatmaları kartların durumuna eşitler: başlamamış, dolmuş, arşivlenmiş ya da
+   * silinmiş kart için bekleyen hatırlatma kalmaz. Açılışta ve kartlar değişince çalışır. İzin
+   * İSTEMEZ. Aynı anda tek eşitleme yürür; bu sırada gelen istek bir tur daha döndürür.
+   */
+  syncReminders(): Promise<void> {
+    syncAgain = true;
+    syncing ??= (async () => {
+      while (syncAgain) {
+        syncAgain = false;
+        await syncOnce().catch(() => undefined);
+      }
+    })().finally(() => {
+      syncing = null;
+    });
+    return syncing;
   },
 };
+
+let syncing: Promise<void> | null = null;
+let syncAgain = false;
+/** Bu açılışta kurulan hatırlatmalar: kimlik → içeriğin özeti (değişmeyen yeniden kurulmaz). */
+const scheduled = new Map<string, string>();
+
+async function syncOnce(): Promise<void> {
+  const n = lib();
+  const { bundles, loaded } = useCards.getState();
+  if (!n || !loaded || SCREENSHOT_MODE) return;
+  const today = localDayKey();
+  const wanted = new Map<string, { cardId: string; title: string; hour: number; day: string | null }>();
+  for (const [cardId, hour] of Object.entries(useSettings.getState().localReminders)) {
+    const bundle = bundles[cardId];
+    if (!bundle) continue;
+    const plan = reminderPlan(bundle, today);
+    const { title } = bundle.card;
+    if (plan.type === 'daily') wanted.set(`local-${cardId}`, { cardId, title, hour, day: null });
+    if (plan.type === 'days') plan.days.forEach((day, i) => wanted.set(`local-${cardId}-${i}`, { cardId, title, hour, day }));
+  }
+  for (const { identifier } of await n.getAllScheduledNotificationsAsync()) {
+    const stale = identifier.startsWith('local-') ? !wanted.has(identifier) : identifier.startsWith('start-') && !bundles[identifier.slice('start-'.length)];
+    if (!stale) continue;
+    await n.cancelScheduledNotificationAsync(identifier);
+    scheduled.delete(identifier);
+  }
+  for (const [identifier, { cardId, title, hour, day }] of wanted) {
+    const signature = JSON.stringify([title, hour, day]);
+    if (scheduled.get(identifier) === signature) continue;
+    const [y, m, d] = (day ?? '').split('-').map(Number);
+    await n.scheduleNotificationAsync({
+      identifier,
+      content: { title: t('notify.local.title'), body: t('notify.local.body', { card: title }), data: { url: `ikimo://card/${cardId}` } },
+      trigger: day === null ? { type: n.SchedulableTriggerInputTypes.DAILY, hour, minute: 0 } : { type: n.SchedulableTriggerInputTypes.DATE, date: new Date(y ?? 2000, (m ?? 1) - 1, d ?? 1, hour) },
+    });
+    scheduled.set(identifier, signature);
+  }
+}

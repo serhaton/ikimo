@@ -3,7 +3,7 @@
     "name": "Ikimo",
     "slug": "ikimo",
     "scheme": "ikimo",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
@@ -15,7 +15,7 @@
     },
     "ios": {
       "bundleIdentifier": "com.serhatonal.ikimo",
-      "buildNumber": "1",
+      "buildNumber": "2",
       "supportsTablet": true,
       "requireFullScreen": true,
       "usesAppleSignIn": true,

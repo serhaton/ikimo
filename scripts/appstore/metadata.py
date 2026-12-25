@@ -82,7 +82,7 @@ PACKS
 
 GOOD TO KNOW
 • No account needed for solo cards, widgets, packs or purchases. Sign in with Apple or Google only when you share a card or want a backup.
-• Try sharing first with a demo partner, right on your own phone. A short animated tour shows cards, packs and widgets; watch it again anytime in Settings.
+• Try a sample card on first launch. A short animated tour of cards, packs and widgets is in Settings.
 • Order your cards the way you like: press and hold a card, then drag.
 • English and Turkish.
 • The app shows ads: one small banner at the bottom of your card list and optional rewarded videos you choose to watch. Never full-screen ads, never on a card. Ikimo Plus removes the banner.
@@ -127,7 +127,7 @@ PAKETLER
 
 BİLMEN GEREKENLER
 • Tek kişilik kartlar, widget'lar, paketler ve satın alma için hesap gerekmez. Apple ya da Google ile giriş yalnızca kart paylaşırken ya da yedek almak istediğinde istenir.
-• Paylaşmayı önce demo eşle, kendi telefonunda dene. Kısa, hareketli bir tanıtım kartları, paketleri ve widget'ları gösterir; Ayarlar'dan istediğin zaman yeniden izle.
+• İlk açılışta örnek kartta dene. Kartları, paketleri ve widget'ları gösteren kısa, hareketli tanıtım Ayarlar'da.
 • Kartlarını istediğin sıraya koy: karta basılı tut ve sürükle.
 • Türkçe ve İngilizce.
 • Uygulama reklam gösterir: kart listenin en altında küçük bir banner ve izlemeyi senin seçtiğin ödüllü videolar. Tam ekran reklam yok, kartın üstünde reklam yok. Ikimo Plus banner'ı kaldırır.
@@ -145,7 +145,7 @@ TEXTS = {
         'keywords': 'couples,app,relationship,tracker,chart,reward,widget,todo,list,stamp,family,roommate,routine,love',
         'promotionalText': 'Turn any goal into a punch card and fill it with someone. Two phones, one card, half a stamp each. Works solo too, with widgets for your Home and Lock Screen.',
         'description': DESCRIPTION_EN,
-        'whatsNew': 'First release.',
+        'whatsNew': 'Simpler screens with less text. Fixed an error on the sharing screen. No more reminders for cards that have not started yet. Ramadan and Easter looks are now free.',
         'playTitle': 'Ikimo: Shared Punch Cards',
         'playShort': 'Punch cards for goals and chores. Fill them alone or half-and-half with someone.',
         'playFull': DESCRIPTION_EN,
@@ -156,7 +156,7 @@ TEXTS = {
         'keywords': 'çift,sevgili,uygulama,alışkanlık,takibi,ev,işleri,yapılacaklar,listesi,rutin,aile,ilişki,widget,aşk',
         'promotionalText': 'Her hedefi delgi kartına çevir ve biriyle birlikte doldur. İki telefon, tek kart, herkese yarım damga. Tek başına da çalışır; ana ekran ve kilit ekranı widget\'larıyla.',
         'description': DESCRIPTION_TR,
-        'whatsNew': 'İlk sürüm.',
+        'whatsNew': 'Daha az yazılı, daha sade ekranlar. Paylaşma ekranındaki hata düzeltildi. Henüz başlamamış kartlar için hatırlatma gelmez. Ramazan ve Paskalya temaları artık ücretsiz.',
         'playTitle': 'Ikimo: Ortak Damga Kartları',
         'playShort': 'Hedefler ve ev işleri için delgi kartları. Tek başına ya da yarı yarıya doldur.',
         'playFull': DESCRIPTION_TR,
@@ -278,7 +278,8 @@ def product_review_note(p):
 REVIEW_NOTES = """Ikimo turns a goal or to-do list into a punch card; a full card opens a reward. Alone or shared.
 
 1. WHAT CHANGED
-First release (1.0.0).
+Update 1.0.1: shorter texts, share screen crash fix, no reminders before a card starts, demo partner removed; Ramadan and Easter looks are free. No new permissions or SDKs.
+Store page: new screenshots, header image and search image, all showing the current app.
 
 2. WHAT THE APP IS
 A lifestyle app for a general audience. Not directed at children under 13; not in the Kids category.
@@ -286,7 +287,7 @@ Age rating: Dating No: the Valentine's pack is for existing couples; no profiles
 
 3. ACCOUNT
 No account is needed to review the app. Sign-in (Apple or Google) is optional: asked only when sharing or joining a card, or from Settings > "Back up your cards".
-Shared card without a second account: create a shared card, then tap "Try with a demo partner" on the invite screen. A simulated partner fills its halves.
+Shared card without a second account: the sample card on first launch shows both halves filling. Or choose "With my kid" and keep "On the same phone (for my kid)" on: two roles on one device, no sign-in.
 Account deletion: Settings > "Delete account". Web: https://ikimo-app.com/en/account-deletion.html
 
 4. HOW TO USE IT
@@ -294,7 +295,7 @@ Account deletion: Settings > "Delete account". Web: https://ikimo-app.com/en/acc
 New card: cards from packs you do not own work in the Classic look.
 Card for two: each stamp has two halves. "Send the link" shares a link and a code; the other person opens it or taps "I have an invite code".
 Approval card: one taps "I did it", the other approves. On one device the parent approves after an addition question; no child account.
-Free: 3 solo cards and 1 shared card open at a time; Classic, Ramadan, Easter looks. Pack (one-time): its look + one more shared card of each kind in a pack look. Ikimo Plus (monthly/yearly): unlimited cards, up to 8 people, every pack, no ads. The Plus screen compares all three.
+Free: 3 solo cards and 1 shared card open at a time; Classic, Ramadan, Easter looks. Pack (one-time): its look + one more shared card of each kind in a pack look. Ikimo Plus (monthly/yearly): unlimited cards, up to 8 people, every pack, no ads.
 Settings > Purchases: "Packs", "Ikimo Plus", "Restore purchases", "Manage subscription".
 
 5. TESTED ON
@@ -314,19 +315,17 @@ Nothing is asked at first launch.
 - Location (While Using; approximate is enough): only after "Turn on iftar countdown" in the free Ramadan pack. If declined, the user picks a city.
 - App Tracking Transparency: right before the first ad, after Google's consent form (where required) and a short explanation. If declined, ads are non-personalized.
 Not requested: camera, microphone, contacts, photos, Face ID, background location.
-Background mode: remote notifications only; a partner's stamp briefly wakes the app to refresh the card and widget.
+Background mode: remote notifications only (refreshes the card and widget).
 
 8. ADS
-- Rewarded video, always the user's choice: at the free limit, one opens an extra card slot for 7 days; one lets the user try a theme they do not own on one card for 48 hours.
-- One small banner: only at the bottom of "My cards", only without Ikimo Plus, not in the first 3 sessions, only with at least 2 cards.
+- Rewarded video, user's choice: at the free limit, one opens an extra card slot for 7 days; one lets the user try a theme they do not own on one card for 48 hours.
+- One small banner: only at the bottom of "My cards", without Ikimo Plus, not in the first 3 sessions, only with at least 2 cards.
 - Never: interstitials; ads on card, punch, reward, share, sign-in, invite, join or waiting screens; in an invited user's first session; on Ramadan screens, approval cards or widgets.
-Ads rated G only. Only Ikimo Plus removes the banner; packs do not. On "no fill" the banner collapses and rewarded buttons hide.
+Ads rated G only. On "no fill" the banner and rewarded buttons hide.
 
 9. REGIONS AND CONTENT RIGHTS
-English and Turkish. Seasonal packs are listed by region; Settings > "Show all packs" lists all (Plus subscribers always see all). The iftar countdown names its source and says "Verify with your local timetable".
-All art and sounds are original.
-
-The Home Screen name is "Ikimo", the first word of the store name."""
+English and Turkish. Seasonal packs are listed by region; Settings > "Show all packs" lists all. The iftar countdown names its source and says "Verify with your local timetable".
+All art and sounds are original."""
 
 
 def blocks():
@@ -450,7 +449,7 @@ STORE_LOCALES = {
     'en': ['en-US'], 'tr': ['tr'], 'es': ['es-ES', 'es-MX'], 'de': ['de-DE'], 'fr': ['fr-FR'],
     'it': ['it'], 'pt': ['pt-BR'], 'ru': ['ru'], 'ja': ['ja'], 'ko': ['ko'],
 }
-EXTRA_FIELDS = ('name', 'subtitle', 'keywords', 'promotionalText', 'description')
+EXTRA_FIELDS = ('name', 'subtitle', 'keywords', 'promotionalText', 'description', 'whatsNew')
 REVIEW_CONTACT = {'first': 'Serhat', 'last': 'Onal', 'email': 'serhaton@gmail.com', 'phone': '+905304039661'}
 
 
@@ -516,21 +515,24 @@ def asc(*args):
 def upload():
     """Bütün dilleri ve inceleme notunu düzenlenebilir sürüme yazar. Derleme/inceleme gönderimi YOK."""
     texts = {**{lang: TEXTS[lang] for lang in ('en', 'tr')}, **extra_texts()}
-    version = asc('status', '--app', APP_ID)['appstore']['versionId']
+    # Yayındaki sürüme değil, app.json'daki numarayı taşıyan sürüme yazılır.
+    with open(os.path.join(ROOT, 'app.json'), encoding='utf-8') as f:
+        number = json.load(f)['expo']['version']
+    version = next(v['id'] for v in asc('versions', 'list', '--app', APP_ID)['data'] if v['attributes']['versionString'] == number)
     for lang, m in texts.items():
         site_lang = lang if lang in ('tr', 'en') else 'en'
         for locale in STORE_LOCALES[lang]:
             args = ['localizations', 'create', '--app', APP_ID, '--locale', locale,
                     '--if-exists', 'update', '--description', m['description'],
                     '--keywords', m.get('keywordsByLocale', {}).get(locale, m['keywords']),
-                    '--promotional-text', m['promotionalText'],
+                    '--promotional-text', m['promotionalText'], '--whats-new', m['whatsNew'],
                     '--marketing-url', f'{SITE}/{lang}/', '--support-url', f'{SITE}/{site_lang}/support.html',
                     '--version', version]
             asc(*args)
             asc('localizations', 'update', '--app', APP_ID, '--type', 'app-info', '--locale', locale,
                 '--name', m['name'], '--subtitle', m['subtitle'], '--privacy-policy-url', f'{SITE}/{site_lang}/privacy.html')
             print(f'{locale:6} yüklendi: {m["name"]} | {m["subtitle"]}')
-    detail = asc('review', 'details-get', '--app', APP_ID).get('data', {})
+    detail = (asc('review', 'details-for-version', '--version-id', version) or {}).get('data') or {}
     contact = ['--contact-first-name', REVIEW_CONTACT['first'], '--contact-last-name', REVIEW_CONTACT['last'],
                '--contact-email', REVIEW_CONTACT['email'], '--contact-phone', REVIEW_CONTACT['phone'],
                '--demo-account-required=false', '--notes', REVIEW_NOTES]

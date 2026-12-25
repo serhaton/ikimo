@@ -64,15 +64,15 @@ Denetim komutları: `docs/.well-known/README.md`. Bu dosyalar yayında değilse 
 
 ## 4. Google ile giriş
 
-Yapılanlar: Google Cloud projesi **Ikimo** (`ikimo-516915`, `serhaton@gmail.com`), OAuth onay ekranı (External, test modunda) ve iki istemci:
+Yapılanlar: Google Cloud projesi **Ikimo** (`ikimo-516915`, `serhaton@gmail.com`), OAuth onay ekranı (External, yayında) ve iki istemci:
 
 - Web: `16585250012-nv8uhfj92l71ol3l9bnkh67est5l7g05.apps.googleusercontent.com`
 - iOS: `16585250012-bqft7mokkak6ehfn5lrc1ubagt9mob8t.apps.googleusercontent.com`
 
 İkisi `.env` dosyasına, iOS'unki `app.json` → `iosUrlScheme` alanına yazıldı. Kalanlar:
 
-1. **Yapıldı.** Supabase'de Google sağlayıcısı açık; gizli anahtar ve "Client IDs" alanına Web ile iOS kimlikleri girildi (virgülle ayrılmış, Web başta). Android istemcisi oluşturulunca kimliğini aynı alana virgülle ekle. iOS'ta giriş "nonce" hatası verirse "Skip nonce checks" seçeneğini aç.
-2. **Yayına alma:** onay ekranı test modunda; yalnızca Audience → Test users listesindeki hesaplar giriş yapabilir. Kendi hesabın eklendi; mağazaya çıkmadan önce Audience → "Publish app".
+1. **Yapıldı.** Supabase'de Google sağlayıcısı açık; gizli anahtar ve "Client IDs" alanına Web ile iOS kimlikleri girildi (virgülle ayrılmış, Web başta). Android istemcisi oluşturulunca kimliğini aynı alana virgülle ekle. "Skip nonce checks" açık (2026-12-23) ve açık kalmalı: iOS'taki Google kütüphanesi jetona nonce ekliyor, uygulama bunu Supabase'e iletmiyor.
+2. **Yapıldı (2026-12-23).** Onay ekranı yayında ("In production"); her Google hesabı giriş yapabilir. Branding alanları dolu (ana sayfa, gizlilik, koşullar, `ikimo-app.com`). Logo yok: yüklenirse Google doğrulaması gerekir.
 3. **Android istemcisi:** paket `com.serhatonal.ikimo` + imza SHA-1 (ilk Android derlemesinden / Play App Signing'den sonra).
 4. EAS derlemelerinde iki kimliği ortam değişkeni olarak ver (madde 8); `.env` depoya girmediği için bulut derlemesi onu görmez.
 5. `iosUrlScheme` değiştiği için yerel iOS derlemesini yeniden üret (`npx expo prebuild -p ios --clean` ya da yeni `eas build`).

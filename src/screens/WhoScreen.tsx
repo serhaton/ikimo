@@ -83,7 +83,6 @@ export function WhoScreen() {
               <Label>{String(x.count)}</Label>
             </View>
           ))}
-          <Caption text={t('who.balance.note')} />
         </Group>
 
         {turn ? <Notice icon="bell" text={turn.userId === me ? t('card.turn.you') : t('card.turn.other', { name: turn.name })} /> : null}
@@ -105,7 +104,7 @@ export function WhoScreen() {
                 </View>
               );
             })}
-          <Caption text={card.opensOn ? t('who.rewards.opens', { date: formatDay(card.opensOn, language) }) : t('who.rewards.note')} />
+          {card.opensOn ? <Caption text={t('who.rewards.opens', { date: formatDay(card.opensOn, language) })} /> : null}
         </Group>
 
         <Group title={t('who.activity')}>

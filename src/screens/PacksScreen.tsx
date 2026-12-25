@@ -30,7 +30,7 @@ import { bundleFromDraft } from '@/services/data/LocalRepository';
 import { buy, restore, useEntitlements, useStore } from '@/services/store';
 import { confirm } from '@/store/prompt';
 import { useSettings } from '@/store/settings';
-import { fonts, paletteFor, radius, s, spacing, useTheme } from '@/theme';
+import { fonts, paletteFor, radius, s, spacing } from '@/theme';
 
 import { adUserNow, go, useCardWidth } from './actions';
 
@@ -64,7 +64,6 @@ export function usePurchase(): { busy: ProductId | 'restore' | null; purchase: (
 
 export function PacksScreen() {
   const { t, language } = useTranslation();
-  const { colors } = useTheme();
   const showAll = useSettings((x) => x.showAllPacks);
   const entitlements = useEntitlements();
   const prices = useStore((x) => x.prices);
@@ -120,9 +119,6 @@ export function PacksScreen() {
 
         {!ownsAll ? (
           <Group title={t('packs.all.title')}>
-            <AppText variant="body" color={colors.muted}>
-              {t('packs.all.body')}
-            </AppText>
             <BigButton label={t('packs.all.buy')} sublabel={allPrice?.display} disabled={!allPrice} busy={busy === 'pack.all'} onPress={() => void purchase('pack.all')} testID="buy-all" />
             {!allPrice && settled ? <Notice text={t('store.unavailable')} /> : null}
           </Group>
@@ -132,9 +128,6 @@ export function PacksScreen() {
           <Row icon="crown" title={t('plus.title')} detail={entitlements.plus ? t('plus.active') : t('plus.row')} onPress={() => go('/plus')} testID="open-plus" />
           <Row icon="undo" title={t('store.restore')} onPress={() => void restoreAll()} testID="restore" />
         </Group>
-        <AppText variant="caption" color={colors.muted} center>
-          {t('packs.note')}
-        </AppText>
       </View>
     </Screen>
   );
@@ -211,34 +204,21 @@ export function PackScreen() {
           </View>
         ) : null}
 
-        {id === 'valentine' ? (
-          <Group title={t('packs.how')}>
-            {(['pack.valentine.how.1', 'pack.valentine.how.2', 'pack.valentine.how.3'] as const).map((key, index) => (
-              <View key={key} style={{ flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start', paddingVertical: spacing.xs }}>
-                <AppText variant="counter" color={palette.primary}>
-                  {index + 1}
-                </AppText>
-                <AppText variant="body" style={{ flex: 1 }}>
-                  {t(key)}
-                </AppText>
-              </View>
-            ))}
-          </Group>
-        ) : null}
-
         {first ? (
           <View style={{ gap: spacing.sm }}>
             <BigButton label={t('packs.start')} sublabel={firstTitle} icon={first.rule === 'pair' ? 'heart' : 'plus'} onPress={() => go(`/new?template=${first.id}`)} testID={`use-${first.id}`} />
-            <AppText variant="caption" color={palette.muted} center>
-              {owned ? t('packs.start.note.owned') : t('packs.start.note')}
-            </AppText>
+            {owned ? null : (
+              <AppText variant="caption" color={palette.muted} center>
+                {t('packs.start.note')}
+              </AppText>
+            )}
           </View>
         ) : null}
 
         {templates.length > 1 ? (
           <Group title={t('packs.templates')}>
             {templates.slice(1).map((template) => (
-              <Row key={template.id} title={draftFromTemplate(template, language, true).title} detail={template.blurb[language]} onPress={() => go(`/new?template=${template.id}`)} testID={`use-${template.id}`} />
+              <Row key={template.id} title={draftFromTemplate(template, language, true).title} onPress={() => go(`/new?template=${template.id}`)} testID={`use-${template.id}`} />
             ))}
           </Group>
         ) : null}
@@ -250,9 +230,6 @@ export function PackScreen() {
             <View style={{ flex: 1, gap: spacing.xs }}>
               <Icon name="widget" color={palette.primary} />
               <Label>{t('packs.widget')}</Label>
-              <AppText variant="caption" color={palette.muted}>
-                {t('packs.widget.note')}
-              </AppText>
             </View>
           </View>
           {isFreeTheme(id) ? (

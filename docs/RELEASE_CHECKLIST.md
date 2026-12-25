@@ -306,7 +306,6 @@ keytool -list -v -keystore ~/.android-keys/ikimo-upload.jks -alias ikimo-upload 
 
 - [ ] **Temiz kurulum, girişsiz akış:** örnek kartta kalbe dokun → "Kiminle dolduracaksın?" → hazır kart → del → kart dolsun → ödül ekranı → paylaş. Hiçbir giriş ekranı, hiçbir izin penceresi çıkmadı. (A-14)
 - [ ] **Ortak kart akışı:** ortak kart oluştur → gönderme adımında giriş ekranı (neden gerektiği tek cümleyle) → Apple / Google ile giriş → ad ve renk → davet ekranı. Cihazdaki tek kişilik kartlar hesaba taşındı, kopya oluşmadı.
-- [ ] **Demo eş:** "demo eşle dene" → birkaç saniye sonra karşı yarım doluyor; kart açıkça "demo" etiketli; yalnızca bu cihazda.
 - [ ] **İki telefon:** davet bağlantısı uygulamayı doğrudan katılma ekranında açıyor (iOS evrensel bağlantı, Android App Link); uygulama yokken site kodu gösteriyor; "Davet kodum var" çalışıyor; süresi geçmiş ve dolu kart için anlaşılır mesaj.
 - [ ] **Canlı eşitleme:** bir telefonda damga → diğerinde anında; uçak modunda damga → bağlantı gelince gidiyor, kopya yok; uygulama öne gelince yeniden çekiyor.
 - [ ] **Gizli iş ve kilitli ödül:** karşı taraf başlığı iş yapılana, ödülü kart dolana ya da açılış tarihine kadar göremiyor.

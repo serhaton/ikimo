@@ -16,6 +16,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { PromptHost } from '@/components/common/PromptHost';
 import { AppText, BigButton, Icon } from '@/components/ui';
 import { SCREENSHOT_MODE } from '@/config';
+import { isNewSession } from '@/core/session';
 import { setWeekFirstDay } from '@/core/weekly';
 import { useTranslation } from '@/i18n';
 import { ads } from '@/services/ads';
@@ -64,8 +65,13 @@ export default function RootLayout() {
     // Önceki oturumda rıza verildiyse reklam SDK'sı soru sormadan yeniden başlar.
     ads.resume();
     void refreshPlace();
+    let leftAt: number | null = null;
     const subscription = AppState.addEventListener('change', (state) => {
-      if (state === 'active') void refreshPlace();
+      if (state === 'background') leftAt = Date.now();
+      if (state !== 'active') return;
+      void refreshPlace();
+      if (isNewSession(leftAt, Date.now())) useSettings.getState().set({ sessions: useSettings.getState().sessions + 1 });
+      leftAt = null;
     });
     return () => subscription.remove();
   }, []);
@@ -90,8 +96,10 @@ export default function RootLayout() {
 }
 
 /** Beklenmeyen bir hata: uygulama çökmez, tekrar deneme sunulur. Kartlar diskte durur. */
-export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
   const { t } = useTranslation();
+  // Sebep cihaz günlüğünde görünsün; yoksa bu ekranın nedeni bulunamıyor.
+  useEffect(() => console.error(error), [error]);
   const colors = palettes.classic;
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center', padding: spacing.lg, gap: spacing.md }}>

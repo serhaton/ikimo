@@ -22,19 +22,8 @@ import { ask, confirm } from '@/store/prompt';
 import { useSettings } from '@/store/settings';
 import { spacing, useTheme } from '@/theme';
 
-import { go } from './actions';
+import { go, usePlanUsage } from './actions';
 import { usePurchase } from './PacksScreen';
-import { RUN_KEY } from '@/services/background';
-import { readJson } from '@/services/storage';
-import { lastWidgetSync } from '@/services/widgets';
-
-/** Deneme derlemelerinde: arka plan görevi ve widget en son ne zaman çalıştı. Mağaza derlemesinde görünmez. */
-const DIAGNOSTICS = __DEV__ || process.env.EXPO_PUBLIC_TEST_ADS === '1';
-const clock = (at: number | null | undefined): string => (at ? new Date(at).toLocaleTimeString() : '–');
-function diagnostics(): string {
-  const sync = lastWidgetSync();
-  return `bg task ${clock(readJson<number | null>(RUN_KEY, null))} · widget ${clock(sync?.at)}${sync?.background ? ' (bg)' : ''}`;
-}
 
 export function SettingsScreen() {
   const { t, language } = useTranslation();
@@ -42,6 +31,7 @@ export function SettingsScreen() {
   const settings = useSettings();
   const user = useAuth((x) => x.user);
   const entitlements = useEntitlements();
+  const usage = usePlanUsage();
   const adPrivacy = useAdPrivacyOptions();
   const { restoreAll } = usePurchase();
   const [busy, setBusy] = useState(false);
@@ -91,7 +81,7 @@ export function SettingsScreen() {
       <Header title={t('settings.title')} />
       <View style={{ gap: spacing.lg, opacity: busy ? 0.5 : 1 }} pointerEvents={busy ? 'none' : 'auto'}>
         <Group title={t('settings.account')}>
-          <Row icon="person" title={settings.name || t('profile.title')} detail={t('profile.row')} onPress={() => go('/profile')} testID="open-profile" />
+          <Row icon="person" title={settings.name || t('profile.title')} onPress={() => go('/profile')} testID="open-profile" />
           {user ? (
             <>
               <Row icon="shield" title={t('settings.signedIn')} detail={user.email ?? t(`settings.provider.${user.provider}`)} />
@@ -99,7 +89,7 @@ export function SettingsScreen() {
               <Row icon="trash" title={t('settings.delete')} danger onPress={() => void remove()} testID="delete-account" />
             </>
           ) : (
-            <Row icon="shield" title={t('settings.backup')} detail={authConfigured ? t('settings.backup.detail') : t('signin.unavailable')} onPress={() => go('/sign-in?reason=backup')} testID="backup" />
+            <Row icon="shield" title={t('settings.backup')} detail={authConfigured ? undefined : t('signin.unavailable')} onPress={() => go('/sign-in?reason=backup')} testID="backup" />
           )}
         </Group>
 
@@ -107,9 +97,11 @@ export function SettingsScreen() {
           <Toggle label={t('settings.notify.partner')} value={settings.notifyPartner} onChange={(notifyPartner) => void toggleNotify({ notifyPartner })} />
           <Toggle label={t('settings.notify.turn')} value={settings.notifyTurn} onChange={(notifyTurn) => void toggleNotify({ notifyTurn })} />
           <Toggle label={t('settings.notify.quiet')} value={settings.quietHours} onChange={(quietHours) => void toggleNotify({ quietHours })} />
-          <AppText variant="caption" color={colors.muted}>
-            {user ? t('settings.notify.note') : t('settings.notify.signedOut')}
-          </AppText>
+          {user ? null : (
+            <AppText variant="caption" color={colors.muted}>
+              {t('settings.notify.signedOut')}
+            </AppText>
+          )}
         </Group>
 
         <Group title={t('settings.general')}>
@@ -124,7 +116,7 @@ export function SettingsScreen() {
 
         <Group title={t('settings.purchases')}>
           <Row icon="grid" title={t('packs.title')} onPress={() => go('/packs')} />
-          <Row icon="crown" title={t('plus.title')} detail={entitlements.plus ? t('plus.active') : undefined} onPress={() => go('/plus')} />
+          <Row icon="crown" title={t('plus.title')} detail={usage ? t(usage.ownsPack ? 'home.plan.usage.pack' : 'home.plan.usage', { solo: usage.solo, soloMax: usage.soloMax, shared: usage.shared, sharedMax: usage.sharedMax, packShared: usage.packShared }) : t('plus.active')} onPress={() => go('/plus')} />
           <Row icon="undo" title={t('store.restore')} onPress={() => void restoreAll()} testID="restore" />
           <Row icon="settings" title={t('settings.manage')} onPress={() => openLink(links.manageSubscriptions())} testID="manage-subscription" />
           {entitlements.plus ? <Notice text={t('settings.adsRemoved')} icon="check" /> : null}
@@ -142,11 +134,6 @@ export function SettingsScreen() {
         <AppText variant="caption" color={colors.muted} center>
           {APP_NAME} {appVersion}
         </AppText>
-        {DIAGNOSTICS ? (
-          <AppText variant="caption" color={colors.muted} center testID="diagnostics">
-            {diagnostics()}
-          </AppText>
-        ) : null}
       </View>
     </Screen>
   );

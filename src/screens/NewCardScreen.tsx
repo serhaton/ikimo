@@ -98,9 +98,6 @@ export function NewCardScreen() {
     return (
       <Screen scroll>
         <Header title={t('new.title')} />
-        <AppText variant="body" color={colors.muted} style={{ marginBottom: spacing.md }}>
-          {t('new.pick')}
-        </AppText>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -spacing.md, marginBottom: spacing.md, flexGrow: 0 }} contentContainerStyle={{ gap: spacing.sm, paddingHorizontal: spacing.md }}>
           <PressableScale onPress={() => setPackFilter('all')} accessibilityLabel={t('new.pack.all')} accessibilityState={{ selected: packFilter === 'all' }} testID="pack-all">
             <View style={{ paddingVertical: s(8), paddingHorizontal: s(14), minHeight: s(46), justifyContent: 'center', borderRadius: radius.pill, backgroundColor: packFilter === 'all' ? colors.primary : colors.surface, borderWidth: 2, borderColor: packFilter === 'all' ? colors.primary : colors.line }}>
@@ -118,7 +115,7 @@ export function NewCardScreen() {
         <View style={{ gap: spacing.lg }}>
           {packFilter !== 'all' && locked(packFilter) ? (
             <Group>
-              <Row icon="crown" title={t('new.theme.title', { pack: t(`pack.${packFilter}.name`) })} detail={t('new.pack.lockedHint')} onPress={() => go(`/packs/${packFilter}`)} testID="pack-see" />
+              <Row icon="crown" title={t('new.theme.title', { pack: t(`pack.${packFilter}.name`) })} onPress={() => go(`/packs/${packFilter}`)} testID="pack-see" />
             </Group>
           ) : null}
           {AUDIENCES.map((audience) => {
@@ -142,12 +139,7 @@ export function NewCardScreen() {
                           <AppText variant="bodyBold" color={hero ? palette.onCard : colors.ink}>
                             {title}
                           </AppText>
-                          <AppText variant="caption" color={hero ? palette.onCard : colors.muted}>
-                            {choice.blurb[language]}
-                          </AppText>
-                          <View style={{ marginTop: s(4) }}>
-                            <PackBadge pack={choice.pack} locked={locked(choice.pack)} />
-                          </View>
+                          {choice.pack === 'classic' ? null : <PackBadge pack={choice.pack} locked={locked(choice.pack)} />}
                         </View>
                         <Icon name="chevron" color={hero ? palette.onCard : colors.muted} size={18} />
                       </View>
@@ -203,7 +195,7 @@ export function NewCardScreen() {
   };
   // Düğmeye basmadan önce de görünsün: bu kart şu anki plana sığıyor mu?
   const heads = checkLimit(limitRequest({ ...draft, singleDevice: single }), profileFor(user && !single ? 'account' : 'device').id);
-  const headsUp = !heads.ok && heads.reason !== 'theme' && heads.reason !== 'groupSize' ? limitText(heads.reason, draft) : null;
+  const headsUp = !heads.ok && heads.reason !== 'theme' && heads.reason !== 'groupSize';
 
   /** Sınır: sebep açıkça söylenir; uygunsa ödüllü reklam ya da Plus önerilir. `true` ise devam edilir. */
   const passLimit = async (final: CardDraft, ownerId: string): Promise<boolean> => {
@@ -268,17 +260,16 @@ export function NewCardScreen() {
         {needsAccount ? <Steps labels={[t('steps.card'), t('steps.signIn'), t('steps.invite')]} current={0} /> : null}
         <View style={{ alignItems: 'center', gap: spacing.sm }}>
           <PunchCard bundle={preview} me={preview.card.ownerId} width={width} compact={draft.kind !== 'bingo'} />
-          <AppText variant="caption" color={colors.muted} center>
-            {template.blurb[language]}
-          </AppText>
         </View>
 
         <Group>
           <Field label={t('new.name')} value={draft.title} onChangeText={(title) => patch({ title })} maxLength={60} testID="new-title" />
           <Field label={needsAccount ? t('new.myReward') : t('new.reward')} value={draft.reward} onChangeText={(reward) => patch({ reward })} maxLength={120} placeholder={t('new.reward.placeholder')} testID="new-reward" />
-          <AppText variant="caption" color={colors.muted}>
-            {needsAccount ? t('new.reward.locked') : t('new.reward.hint')}
-          </AppText>
+          {needsAccount ? (
+            <AppText variant="caption" color={colors.muted}>
+              {t('new.reward.locked')}
+            </AppText>
+          ) : null}
         </Group>
         {draft.startsOn && draft.startsOn > localDayKey() ? <Notice text={t('new.starts', { date: formatDay(draft.startsOn, language) })} icon="calendar" /> : null}
 
@@ -286,9 +277,6 @@ export function NewCardScreen() {
         {rules.length > 1 && (template.rule === 'solo' || more) ? (
           <Group title={t('new.who')}>
             <Segmented options={[{ value: 'solo', label: t('new.alone') }, { value: 'shared', label: t('new.together') }]} value={shared ? 'shared' : 'solo'} onChange={(v) => setRule(v === 'solo' ? 'solo' : (sharedRules[0] ?? 'pair'))} />
-            <AppText variant="caption" color={colors.muted}>
-              {t(RULE_HINT[draft.rule])}
-            </AppText>
           </Group>
         ) : null}
 
@@ -296,7 +284,6 @@ export function NewCardScreen() {
         {draft.rule === 'approver' && (template.singleDevice || more) ? (
           <Group title={t('new.approver')}>
             <Toggle label={t('new.single')} value={single} onChange={(singleDevice) => patch({ singleDevice, ownerRole: singleDevice ? 'approver' : draft.ownerRole })} />
-            <AppText variant="caption" color={colors.muted}>{t('new.single.hint')}</AppText>
             {single ? (
               <Field label={t('new.child')} value={childName} onChangeText={setChildName} maxLength={30} placeholder={t('new.child.default')} />
             ) : (
@@ -307,7 +294,7 @@ export function NewCardScreen() {
 
         {listed ? (
           <Group>
-            <Row icon="doc" title={t('new.items.count', { n: filledItems.length })} detail={showItems ? undefined : filledItems.slice(0, 3).map((item) => item.title).join(', ')} right={<Icon name={showItems ? 'minus' : 'edit'} color={colors.muted} size={18} />} onPress={() => setShowItems((v) => !v)} testID="toggle-items" />
+            <Row icon="doc" title={t('new.items.count', { n: filledItems.length })} right={<Icon name={showItems ? 'minus' : 'edit'} color={colors.muted} size={18} />} onPress={() => setShowItems((v) => !v)} testID="toggle-items" />
             {showItems
               ? draft.items.map((item, index) => (
                   <View key={index} style={{ gap: spacing.xs }}>
@@ -330,7 +317,7 @@ export function NewCardScreen() {
             {showItems && draft.items.length < MAX_SLOTS ? <BigButton label={t('new.item.add')} icon="plus" tone="ghost" compact onPress={() => patch({ items: [...draft.items, { title: '', kind: 'together' }] })} /> : null}
           </Group>
         ) : null}
-        {draft.kind === 'bingo' ? <Notice text={t('new.bingo.hint')} /> : null}
+        {draft.kind === 'bingo' && filledItems.length === 0 ? <Notice text={t('new.bingo.hint')} /> : null}
 
         {wantsTheme && !themedAllowed ? (
           <Group>
@@ -340,17 +327,13 @@ export function NewCardScreen() {
         ) : null}
 
         {headsUp ? (
-          <Group title={t('limit.heads')}>
-            <AppText variant="caption" color={colors.ink}>
-              {headsUp}
-            </AppText>
-            <Row icon="crown" title={t('limit.compare')} onPress={() => go('/plus')} testID="limit-compare" />
+          <Group>
+            <Row icon="crown" title={t('limit.heads')} onPress={() => go('/plus')} testID="limit-compare" />
           </Group>
         ) : null}
 
         <View style={{ gap: spacing.sm }}>
           <BigButton label={needsAccount ? t('new.send') : t('new.create')} icon={needsAccount ? 'share' : 'check'} onPress={() => void create()} busy={busy} testID="create-card" />
-          {needsAccount && !user ? <AppText variant="caption" color={colors.muted} center>{t('new.signInNote')}</AppText> : null}
         </View>
 
         <View style={{ gap: spacing.md }}>

@@ -88,10 +88,15 @@ try {
   check('yazar gizli başlığı yazar', !r.error, r.error?.message);
   r = await attempt(`insert into public.rewards (card_id, author_id, body) values ($1,$2,'Masaj kuponu')`, [card, A]);
   check('yazar ödülünü yazar', !r.error, r.error?.message);
-  r = await attempt(`insert into public.invites (code, card_id, created_by) values ('ABCD23', $1, $2)`, [card, A]);
+  r = await attempt(`insert into public.invites (code, card_id, created_by) values ('ABCD2345', $1, $2)`, [card, A]);
   check('sahibi davet üretir', !r.error, r.error?.message);
   r = await attempt(`insert into public.punches (card_id, slot, user_id) values ($1, 0, $2)`, [card, A]);
   check('sahibi kendi yarısını doldurur', !r.error, r.error?.message);
+
+  // Girişsiz ziyaretçi geçerli daveti görür.
+  await as('anon');
+  r = await attempt(`select public.invite_preview('ABCD2345') as p`);
+  check('girişsiz ziyaretçi davet önizlemesini görür', r.rows[0]?.p?.card?.title === 'RLS sınaması');
 
   // B henüz üye değil.
   await as(B);
@@ -109,20 +114,20 @@ try {
   check('üye olmayan damga ekleyemez', !!r.error);
   r = await attempt(`insert into public.card_members (card_id, user_id, seat) values ($1, $2, 1)`, [card, B]);
   check('üyelik doğrudan eklenemez (yalnızca join_card)', !!r.error);
-  r = await attempt(`select public.invite_preview('abcd23') as p`);
+  r = await attempt(`select public.invite_preview('abcd2345') as p`);
   check('davet önizlemesi kartı gösterir', r.rows[0]?.p?.status === 'ok' && r.rows[0].p.card.title === 'RLS sınaması');
-  r = await attempt(`select public.join_card('XXXXXX')`);
+  r = await attempt(`select public.join_card('XXXXXXXX')`);
   check('yanlış kodla katılınamaz', !!r.error);
-  r = await attempt(`select public.join_card('abcd-23', 'Elif', '#F7A8C4') as id`);
+  r = await attempt(`select public.join_card('abcd-2345', 'Elif', '#F7A8C4') as id`);
   check('kodla katılır', r.rows[0]?.id === card, r.error?.message);
-  r = await attempt(`select public.join_card('ABCD23') as id`);
+  r = await attempt(`select public.join_card('ABCD2345') as id`);
   check('katılma yinelenebilir', r.rows[0]?.id === card);
   r = await attempt('select seat, role, display_name from public.card_members where card_id = $1 and user_id = $2', [card, B]);
   check('katılan ikinci taraf olur', r.rows[0]?.seat === 1 && r.rows[0].display_name === 'Elif');
 
   // Üçüncü kişi: pair kart iki üyede kilitlenir.
   await as(C);
-  r = await attempt(`select public.join_card('ABCD23')`);
+  r = await attempt(`select public.join_card('ABCD2345')`);
   check('pair kart iki üyede kilitlenir', !!r.error);
   r = await attempt('select 1 from public.cards where id = $1', [card]);
   check('katılamayan kartı okuyamaz', r.rows.length === 0);
@@ -219,9 +224,9 @@ try {
   await as('anon');
   r = await attempt('select 1 from public.cards');
   check('girişsiz ziyaretçi kartları okuyamaz', !!r.error || r.rows.length === 0);
-  r = await attempt(`select public.invite_preview('ABCD23') as p`);
-  check('girişsiz ziyaretçi davet önizlemesini görür', r.rows[0]?.p?.card?.title === 'RLS sınaması');
-  r = await attempt(`select public.join_card('ABCD23')`);
+  r = await attempt(`select public.invite_preview('ABCD2345') as p`);
+  check('kullanılmış davet kartı göstermez', !r.error && r.rows[0]?.p?.status === 'full' && !r.rows[0].p.card);
+  r = await attempt(`select public.join_card('ABCD2345')`);
   check('girişsiz ziyaretçi katılamaz', !!r.error);
   r = await attempt('select count(*)::int as n from public.seasons');
   check('sezonlar herkese açık', r.rows[0]?.n >= 4);

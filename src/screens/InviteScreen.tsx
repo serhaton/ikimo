@@ -1,6 +1,5 @@
 /**
  * Davet: 8 karakterlik kod ve bağlantı (7 gün geçerli). Sistem paylaşım penceresiyle gönderilir.
- * Karşı taraf henüz yokken ürünü görmek için demo eşle denemek de buradan mümkündür.
  * Bu ekranda reklam yoktur.
  */
 import { useLocalSearchParams } from 'expo-router';
@@ -13,7 +12,7 @@ import { AppText, BigButton, Header, Screen } from '@/components/ui';
 import { SITE_URL } from '@/config';
 import { inviteUrl } from '@/core/invite';
 import { useTranslation } from '@/i18n';
-import { createDemoCopy, createInvite } from '@/store/cards';
+import { createInvite } from '@/store/cards';
 import { fonts, paletteFor, radius, s, spacing } from '@/theme';
 
 import { replace, useCardWidth, useShownCard } from './actions';
@@ -25,7 +24,6 @@ export function InviteScreen() {
   const width = useCardWidth();
   const [code, setCode] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
-  const [busy, setBusy] = useState(false);
 
   const load = useCallback(() => {
     createInvite(id).then(
@@ -58,16 +56,6 @@ export function InviteScreen() {
     replace(`/card/${id}/waiting`);
   };
 
-  const demo = async () => {
-    setBusy(true);
-    try {
-      const copy = await createDemoCopy(id, t('demo.partner'));
-      replace(`/card/${copy.card.id}`);
-    } finally {
-      setBusy(false);
-    }
-  };
-
   return (
     <Screen scroll palette={palette}>
       <Header title={t('invite.title')} onBack={() => replace(`/card/${id}`)} />
@@ -77,9 +65,6 @@ export function InviteScreen() {
         </View>
         <PunchCard bundle={bundle} me={me} width={width} compact />
         <View style={{ alignSelf: 'stretch', gap: spacing.md }}>
-          <AppText variant="body" color={palette.muted}>
-            {t('invite.body')}
-          </AppText>
           <View style={{ alignItems: 'center', gap: spacing.xs, padding: spacing.md, borderRadius: radius.md, backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.line }}>
             <Label>{t('invite.code')}</Label>
             {code ? (
@@ -89,18 +74,12 @@ export function InviteScreen() {
             ) : failed ? null : (
               <ActivityIndicator color={palette.primary} />
             )}
-            {code ? (
-              <AppText variant="caption" color={palette.muted} selectable>
-                {url}
-              </AppText>
-            ) : null}
             <AppText variant="caption" color={palette.muted}>
               {t('invite.expires')}
             </AppText>
           </View>
           {failed ? <Notice text={t('common.offline')} tone={palette.danger} /> : null}
           {failed ? <BigButton label={t('common.error.retry')} tone="secondary" onPress={load} /> : <BigButton label={t('invite.send')} icon="share" onPress={() => void send()} disabled={!code} testID="invite-send" />}
-          <BigButton label={t('demo.try')} icon="people" tone="ghost" onPress={() => void demo()} busy={busy} accessibilityHint={t('demo.hint')} testID="invite-demo" />
           <BigButton label={t('invite.later')} tone="ghost" compact onPress={() => replace(`/card/${id}`)} />
         </View>
       </View>

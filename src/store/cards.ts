@@ -15,7 +15,6 @@ import { create } from 'zustand';
 import { DEV_BACKEND } from '@/config';
 import { cardProgress } from '@/core/completion';
 import { migrateLocalCards } from '@/core/migration';
-import { startDay } from '@/core/start';
 import { acknowledge, applyOutbox, enqueue, opsForCard, type OutboxOp, type PunchRef } from '@/core/outbox';
 import { NO_PERIOD, type CardBundle, type ItemKind, type Punch } from '@/core/types';
 import { track } from '@/services/analytics';
@@ -187,9 +186,17 @@ export async function refreshCard(cardId: string): Promise<void> {
   }
 }
 
-/** Açık kart için canlı abonelik. Aboneliği kapatan fonksiyonu döner. */
+/**
+ * Açık kart için canlı abonelik. Aboneliği kapatan fonksiyonu döner. Asla hata fırlatmaz:
+ * canlı güncelleme kurulamazsa kart yine açılır, uygulama öne gelince yenilenir.
+ */
 export function watchCard(cardId: string): () => void {
-  return repoFor(cardId).subscribe(cardId, () => void refreshCard(cardId));
+  try {
+    return repoFor(cardId).subscribe(cardId, () => void refreshCard(cardId));
+  } catch (error) {
+    console.warn('watchCard', error);
+    return () => undefined;
+  }
 }
 
 /**
@@ -238,55 +245,8 @@ export async function createCard(draft: CardDraft, home: Home): Promise<CardBund
   return bundle;
 }
 
-/** Demo eşli kart: yalnızca bu cihazda, açıkça "demo" etiketiyle. Karşı taraf sahte bir eştir. */
-export async function createDemoCard(draft: CardDraft, partnerName: string): Promise<CardBundle> {
-  const me = profileFor('device');
-  const bundle = await deviceRepo.create(
-    {
-      ...draft,
-      id: undefined,
-      demo: true,
-      // Demo kart hemen denenir: başlangıç günü beklenmez.
-      startsOn: null,
-      guest: { id: BOT_ID, name: partnerName, color: me.color === '#9CCBF5' ? '#F7A8C4' : '#9CCBF5', role: draft.rule === 'approver' && draft.ownerRole !== 'approver' ? 'approver' : 'member' },
-    },
-    me,
-  );
-  rebuild();
-  trackCreate(bundle, 'device', true);
-  return bundle;
-}
-
 function trackCreate({ card }: CardBundle, home: Home, demo: boolean): void {
   track('card_create', { rule: card.rule, kind: card.kind, theme: card.theme, slots: card.slots, home, demo });
-}
-
-function draftOf(bundle: CardBundle): CardDraft {
-  const { card } = bundle;
-  const mine = bundle.rewards.find((r) => r.authorId === card.ownerId)?.text;
-  return {
-    kind: card.kind,
-    rule: card.rule,
-    title: card.title,
-    theme: card.theme,
-    stamp: card.stamp,
-    color: card.color,
-    slots: card.slots,
-    reward: card.rule === 'solo' ? card.reward : (mine ?? ''),
-    opensOn: card.opensOn,
-    startsOn: startDay(card),
-    maxMembers: card.maxMembers,
-    centerLabel: card.centerLabel,
-    ownerRole: bundle.members.find((m) => m.userId === card.ownerId)?.role === 'approver' ? 'approver' : 'owner',
-    items: bundle.items.map((i) => ({ title: i.title ?? '', kind: i.kind })),
-  };
-}
-
-/** Var olan bir ortak kartın demo kopyası ("önce demo eşle dene"). */
-export function createDemoCopy(cardId: string, partnerName: string): Promise<CardBundle> {
-  const bundle = useCards.getState().bundles[cardId];
-  if (!bundle) return Promise.reject(new Error('card_not_found'));
-  return createDemoCard(draftOf(bundle), partnerName);
 }
 
 function send(op: OutboxOp, cardId: string): void {

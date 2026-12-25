@@ -9,6 +9,7 @@ import { newInviteCode } from '@/services/inviteCode';
 import type { OutboxOp } from '@/core/outbox';
 import { startDay } from '@/core/start';
 import type { Card, CardBundle, Item, ItemKind, Member, Punch, Reward } from '@/core/types';
+import { newId } from '@/services/storage';
 import { supabase } from '@/services/supabase';
 
 import { bundleFromDraft } from './LocalRepository';
@@ -282,8 +283,10 @@ export class SupabaseRepository implements Repository {
       timer = setTimeout(onChange, 250);
     };
     const filter = `card_id=eq.${cardId}`;
+    // Konu her abonelikte ayrıdır: Supabase aynı konuda var olan kanalı geri verir ve ona yeni
+    // dinleyici eklemek hata fırlatır (aynı kartı iki ekran birden izleyince uygulama düşüyordu).
     const channel = db
-      .channel(`card:${cardId}`)
+      .channel(`card:${cardId}:${newId()}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'punches', filter }, ping)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'card_members', filter }, ping)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'card_items', filter }, ping)

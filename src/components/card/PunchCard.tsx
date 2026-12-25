@@ -326,14 +326,14 @@ export const PunchCard = memo(function PunchCard({ bundle, me, period = NO_PERIO
       </View>
       {body}
       {footer}
-      {compact ? null : (
+      {compact || !reward ? null : (
         <View style={{ gap: s(6) }}>
           <View style={{ borderTopWidth: 1.5, borderStyle: 'dashed', borderColor: ink, opacity: 0.5 }} />
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
             <View style={{ flex: 1 }}>
               <Label color={ink}>{shared ? t('card.reward.shared') : t('card.reward.label')}</Label>
               <AppText variant="bodyBold" color={ink} numberOfLines={2}>
-                {reward || t('card.reward.none')}
+                {reward}
               </AppText>
             </View>
             {shared ? <Icon name="lock" color={ink} size={18} /> : null}

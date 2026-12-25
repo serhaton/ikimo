@@ -1,5 +1,5 @@
 /**
- * Kartlarım: kullanıcının kendi kartları. Üstte sayaç etiketi, başlık ve "+ Yeni kart"; kart
+ * Kartlarım: kullanıcının kendi kartları. Üstte başlık ve "+ Yeni kart"; kart
  * listesi (uzun basıp sürükleyerek sıralanır, sıra cihazda saklanır), çiftler için öne çıkan kart
  * (14 Şubat döneminde "14 şey") ve davet kodu. Paketler Ayarlar'dan ve Yeni kart ekranından açılır.
  * En altta (kurallar tutuyorsa) tek küçük banner.
@@ -10,14 +10,14 @@ import { View } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
 import { useAnimatedRef, useDerivedValue, useScrollOffset, useSharedValue } from 'react-native-reanimated';
 
-import { Group, Label, Notice, Row, Tag } from '@/components/common';
+import { Group, Notice, Row, Tag } from '@/components/common';
 import { SortableList } from '@/components/common/SortableList';
 import { AdBanner } from '@/components/card/AdBanner';
 import { PunchCard } from '@/components/card/PunchCard';
 import { Stamp } from '@/components/card/Stamp';
 import { AppText, BigButton, Icon, IconButton, PressableScale, Screen } from '@/components/ui';
 import { SCREENSHOT_MODE } from '@/config';
-import { isFreeTheme, ownsTheme, planUsage } from '@/core/limits';
+import { isFreeTheme, ownsTheme } from '@/core/limits';
 import { applyOrder } from '@/core/order';
 import { daysUntil, featuredPack, valentineDay } from '@/core/seasons';
 import { localDayKey } from '@/core/weekly';
@@ -31,7 +31,6 @@ import { useAuth } from '@/services/auth';
 import { useEntitlements } from '@/services/store';
 import { useCards } from '@/store/cards';
 import { confirm } from '@/store/prompt';
-import { useNow } from '@/services/clock';
 import { invitedFirstSession, useSettings } from '@/store/settings';
 import { paletteFor, palettes, radius, s, spacing, ThemeProvider, useTheme } from '@/theme';
 
@@ -44,7 +43,6 @@ export function HomeScreen() {
   const { t, language } = useTranslation();
   const { colors } = useTheme();
   const onboarded = useSettings((x) => x.onboarded);
-  const introSeen = useSettings((x) => x.introSeen);
   const sessions = useSettings((x) => x.sessions);
   const migrated = useSettings((x) => x.lastMigrated);
   const pinned = useSettings((x) => x.pinnedCardId);
@@ -68,16 +66,6 @@ export function HomeScreen() {
   const bundles = useCards((x) => x.bundles);
   const archived = useMemo(() => Object.values(bundles).filter((b) => b.card.archived), [bundles]);
   const [showArchived, setShowArchived] = useState(false);
-  const now = useNow();
-  // Plan özeti: Plus'ta sınır yok, kartı olmayana da gösterilmez. Cihazdaki ve hesaptaki kartlar birlikte sayılır.
-  const usage = useMemo(() => {
-    if (entitlements.plus || cards.length === 0) return null;
-    const all = Object.values(bundles);
-    const device = planUsage(all, deviceUserId, entitlements, now);
-    if (!userId || userId === deviceUserId) return device;
-    const account = planUsage(all, userId, entitlements, now);
-    return { ...device, solo: device.solo + account.solo, shared: device.shared + account.shared, packShared: device.packShared + account.packShared };
-  }, [entitlements, cards.length, bundles, deviceUserId, userId, now]);
 
   const adUser: AdUser = useMemo(() => ({ plus: entitlements.plus, sessionCount: sessions, cardCount: cards.length, invitedFirstSession: invitedFirstSession() }), [entitlements.plus, sessions, cards.length]);
 
@@ -87,21 +75,14 @@ export function HomeScreen() {
   const eligible = bannerEligible(adUser);
   useEffect(() => {
     if (SCREENSHOT_MODE || !focused || !eligible || useSettings.getState().adConsentDone) return;
-    let cancelled = false;
     const timer = setTimeout(() => {
-      void confirm({ icon: 'info', title: t('ads.banner.title'), body: t('ads.banner.body'), confirm: t('common.continue') }).then(() => {
-        if (!cancelled) void ads.start();
-      });
+      // Açıklama görüldüyse, bu sırada ana ekrandan çıkılmış olsa da SDK başlar.
+      void confirm({ icon: 'info', title: t('ads.banner.title'), body: t('ads.banner.body'), confirm: t('common.continue') }).then(() => ads.start());
     }, 900);
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-    };
+    return () => clearTimeout(timer);
   }, [eligible, focused, t]);
 
   if (!onboarded) return <Redirect href="/welcome" />;
-  // Kısa tanıtım: ilk kez Kartlarım'a gelince bir kez (ekran görüntüsü kipinde değil).
-  if (!introSeen && !SCREENSHOT_MODE) return <Redirect href="/intro" />;
 
   const featured = featuredPack(seasonsData().seasons, { region: deviceRegion(), language }, localDayKey());
   const today = localDayKey();
@@ -126,9 +107,6 @@ export function HomeScreen() {
                 <Stamp key={index} shape="heart" size={s(34)} state="empty" fill={love.bg} ink={love.onCard} halves={halves} halfColors={love.halves ?? undefined} />
               ))}
             </View>
-            <AppText variant="body" color={love.onCard}>
-              {valentine ? t('home.couple.valentine.body') : t('home.couple.body')}
-            </AppText>
             <ThemeProvider value={{ colors: { ...love, primary: love.bg, primaryShadow: '#12040A', onPrimary: love.ink } }}>
               <BigButton label={t('home.couple.start')} icon="heart" onPress={() => go(`/new?template=${coupleId}`)} testID="couple-start" />
             </ThemeProvider>
@@ -152,7 +130,6 @@ export function HomeScreen() {
     <Screen footer={<AdBanner user={adUser} />} narrow>
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm, marginBottom: spacing.md }}>
         <View style={{ flex: 1 }}>
-          <Label>{t('home.count', { n: cards.length })}</Label>
           <AppText variant="display" accessibilityRole="header">
             {t('home.title')}
           </AppText>
@@ -177,19 +154,9 @@ export function HomeScreen() {
         {/* 14 Şubat döneminde öneri en üstte; yılın kalanında kartların altında. */}
         {valentine ? hero : null}
         {cards.length === 0 ? (
-          <View style={{ alignSelf: 'stretch', gap: spacing.sm, paddingVertical: spacing.sm }}>
-            <AppText variant="heading">{t('home.empty.title')}</AppText>
-            {(['home.how.1', 'home.how.2', 'home.how.3'] as const).map((key, index) => (
-              <View key={key} style={{ flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start' }}>
-                <AppText variant="counter" color={colors.primary}>
-                  {index + 1}
-                </AppText>
-                <AppText variant="body" color={colors.muted} style={{ flex: 1 }}>
-                  {t(key)}
-                </AppText>
-              </View>
-            ))}
-          </View>
+          <AppText variant="body" color={colors.muted} center style={{ paddingVertical: spacing.sm }}>
+            {t('home.empty.body')}
+          </AppText>
         ) : null}
         <SortableList
           data={cards}
@@ -216,9 +183,6 @@ export function HomeScreen() {
                       {bundle.card.theme !== 'classic' ? (
                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: s(4) }} accessibilityLabel={`${t('new.pack.label')}: ${t(`pack.${bundle.card.theme}.name`)}`}>
                           <Stamp shape={PACKS[bundle.card.theme].stamp} size={s(14)} state="full" fill={onCard} ink={onCard} />
-                          <AppText variant="label" color={onCard} style={{ fontSize: s(11) }}>
-                            {t(`pack.${bundle.card.theme}.name`)}
-                          </AppText>
                         </View>
                       ) : null}
                       {sharedCard ? <Icon name="people" color={onCard} size={15} /> : null}
@@ -236,7 +200,7 @@ export function HomeScreen() {
           );
           }}
         />
-        {cards.length > 1 ? (
+        {cards.length > 1 && cardOrder.length === 0 ? (
           <AppText variant="caption" color={colors.muted} center>
             {t('home.reorder.hint')}
           </AppText>
@@ -252,9 +216,6 @@ export function HomeScreen() {
                 <AppText variant="bodyBold" color={paletteFor(featured).ink}>
                   {t('home.featured', { pack: t(`pack.${featured}.name`) })}
                 </AppText>
-                <AppText variant="caption" color={paletteFor(featured).muted}>
-                  {t(`pack.${featured}.tagline`)}
-                </AppText>
               </View>
               <Icon name="chevron" color={paletteFor(featured).muted} size={18} />
             </View>
@@ -268,16 +229,7 @@ export function HomeScreen() {
         ) : null}
         <View style={{ alignSelf: 'stretch', gap: spacing.md }}>
           <Group>
-            {usage ? (
-              <Row
-                icon="crown"
-                title={t(usage.ownsPack ? 'home.plan.pack' : 'home.plan.free')}
-                detail={t(usage.ownsPack ? 'home.plan.usage.pack' : 'home.plan.usage', { solo: usage.solo, soloMax: usage.soloMax, shared: usage.shared, sharedMax: usage.sharedMax, packShared: usage.packShared })}
-                onPress={() => go('/plus')}
-                testID="home-plan"
-              />
-            ) : null}
-            <Row icon="key" title={t('home.code')} detail={t('home.code.detail')} onPress={() => go('/k')} testID="enter-code" />
+            <Row icon="key" title={t('home.code')} onPress={() => go('/k')} testID="enter-code" />
           </Group>
         </View>
       </ScrollView>

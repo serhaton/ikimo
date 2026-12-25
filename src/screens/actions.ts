@@ -11,7 +11,7 @@ import { canPunch, canUnpunch, cardProgress, slotStatus } from '@/core/completio
 import { parentGateQuestion } from '@/core/invite';
 import { daysUntil } from '@/core/seasons';
 import { dayStartOf, notStarted, slotDay, startDay } from '@/core/start';
-import { canCreateCard, canUseTheme, type Entitlements, type LimitCheck, type NewCardRequest } from '@/core/limits';
+import { canCreateCard, canUseTheme, planUsage, type Entitlements, type LimitCheck, type NewCardRequest, type PlanUsage } from '@/core/limits';
 import { NO_PERIOD, type Card, type CardBundle } from '@/core/types';
 import { dayOpen, localDayKey } from '@/core/weekly';
 import { AD_RULES } from '@/game/adPolicy';
@@ -216,6 +216,23 @@ export function useShownCards(): CardBundle[] {
   return useMemo(() => {
     return list.map((b) => withShownTheme(b, home[b.card.id] === 'account' && userId ? userId : deviceUserId, e, now));
   }, [list, e, home, deviceUserId, userId, now]);
+}
+
+/** Ücretsiz sınırların doluluğu; Plus'ta sınır yok (null). Cihazdaki ve hesaptaki kartlar birlikte sayılır. */
+export function usePlanUsage(): PlanUsage | null {
+  const bundles = useCards((s) => s.bundles);
+  const e = useEntitlements();
+  const deviceUserId = useSettings((s) => s.deviceUserId);
+  const userId = useAuth((s) => s.user?.id);
+  const now = useNow();
+  return useMemo(() => {
+    if (e.plus) return null;
+    const all = Object.values(bundles);
+    const device = planUsage(all, deviceUserId, e, now);
+    if (!userId || userId === deviceUserId) return device;
+    const account = planUsage(all, userId, e, now);
+    return { ...device, solo: device.solo + account.solo, shared: device.shared + account.shared, packShared: device.packShared + account.packShared };
+  }, [bundles, e, deviceUserId, userId, now]);
 }
 
 /** Reklam kuralları için kullanıcının durumu (React dışı). */

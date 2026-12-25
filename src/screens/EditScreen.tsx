@@ -65,13 +65,14 @@ export function EditScreen() {
       const ok = await confirm({ icon: 'bell', title: t('notify.explain.title'), body: t('edit.reminder.explain'), confirm: t('notify.explain.confirm'), cancel: t('common.notNow') });
       if (!ok || !(await notifications.request())) return;
     }
-    await notifications.setLocalReminder(id, card.title, hour);
+    await notifications.setLocalReminder(id, hour);
   };
 
   const remove = async () => {
     if (!(await confirm({ icon: 'trash', title: t('edit.delete.title'), body: members.length > 1 ? t('edit.delete.bodyShared') : t('edit.delete.body'), confirm: t('edit.delete.confirm'), cancel: t('common.cancel'), danger: true }))) return;
     if (await run(() => deleteCard(id))) {
       void notifications.setStartReminder(id, '', null);
+      void notifications.setLocalReminder(id, null);
       goHome();
     }
   };

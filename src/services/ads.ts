@@ -111,7 +111,8 @@ async function prepare(): Promise<void> {
       .catch(() => undefined);
     await lib.default().initialize();
   } catch {
-    // SDK başlatılamadı: reklam yok.
+    // SDK başlatılamadı: şimdilik reklam yok, sonraki istek yeniden dener.
+    warming = null;
     return;
   }
   gma = lib;

@@ -67,7 +67,7 @@ export function PlanCompare({ current }: { current: PlanTier }) {
         ))}
       </View>
       <AppText variant="caption" color={colors.muted}>
-        {t('plans.kinds')} {t('plans.join')}
+        {t('plans.join')}
       </AppText>
     </View>
   );
@@ -79,7 +79,7 @@ export function PackGives() {
   const { colors } = useTheme();
   const lines = [
     { icon: 'check', text: t('packs.gives.look'), tone: colors.primary },
-    { icon: 'check', text: `${t('packs.gives.shared')} ${t('packs.gives.sharedOnce')}`, tone: colors.primary },
+    { icon: 'check', text: t('packs.gives.shared'), tone: colors.primary },
     { icon: 'info', text: t('packs.gives.not'), tone: colors.muted },
   ] as const;
   return (

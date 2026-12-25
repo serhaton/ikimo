@@ -17,8 +17,6 @@ Yapım sırasında soru sorulmadan verilen kararlar. Her satır: ne karar verild
 | "Sıra sende" önerisi en az damgası olana gider; eşitlikte en uzun süredir bir şey yapmayana | Yarış değil, denge | `whoseTurn` (`src/core/balance.ts`) |
 | Haftalık kartta sıra her hafta bir kişi kayar; hafta Pazartesi başlar (cihaz saatiyle) | Aynı iş hep aynı kişide kalmasın | `src/core/weekly.ts` |
 | Tek cihaz kipinde çocuk "yaptım" der; onay ve geri alma iki basamaklı toplama sorusunun arkasında. Kart cihazda durur, hesap açılmaz | Çocuğa hesap açtırmamak; mağaza kurallarındaki ebeveyn kapısı | `parentGate` (`src/screens/actions.ts`), `parentGateQuestion` (`src/core/invite.ts`) |
-| Demo eş: karşı tarafın yerine yanıt veren sahte bir eş; kart açıkça "DEMO" etiketli ve yalnızca cihazda | Karşı taraf yokken de ürün görülebilsin (inceleme ekibi dahil) | `src/services/data/partnerBot.ts`, `createDemoCard` (`src/store/cards.ts`) |
-| Giriş ekranında, bekleyen ortak kart varsa "Demo eşle dene" seçeneği var | Giriş yapmak istemeyen de ortak kartı deneyebilsin | `src/screens/SignInScreen.tsx` |
 | İlk girişte ad ve renk bir kez sorulur (sağlayıcıdan gelen ad hazır yazılı) | Ortak kartta karşı tarafa görünen tek şey bunlar | `IDENTITY_KEY` (`src/screens/SignInScreen.tsx`) |
 | Arşivlenen kart listeden kalkar; "Arşiv (n)" satırından ayarlarına ulaşılır | Silmeden kaldırmak için | `src/screens/HomeScreen.tsx` |
 | Hesap silme, kullanıcının sahibi olduğu ortak kartları diğer üyeler için de siler; onay için "SİL" yazılır | Sahipsiz kart kalmasın; geri alınamaz iş yanlışlıkla yapılmasın | `supabase/functions/delete-account`, `settings.delete.*` metinleri |
@@ -96,12 +94,12 @@ Yapım sırasında soru sorulmadan verilen kararlar. Her satır: ne karar verild
 | 14 Şubat dönemi 1 Kasım – 14 Şubat. Bu aralıkta "Sevgilimle" seçeneği ve ana ekrandaki öneri "14 Şubat'a 14 şey" kartını açar; dönem dışında "İkimizin kartı" | 14 Şubat paketi öne çıksın; `seasons` tablosundaki öne çıkma penceresinden (15 Ocak) bağımsız, sürüm beklemeden | `valentineSeason` (`src/core/seasons.ts`), `coupleTemplateId` |
 | Ana ekranda çift kartı önerisi: 14 Şubat döneminde en üstte, geri sayımla; çift kartı olan kullanıcıya gösterilmez, çarpıyla kalıcı kapatılır | Öne çıksın ama tek başına kullanan kişiyi sürekli rahatsız etmesin | `HomeScreen.tsx`, `coupleHeroHidden` |
 | 14 Şubat paketine ikinci hazır kart: "10 aşk kuponu" (onaylı kupon kartı) | Paket tek kartla zayıf kalıyordu | `valentine.coupons` (`templates.ts`) |
-| Paket ekranında ana düğme "Kartı hazırla" (ücretsiz); satın alma "Paketin görünümü" bölümünde ikincil. 14 Şubat ekranında üç adımlı "Nasıl çalışır?" | Kullanıcı önce kartı kursun; görünüm sonra satılır. Fiyat ve kilit kuralları değişmedi | `PackScreen` (`src/screens/PacksScreen.tsx`) |
+| Paket ekranında ana düğme "Kartı hazırla" (ücretsiz); satın alma "Paketin görünümü" bölümünde ikincil. | Kullanıcı önce kartı kursun; görünüm sonra satılır. Fiyat ve kilit kuralları değişmedi | `PackScreen` (`src/screens/PacksScreen.tsx`) |
 | Ortak kart gönderilirken "1 Kart · 2 Giriş · 3 Davet" adım göstergesi | Girişin neden ve ne kadar süreceği görünsün | `Steps` (`src/components/common`) |
 | Boş kartta tek satırlık ipucu; karşı taraf katılmadıysa kart ekranında "Davet bağlantısını gönder" düğmesi | Kart açılınca ne yapılacağı belli olsun | `CardScreen.tsx` |
 | Bingo: işaretli kare, vurgu rengi kartın rengiyle aynıysa mürekkep rengine döner; kareye basılı tutunca hedef düzenlenir | Klasik görünümde işaretlenen kare kartın içinde kayboluyordu (yılbaşı kartı hatası) | `PunchCard.tsx` |
 | Listelerde bingo kartı küçük bir ızgara önizlemesiyle gösterilir | Ana ekranda tek kart bütün ekranı kaplıyordu | `PunchCard.tsx` (`compact`) |
-| Karşılama açıkça "Tanıtım · 1/2" diye etiketli: ilerleme çizgisi, "Tanıtımı geç", kartta "Örnek kart" etiketi ve "kaydedilmez" notu | Örnek kart gerçek kart sanılıyordu; tanıtım olduğu anlaşılmıyordu | `WelcomeScreen.tsx` (`IntroBar`) |
+| Karşılama tanıtım olduğunu belli eder: ilerleme çizgisi, "Tanıtımı geç" ve kartta "Örnek" etiketi | Örnek kart gerçek kart sanılıyordu | `WelcomeScreen.tsx` (`IntroBar`) |
 | Numara yazan kalp tek parça çizilir (orta çizgi yok) | Yarım kalp çizgisi numaranın üstünden geçip okunmaz yapıyordu | `Stamp.tsx` (`HEART_WHOLE`) |
 | Ölçüm: Google Analytics for Firebase (proje `ikimo-842cb`, ücretsiz plan). Olaylar tek dosyada ve sağlayıcıdan bağımsız; kart adı, ödül, kod ya da kimlik hiçbir olayda yok. Reklam kimliği toplanmaz, reklam sinyalleri kapalı, otomatik ekran raporu kapalı (ekran adı rota kalıbıdır). Geliştirme derlemesinde toplama kapalı | Pengolo ve Tersten'deki kurulumla aynı; insanların nerede takıldığını görmek için | `src/services/analytics.ts`, `analytics.firebase.ts`, `firebase.json` |
 | Firebase ayar dosyaları `firebase/` altında ve depoya girmez; iOS dinamik çerçevelerle derlenir | Depo herkese açık; Firebase iOS'ta çerçeve ister | `.gitignore`, `app.json` (`expo-build-properties`) |
@@ -138,3 +136,13 @@ Yapım sırasında soru sorulmadan verilen kararlar. Her satır: ne karar verild
 | Davet sayfası `docs/k/index.html`: uygulama yüklüyse açar, değilse mağazaya yönlendirir; mağaza bağlantıları yayına kadar kapalı | Bağlantı yayından önce ölü mağaza sayfasına gitmesin | `APP_STORE_URL`, `LIVE` (`scripts/make-site.py`) |
 | Mağaza metinleri depoda ve uzunlukları betikle denetlenir; inceleme notundaki İngilizce arayüz yazıları uygulamadakiyle birebir | A-16, A-18, I-11 | `scripts/appstore/metadata.py`, `docs/store/*` |
 | Sezonluk anahtar kelime takvimi: 8 Oca, 8 Şub, 22 Şub, 6 Mar, 22 Mar 2027 | Yılbaşı → 14 Şubat → Ramazan → Paskalya sırası | `docs/store/seasonal-keywords.md` |
+
+## Sadeleştirme (25 Aralık 2026)
+
+| Karar | Neden | Değiştirmek için |
+|---|---|---|
+| Ekranlarda açıklama paragrafı yok: başlık, düğme ve gerekiyorsa tek kısa satır. Kısa tanıtım kendiliğinden açılmaz, Ayarlar'dadır. Ücretsiz sınırların doluluğu ana ekrandan Ayarlar › Ikimo Plus satırına taşındı | İlk kullananlar uygulamayı yazı yüzünden karışık buldu | `src/i18n/tr.ts`, `en.ts` |
+| Demo eş kaldırıldı. Daha önce açılmış demo kartlar "DEMO" etiketiyle çalışmaya devam eder | Fazladan seçenek akışı karıştırıyordu | `src/services/data/partnerBot.ts` |
+| Delik açılamayacak kart için hatırlatma gelmez: başlamamış, dolmuş, arşivlenmiş, silinmiş. Başlamamış kartta yalnızca "bugün başlıyor" bildirimi gider | 2027 Bingo 1 Ocak'tan önce her gün hatırlatılıyordu | `src/core/reminders.ts`, `due_reminders()` |
+| Yarım saatten uzun aradan sonra öne gelmek yeni oturum sayılır | iOS uygulamayı bellekte tuttuğu için "ilk 3 oturum" günlerce bitmiyordu | `src/core/session.ts` |
+| Aynı kartı izleyen her ekran kendi canlı kanalını açar | Aynı kanala ikinci dinleyici eklemek hata fırlatıp bütün uygulamayı hata ekranına düşürüyordu | `SupabaseRepository.subscribe` |

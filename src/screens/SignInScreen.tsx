@@ -1,7 +1,6 @@
 /**
  * Giriş. Açılışta gösterilmez; yalnızca ortak kart gönderirken, davete katılırken ya da
  * yedekleme istenince açılır. Sebep açıkça yazılır ve "Şimdi değil" her zaman vardır.
- * Ortak kart taslağı bekliyorsa giriş yapmadan demo eşle denemek de mümkündür.
  * Bu ekranda reklam yoktur.
  */
 import { useLocalSearchParams } from 'expo-router';
@@ -14,10 +13,10 @@ import { useTranslation, type TranslationKey } from '@/i18n';
 import { authConfigured, isDevAuth, providerAvailable, useAuth, type AuthProvider } from '@/services/auth';
 import { saveIdentity, signIn } from '@/services/session';
 import { readJson, writeJson } from '@/services/storage';
-import { createCard, createDemoCard } from '@/store/cards';
+import { createCard } from '@/store/cards';
 import { setPendingDraft, usePending } from '@/store/pending';
 import { useSettings } from '@/store/settings';
-import { radius, spacing, useTheme } from '@/theme';
+import { spacing, useTheme } from '@/theme';
 
 import { replace, resetTo } from './actions';
 
@@ -33,7 +32,7 @@ export function SignInScreen() {
   const { colors } = useTheme();
   const user = useAuth((x) => x.user);
   const draft = usePending((x) => x.draft);
-  const [busy, setBusy] = useState<AuthProvider | 'demo' | 'finish' | null>(null);
+  const [busy, setBusy] = useState<AuthProvider | 'finish' | null>(null);
   const [error, setError] = useState(false);
   const [step, setStep] = useState<'providers' | 'identity'>(() => (user && !readJson(IDENTITY_KEY, false) ? 'identity' : 'providers'));
   const [name, setName] = useState(() => useSettings.getState().name);
@@ -79,23 +78,11 @@ export function SignInScreen() {
     await finish();
   };
 
-  const demo = async () => {
-    if (!draft) return;
-    setBusy('demo');
-    const bundle = await createDemoCard(draft, t('demo.partner'));
-    setPendingDraft(null);
-    setBusy(null);
-    resetTo(`/card/${bundle.card.id}`);
-  };
-
   if (step === 'identity') {
     return (
       <Screen scroll>
         <Header title={t('signin.identity.title')} />
         <View style={{ gap: spacing.lg }}>
-          <AppText variant="body" color={colors.muted}>
-            {t('signin.identity.body')}
-          </AppText>
           <View style={{ alignItems: 'center' }}>
             <Avatar name={name || '?'} color={color} size={72} />
           </View>
@@ -132,15 +119,6 @@ export function SignInScreen() {
           {authConfigured && !apple && !google ? <Notice text={t('signin.noProvider')} /> : null}
           <BigButton label={t('common.notNow')} tone="ghost" compact onPress={goBack} testID="signin-later" />
         </View>
-        {draft && draft.rule !== 'solo' ? (
-          <View style={{ gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line }}>
-            <AppText variant="bodyBold">{t('demo.title')}</AppText>
-            <AppText variant="caption" color={colors.muted}>
-              {t('demo.hint')}
-            </AppText>
-            <BigButton label={t('demo.try')} icon="people" tone="secondary" compact onPress={() => void demo()} busy={busy === 'demo'} disabled={busy !== null} testID="signin-demo" />
-          </View>
-        ) : null}
         <AppText variant="caption" color={colors.muted} center>
           {t('signin.note')}
         </AppText>

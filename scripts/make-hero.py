@@ -8,19 +8,20 @@ Mağaza "vitrin" görselleri: kartlar + widget'lar tek karede.
   - docs/store/hero/search-{en,tr}.png         App Store arama sonucu görseli (APP_STORE_SEARCH_RESULTS_ASSET, 3840x2560)
 
 Kartlar uydurma değildir: `scripts/store-shots.py` ile çekilmiş gerçek ekran görüntülerinden kırpılır
-(build/store-shots/<cihaz>/<dil>/). Widget'lar src/widgets/IkimoCard.ios.tsx yerleşimiyle, sistemin
+(build/shots-new/<cihaz>/<dil>/). Widget'lar src/widgets/IkimoCard.ios.tsx yerleşimiyle, sistemin
 SF Rounded yazısıyla HTML'de çizilir. Sayfa başsız Chrome ile PNG'ye çevrilir; çıktı alfasızdır.
 
-Kullanım:  python3 scripts/make-hero.py
+Kullanım:  python3 scripts/make-hero.py [iphone ipad feature search header]
 """
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
-SHOTS = ROOT / "build/store-shots"
+SHOTS = ROOT / "build/shots-new"
 OUT = ROOT / "docs/store"
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 FONTS = ROOT / "node_modules/@expo-google-fonts"
@@ -37,6 +38,8 @@ TEXT = {
     "en": {
         "kicker": "IKIMO",
         "title": "Punch cards<br>you fill <em>together</em>",
+        "header": "Punch<br>cards you<br>fill <em>together</em>", "header_px": 74,
+        "header_sub": "Two phones, one card",
         "sub": "Goals, habits, chores and dates.<br>Two phones, one card, half a stamp each.",
         "home": "Right on your home screen",
         "fg_title": "Shared punch cards",
@@ -50,6 +53,8 @@ TEXT = {
         "kicker": "IKIMO",
         "title": "Birlikte doldurulan<br><em>kartlar</em>",
         "title_px": 120,
+        "header": "Birlikte<br>doldurulan<br><em>kartlar</em>", "header_px": 74,
+        "header_sub": "İki telefon, tek kart",
         "sub": "Hedef, alışkanlık, ev işi, randevu.<br>İki telefon, tek kart, herkese yarım damga.",
         "home": "Ana ekranında, gözünün önünde",
         "fg_title": "Ortak damga kartları",
@@ -67,7 +72,7 @@ CARDS = ["03-bingo", "02-pair", "05-valentine", "07-family", "08-easter", "06-we
 
 def crop_card(lang, name):
     """Ekran görüntüsünden kartı keser: kart, sol kenarda zeminden ayrılan renkli dikdörtgendir."""
-    im = Image.open(SHOTS / "iphone" / lang / f"{name}.png").convert("RGB")
+    im = Image.open(next((SHOTS / "iphone" / lang).glob(f"*-{name.split('-', 1)[1]}.png"))).convert("RGB")
     w, h = im.size
     x = 80  # kartın sol iç kenarı (kenar boşluğu 48px, köşe yuvarlaklığından içeride)
     bg = im.getpixel((20, 300))
@@ -254,23 +259,30 @@ def feature_graphic(lang):
     return W, H, page(W, H, body)
 
 
+# Başlığın güvenli alanı (1920x823 karede): telefon görselin iki yanını keser, App Store üst köşelere
+# düğme koyar. Yazı ve kartların tamamı bu genişliğin içindedir; iki yan bilerek boştur.
+HEADER_SAFE = (549, 247, 823, 330)
+
+
 def header(lang):
-    """21:9 başlık: solda başlık ve alt satır, sağda kartlar ve widget'lar. İki öbek de karenin
-    dikey ortasına oturur (dy: kartların üst ve alt boşluğunu eşitleyen kaydırma)."""
+    """21:9 başlık. Ortada (güvenli alan): büyük başlık ve kart yığını; telefonda görünen kısım budur.
+    İki yandaki kartlar geniş ekranlar içindir ve güvenli alana girmez."""
     W, H = 1920, 823
     t = TEXT[lang]
-    our, bingo, val, gym = widgets(lang, 0.9)
-    dy = 96
+    x, w = HEADER_SAFE[0] + 14, HEADER_SAFE[2] - 28
+    _, _, _, gym = widgets(lang, 1.2)
+    right = x + w
     body = f'''
-    <div style="position:absolute;left:110px;top:0;height:{H}px;width:800px;display:flex;flex-direction:column;justify-content:center">
-      <div class="kick" style="font-size:22px">{t["kicker"]}</div>
-      <div class="title" style="font-size:{int(t.get("title_px", 132) * 0.66)}px;margin-top:18px">{t["title"]}</div>
-      <div class="sub" style="font-size:30px;margin-top:26px">{t["sub"]}</div>
+    {card_img(lang, "02-pair", 60, 95, 400, -7, 1)}
+    {card_img(lang, "08-easter", 95, 455, 370, 6, 2)}
+    {card_img(lang, "06-weekly", 1470, 70, 365, 6, 1)}
+    {card_img(lang, "07-family", 1450, 530, 380, -5, 2)}
+    <div style="position:absolute;z-index:7;left:{x}px;top:0;height:{H}px;display:flex;flex-direction:column;justify-content:center">
+      <div class="title" style="font-size:{t["header_px"]}px;white-space:nowrap">{t["header"]}</div>
+      <div class="sub" style="font-size:31px;margin-top:22px;white-space:nowrap;color:#D2D2DA">{t["header_sub"]}</div>
     </div>
-    {card_img(lang, "05-valentine", 960, 70 + dy, 360, -9, 1)}
-    {card_img(lang, "03-bingo", 1230, 40 + dy, 380, 3, 2)}
-    {card_img(lang, "02-pair", 1530, 110 + dy, 340, 9, 1)}
-    <div style="position:absolute;left:1010px;top:{410 + dy}px;z-index:6;display:flex;gap:30px;align-items:flex-end">{val}{gym}</div>'''
+    {card_img(lang, "03-bingo", right - 366, 146, 354, 3, 4)}
+    <div style="position:absolute;z-index:6;left:{right - 372}px;top:490px;transform:rotate(-5deg)">{gym}</div>'''
     return W, H, page(W, H, body)
 
 
@@ -299,7 +311,7 @@ def render(w, h, html, out, scale=1):
     shot = TMP / "p.png"
     subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars", f"--force-device-scale-factor={scale}",
                     "--allow-file-access-from-files", f"--window-size={w},{h}", f"--screenshot={shot}", page_path.as_uri()],
-                   check=True, capture_output=True)
+                   check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=90)
     out.parent.mkdir(parents=True, exist_ok=True)
     # Mağazalar saydamlık kabul etmez: RGB.
     Image.open(shot).convert("RGB").crop((0, 0, w * scale, h * scale)).save(out)
@@ -310,9 +322,13 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as tmp:
         TMP = Path(tmp)
         CROPS = {(lang, n): crop_card(lang, n) for lang in TEXT for n in CARDS}
+        only = sys.argv[1:]  # ör. "header": yalnızca o görseller
+        jobs = {
+            "iphone": (hero_iphone, "hero/iphone-{}.png", 1), "ipad": (hero_ipad, "hero/ipad-{}.png", 1),
+            "feature": (feature_graphic, "feature-graphic-{}.png", 1),
+            "search": (search, "hero/search-{}.png", 2), "header": (header, "hero/header-{}.png", 2),
+        }
         for lang in TEXT:
-            render(*hero_iphone(lang), OUT / f"hero/iphone-{lang}.png")
-            render(*hero_ipad(lang), OUT / f"hero/ipad-{lang}.png")
-            render(*feature_graphic(lang), OUT / f"feature-graphic-{lang}.png")
-            render(*search(lang), OUT / f"hero/search-{lang}.png", scale=2)
-            render(*header(lang), OUT / f"hero/header-{lang}.png", scale=2)
+            for name, (draw, out, scale) in jobs.items():
+                if not only or name in only:
+                    render(*draw(lang), OUT / out.format(lang), scale=scale)

@@ -42,16 +42,16 @@ function build(): Record<string, CardBundle> {
   const week = weekStart(localDayKey());
   const solo = punched(make('classic.punch', 'scene-solo', {}, 9), [0, 1, 2, 3, 4, 5, 6].map((slot) => [slot, me] as const));
   const almost = punched(make('classic.punch', 'scene-almost', { title: tr ? '10 kitap' : '10 books', color: '#9CCBF5', reward: tr ? 'Yeni kulaklık' : 'New headphones' }, 20), [0, 1, 2, 3, 4, 5, 6, 7, 8].map((slot) => [slot, me] as const));
-  const pair = punched(make('classic.pair', 'scene-pair', { demo: true, guest: PARTNER, reward: tr ? 'Hafta sonu kaçamağı' : 'A weekend away' }, 5), [
+  const pair = punched(make('classic.pair', 'scene-pair', { guest: PARTNER, reward: tr ? 'Hafta sonu kaçamağı' : 'A weekend away' }, 5), [
     [0, me], [0, PARTNER.id], [1, me], [1, PARTNER.id], [2, me], [3, PARTNER.id],
   ]);
   const bingo = punched(make('newyear.bingo', 'scene-bingo', { startsOn: null }, 30), [0, 6, 18, 24, 3, 9].filter((slot) => slot !== BINGO_FREE_SLOT).map((slot) => [slot, me] as const));
-  const weekly = punched(make('classic.chores', 'scene-weekly', { demo: true, guest: PARTNER }, 15), [[0, me], [1, PARTNER.id]], week);
+  const weekly = punched(make('classic.chores', 'scene-weekly', { guest: PARTNER }, 15), [[0, me], [1, PARTNER.id]], week);
   const family = punched(make('classic.family', 'scene-family', { guest: { id: 'scene-child', name: tr ? 'Deniz' : 'Robin', color: '#9CCBF5', role: 'member' } }, 6), [
     [0, 'scene-child'], [0, me], [1, 'scene-child'], [1, me], [2, 'scene-child'], [2, me], [3, 'scene-child'],
   ]);
   const ramadan = punched(make('ramadan.thirty', 'scene-ramadan', {}, 12), Array.from({ length: 12 }, (_, slot) => [slot, me] as const));
-  const valentine = punched(make('valentine.fourteen', 'scene-valentine', { demo: true, guest: PARTNER }, 7), [
+  const valentine = punched(make('valentine.fourteen', 'scene-valentine', { guest: PARTNER }, 7), [
     [0, me], [0, PARTNER.id], [1, me], [1, PARTNER.id], [2, me], [2, PARTNER.id], [3, me], [4, PARTNER.id],
   ]);
   const easter = punched(make('easter.countdown', 'scene-easter', { startsOn: null }, 6), [0, 1, 2, 3, 4, 5].map((slot) => [slot, me] as const));

@@ -113,7 +113,7 @@ Abonelik koşulları ve iki bağlantı (kullanım koşulları, gizlilik) açıkl
 **English (U.S.)**
 
 <!-- meta:en.description -->
-(3265/4000)
+(3212/4000)
 
 ```
 Ikimo turns a goal or a to-do list into a punch card. Every finished task is a punch or a stamp. Fill the card and the reward opens.
@@ -150,7 +150,7 @@ PACKS
 
 GOOD TO KNOW
 • No account needed for solo cards, widgets, packs or purchases. Sign in with Apple or Google only when you share a card or want a backup.
-• Try sharing first with a demo partner, right on your own phone. A short animated tour shows cards, packs and widgets; watch it again anytime in Settings.
+• Try a sample card on first launch. A short animated tour of cards, packs and widgets is in Settings.
 • Order your cards the way you like: press and hold a card, then drag.
 • English and Turkish.
 • The app shows ads: one small banner at the bottom of your card list and optional rewarded videos you choose to watch. Never full-screen ads, never on a card. Ikimo Plus removes the banner.
@@ -166,7 +166,7 @@ Privacy policy: https://ikimo-app.com/en/privacy.html
 **Türkçe**
 
 <!-- meta:tr.description -->
-(3277/4000)
+(3223/4000)
 
 ```
 Ikimo, bir hedefi ya da yapılacaklar listesini delgi kartına çevirir. Biten her iş kartta bir delik ya da damga olur. Kart dolunca ödül açılır.
@@ -203,7 +203,7 @@ PAKETLER
 
 BİLMEN GEREKENLER
 • Tek kişilik kartlar, widget'lar, paketler ve satın alma için hesap gerekmez. Apple ya da Google ile giriş yalnızca kart paylaşırken ya da yedek almak istediğinde istenir.
-• Paylaşmayı önce demo eşle, kendi telefonunda dene. Kısa, hareketli bir tanıtım kartları, paketleri ve widget'ları gösterir; Ayarlar'dan istediğin zaman yeniden izle.
+• İlk açılışta örnek kartta dene. Kartları, paketleri ve widget'ları gösteren kısa, hareketli tanıtım Ayarlar'da.
 • Kartlarını istediğin sıraya koy: karta basılı tut ve sürükle.
 • Türkçe ve İngilizce.
 • Uygulama reklam gösterir: kart listenin en altında küçük bir banner ve izlemeyi senin seçtiğin ödüllü videolar. Tam ekran reklam yok, kartın üstünde reklam yok. Ikimo Plus banner'ı kaldırır.
@@ -221,20 +221,20 @@ Gizlilik politikası: https://ikimo-app.com/tr/privacy.html
 **English (U.S.)**
 
 <!-- meta:en.whatsNew -->
-(14/4000)
+(163/4000)
 
 ```
-First release.
+Simpler screens with less text. Fixed an error on the sharing screen. No more reminders for cards that have not started yet. Ramadan and Easter looks are now free.
 ```
 <!-- /meta -->
 
 **Türkçe**
 
 <!-- meta:tr.whatsNew -->
-(10/4000)
+(167/4000)
 
 ```
-İlk sürüm.
+Daha az yazılı, daha sade ekranlar. Paylaşma ekranındaki hata düzeltildi. Henüz başlamamış kartlar için hatırlatma gelmez. Ramazan ve Paskalya temaları artık ücretsiz.
 ```
 <!-- /meta -->
 
@@ -318,7 +318,7 @@ Yanıtların makinece okunur hâli: [app-privacy.json](app-privacy.json). Site: 
 | Export compliance (şifreleme) | Uygulama özel şifreleme kullanmıyor; yalnızca işletim sisteminin HTTPS'i ve anahtar zinciri. `app.json` → `ios.infoPlist.ITSAppUsesNonExemptEncryption: false`. |
 | Content rights: third-party content? | **No.** Çizimler ve sesler bu uygulama için üretildi; yazı tipleri (Bricolage Grotesque, DM Mono) SIL Open Font License ile gömülü (bkz. [CREDITS.md](../CREDITS.md)). Vakit verisi için bkz. inceleme notu, başlık 6. |
 | Advertising Identifier (IDFA) | Evet; AdMob reklam göstermek için kullanır, izleme izninin arkasında. |
-| Sign-in required | Hayır (isteğe bağlı; demo eş ikinci hesap gerektirmez) |
+| Sign-in required | Hayır (isteğe bağlı) |
 
 ## 11. Uygulama içi satın alımlar ve abonelikler
 
@@ -708,7 +708,7 @@ The Plus screen shows a Free / With a pack / Plus comparison table, price, perio
 
 | Alan | Değer |
 |---|---|
-| Sign-in required | **Hayır.** Giriş isteğe bağlı; ortak kart demo eşle ikinci hesap olmadan denenir. |
+| Sign-in required | **Hayır.** Giriş isteğe bağlı; iki rollü kart, aynı telefonda onay kartıyla ("With my kid") hesapsız denenir. |
 | Contact first / last name | Serhat / Önal |
 | Contact email | `serhaton@gmail.com` |
 | Contact phone | Kendi numaran |
@@ -717,13 +717,14 @@ The Plus screen shows a Free / With a pack / Plus comparison table, price, perio
 **Notes** (rehberdeki dokuz başlık sırasıyla)
 
 <!-- meta:review.notes -->
-(3950/4000)
+(3984/4000)
 
 ```
 Ikimo turns a goal or to-do list into a punch card; a full card opens a reward. Alone or shared.
 
 1. WHAT CHANGED
-First release (1.0.0).
+Update 1.0.1: shorter texts, share screen crash fix, no reminders before a card starts, demo partner removed; Ramadan and Easter looks are free. No new permissions or SDKs.
+Store page: new screenshots, header image and search image, all showing the current app.
 
 2. WHAT THE APP IS
 A lifestyle app for a general audience. Not directed at children under 13; not in the Kids category.
@@ -731,7 +732,7 @@ Age rating: Dating No: the Valentine's pack is for existing couples; no profiles
 
 3. ACCOUNT
 No account is needed to review the app. Sign-in (Apple or Google) is optional: asked only when sharing or joining a card, or from Settings > "Back up your cards".
-Shared card without a second account: create a shared card, then tap "Try with a demo partner" on the invite screen. A simulated partner fills its halves.
+Shared card without a second account: the sample card on first launch shows both halves filling. Or choose "With my kid" and keep "On the same phone (for my kid)" on: two roles on one device, no sign-in.
 Account deletion: Settings > "Delete account". Web: https://ikimo-app.com/en/account-deletion.html
 
 4. HOW TO USE IT
@@ -739,7 +740,7 @@ Account deletion: Settings > "Delete account". Web: https://ikimo-app.com/en/acc
 New card: cards from packs you do not own work in the Classic look.
 Card for two: each stamp has two halves. "Send the link" shares a link and a code; the other person opens it or taps "I have an invite code".
 Approval card: one taps "I did it", the other approves. On one device the parent approves after an addition question; no child account.
-Free: 3 solo cards and 1 shared card open at a time; Classic, Ramadan, Easter looks. Pack (one-time): its look + one more shared card of each kind in a pack look. Ikimo Plus (monthly/yearly): unlimited cards, up to 8 people, every pack, no ads. The Plus screen compares all three.
+Free: 3 solo cards and 1 shared card open at a time; Classic, Ramadan, Easter looks. Pack (one-time): its look + one more shared card of each kind in a pack look. Ikimo Plus (monthly/yearly): unlimited cards, up to 8 people, every pack, no ads.
 Settings > Purchases: "Packs", "Ikimo Plus", "Restore purchases", "Manage subscription".
 
 5. TESTED ON
@@ -759,27 +760,25 @@ Nothing is asked at first launch.
 - Location (While Using; approximate is enough): only after "Turn on iftar countdown" in the free Ramadan pack. If declined, the user picks a city.
 - App Tracking Transparency: right before the first ad, after Google's consent form (where required) and a short explanation. If declined, ads are non-personalized.
 Not requested: camera, microphone, contacts, photos, Face ID, background location.
-Background mode: remote notifications only; a partner's stamp briefly wakes the app to refresh the card and widget.
+Background mode: remote notifications only (refreshes the card and widget).
 
 8. ADS
-- Rewarded video, always the user's choice: at the free limit, one opens an extra card slot for 7 days; one lets the user try a theme they do not own on one card for 48 hours.
-- One small banner: only at the bottom of "My cards", only without Ikimo Plus, not in the first 3 sessions, only with at least 2 cards.
+- Rewarded video, user's choice: at the free limit, one opens an extra card slot for 7 days; one lets the user try a theme they do not own on one card for 48 hours.
+- One small banner: only at the bottom of "My cards", without Ikimo Plus, not in the first 3 sessions, only with at least 2 cards.
 - Never: interstitials; ads on card, punch, reward, share, sign-in, invite, join or waiting screens; in an invited user's first session; on Ramadan screens, approval cards or widgets.
-Ads rated G only. Only Ikimo Plus removes the banner; packs do not. On "no fill" the banner collapses and rewarded buttons hide.
+Ads rated G only. On "no fill" the banner and rewarded buttons hide.
 
 9. REGIONS AND CONTENT RIGHTS
-English and Turkish. Seasonal packs are listed by region; Settings > "Show all packs" lists all (Plus subscribers always see all). The iftar countdown names its source and says "Verify with your local timetable".
+English and Turkish. Seasonal packs are listed by region; Settings > "Show all packs" lists all. The iftar countdown names its source and says "Verify with your local timetable".
 All art and sounds are original.
-
-The Home Screen name is "Ikimo", the first word of the store name.
 ```
 <!-- /meta -->
 
 Yapıştırmadan önce:
 
 - Cihaz satırı dolduruldu (iPhone 16 ve iPad Air 5, iOS/iPadOS 27.2.1; Pengolo ile aynı). Yeni bir cihazda denersen satırı `scripts/appstore/metadata.py` içinde güncelle.
-- **Ekran kaydı:** temiz kurulumdan başla: dokunulan örnek kart, "Who will you fill it with?" sorusu, ilk kart, delme, dolan kart ve paylaşım; ortak kart oluşturma, giriş ekranı, "Try with a demo partner", yarım damganın tamamlanması; bildirim açıklaması ve izin penceresi; Packs, Plus ekranı ve "Restore purchases"; Settings › "Delete account". Kayıt eklenmeyecekse nota dokunmaya gerek yok (kayıttan söz edilmiyor).
-- Nottaki arayüz yazılarını uygulamanın İngilizce arayüzüyle karşılaştır (ders A-18): "Who will you fill it with?", "New card", "Send the link", "I have an invite code", "Try with a demo partner", "I did it", "Back up your cards", "Delete account", "Restore purchases", "Manage subscription", "Turn on iftar countdown", "Verify with your local timetable", "Show all packs", "Report a problem", "My cards". Biri farklıysa notu (`scripts/appstore/metadata.py` → `REVIEW_NOTES`) düzelt.
+- **Ekran kaydı:** temiz kurulumdan başla: dokunulan örnek kart, "Who will you fill it with?" sorusu, ilk kart, delme, dolan kart ve paylaşım; ortak kart oluşturma, giriş ekranı, ikinci telefonla katılma, yarım damganın tamamlanması; bildirim açıklaması ve izin penceresi; Packs, Plus ekranı ve "Restore purchases"; Settings › "Delete account". Kayıt eklenmeyecekse nota dokunmaya gerek yok (kayıttan söz edilmiyor).
+- Nottaki arayüz yazılarını uygulamanın İngilizce arayüzüyle karşılaştır (ders A-18): "Who will you fill it with?", "New card", "Send the link", "I have an invite code", "With my kid", "On the same phone (for my kid)", "I did it", "Back up your cards", "Delete account", "Restore purchases", "Manage subscription", "Turn on iftar countdown", "Verify with your local timetable", "Show all packs", "Report a problem", "My cards". Biri farklıysa notu (`scripts/appstore/metadata.py` → `REVIEW_NOTES`) düzelt.
 - 8. başlıktaki sayılar (`3 sessions`, `2 cards`, `7 days`, `48 hours`) `src/game/adPolicy.ts` ile aynı olmalı; `--check` bunu denetler (ders D-8).
 - Diyanet erişimi kurulmadıysa 6. başlıktaki "Official prayer times…" satırını sil.
 - Güncellemelerde 1. başlığın altına değişiklik listesi ve (doğruysa) "No new permissions, SDKs, purchases or external links." cümlesi yazılır.

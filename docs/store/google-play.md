@@ -51,7 +51,7 @@ Punch cards for goals and chores. Fill them alone or half-and-half with someone.
 **Full description**
 
 <!-- meta:en.playFull -->
-(3265/4000)
+(3212/4000)
 
 ```
 Ikimo turns a goal or a to-do list into a punch card. Every finished task is a punch or a stamp. Fill the card and the reward opens.
@@ -88,7 +88,7 @@ PACKS
 
 GOOD TO KNOW
 • No account needed for solo cards, widgets, packs or purchases. Sign in with Apple or Google only when you share a card or want a backup.
-• Try sharing first with a demo partner, right on your own phone. A short animated tour shows cards, packs and widgets; watch it again anytime in Settings.
+• Try a sample card on first launch. A short animated tour of cards, packs and widgets is in Settings.
 • Order your cards the way you like: press and hold a card, then drag.
 • English and Turkish.
 • The app shows ads: one small banner at the bottom of your card list and optional rewarded videos you choose to watch. Never full-screen ads, never on a card. Ikimo Plus removes the banner.
@@ -126,7 +126,7 @@ Hedefler ve ev işleri için delgi kartları. Tek başına ya da yarı yarıya d
 **Tam açıklama**
 
 <!-- meta:tr.playFull -->
-(3277/4000)
+(3223/4000)
 
 ```
 Ikimo, bir hedefi ya da yapılacaklar listesini delgi kartına çevirir. Biten her iş kartta bir delik ya da damga olur. Kart dolunca ödül açılır.
@@ -163,7 +163,7 @@ PAKETLER
 
 BİLMEN GEREKENLER
 • Tek kişilik kartlar, widget'lar, paketler ve satın alma için hesap gerekmez. Apple ya da Google ile giriş yalnızca kart paylaşırken ya da yedek almak istediğinde istenir.
-• Paylaşmayı önce demo eşle, kendi telefonunda dene. Kısa, hareketli bir tanıtım kartları, paketleri ve widget'ları gösterir; Ayarlar'dan istediğin zaman yeniden izle.
+• İlk açılışta örnek kartta dene. Kartları, paketleri ve widget'ları gösteren kısa, hareketli tanıtım Ayarlar'da.
 • Kartlarını istediğin sıraya koy: karta basılı tut ve sürükle.
 • Türkçe ve İngilizce.
 • Uygulama reklam gösterir: kart listenin en altında küçük bir banner ve izlemeyi senin seçtiğin ödüllü videolar. Tam ekran reklam yok, kartın üstünde reklam yok. Ikimo Plus banner'ı kaldırır.
@@ -451,10 +451,10 @@ Hepsi dolmadan sürüm incelemeye gönderilemez; Console'dan elle girilir.
 
 ### 5.2 App access
 
-**All or some functionality is restricted** seçilmez; doğru yanıt: **All functionality is available without special access.** Giriş isteğe bağlıdır ve ortak kart, davet ekranındaki "Try with a demo partner" ile ikinci hesap olmadan denenir. Play yine de yönerge isterse şu not eklenir:
+**All or some functionality is restricted** seçilmez; doğru yanıt: **All functionality is available without special access.** Giriş isteğe bağlıdır ve iki rollü kart, "With my kid" seçeneğiyle aynı telefonda ikinci hesap olmadan denenir. Play yine de yönerge isterse şu not eklenir:
 
 ```
-Sign-in (Google) is optional and only needed to share a card with another person. To review shared cards without a second account: create a shared card, then tap "Try with a demo partner" on the invite screen. All other features work without an account.
+Sign-in (Google) is optional and only needed to share a card with another person. To review a two-role card without an account: choose "With my kid" and keep "On the same phone (for my kid)" on. All other features work without an account.
 ```
 
 ### 5.3 Ads
