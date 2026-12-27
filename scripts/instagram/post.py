@@ -64,10 +64,13 @@ def check_video(url):
     print(f"Video: {url} ({kind}, {size} bayt)")
 
 
-def publish(url, caption):
-    container = call(USER_ID + "/media", {
+def publish(url, caption, cover_ms=None):
+    params = {
         "media_type": "REELS", "video_url": url,
-        "caption": caption, "share_to_feed": "true"}, post=True)["id"]
+        "caption": caption, "share_to_feed": "true"}
+    if cover_ms is not None:
+        params["thumb_offset"] = cover_ms
+    container = call(USER_ID + "/media", params, post=True)["id"]
     for _ in range(30):
         state = call(container, {"fields": "status_code,status"})
         if state["status_code"] == "FINISHED":
@@ -88,6 +91,7 @@ def main():
     ap.add_argument("video_url", nargs="?")
     ap.add_argument("caption_file", nargs="?", type=pathlib.Path)
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--cover-ms", type=int, help="kapak karesinin videodaki yeri (ms)")
     ap.add_argument("--publish", action="store_true")
     args = ap.parse_args()
     if not args.check and not (args.video_url and args.caption_file):
@@ -101,7 +105,7 @@ def main():
     check_video(args.video_url)
     print("--- açıklama ---\n" + caption + "\n----------------")
     if args.publish:
-        publish(args.video_url, caption)
+        publish(args.video_url, caption, args.cover_ms)
     else:
         print("Ön kontrol tamam. Paylaşmak için --publish ekle.")
 
